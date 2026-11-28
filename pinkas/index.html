@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הפנקס שלי</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הפנקס">
+<meta name="theme-color" content="#F5F0E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E6; --card:#FFFDF8; --ink:#1E2733; --ink2:#4A5563; --ink3:#6B7480;
+  --line:#E2D9C8; --accent:#B8492F; --accent-ink:#fff; --accent-soft:#F6E3DC;
+  --ok:#3F7355; --warn:#A8421F;
+  --n1:#FFF4C2; --n2:#DDEEDD; --n3:#DDE9F5; --n4:#F8DFD8; --n5:#EBE3F3;
+  --r:14px; --shadow:0 1px 2px rgba(60,45,20,.06),0 6px 18px rgba(60,45,20,.07);
+  --head:'Frank Ruhl Libre','Heebo',Arial,serif; --body:'Heebo',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#17191D; --card:#21242A; --ink:#EFEAE0; --ink2:#C3BDB1; --ink3:#9A958B;
+    --line:#343840; --accent:#E07A5C; --accent-ink:#1b1210; --accent-soft:#3A2620; --ok:#7FBF98; --warn:#F09A7C;
+    --n1:#4A431F; --n2:#27402F; --n3:#253A4D; --n4:#4A2C25; --n5:#392F47;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  -webkit-text-size-adjust:100%;padding-bottom:96px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+header{padding:24px 0 8px}
+.date{color:var(--ink3);font-size:14px}
+h1{font-family:var(--head);font-weight:700;font-size:32px;line-height:1.2;margin:4px 0 0}
+h2{font-family:var(--head);font-weight:700;font-size:20px;margin:32px 0 12px;display:flex;align-items:baseline;gap:8px}
+h2 small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--ink3)}
+
+/* capture */
+.capture{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 0 8px}
+.capture form{display:flex;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:6px;box-shadow:var(--shadow)}
+.capture form:focus-within{border-color:var(--accent)}
+.capture input{flex:1;min-width:0;border:0;background:none;padding:10px 12px;outline:none}
+.capture input::placeholder{color:var(--ink3)}
+.btn{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:10px 18px;min-height:44px;
+  transition:transform .15s ease-out,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:none;color:var(--ink2);border:1.5px solid var(--line);font-weight:500}
+.btn.danger{background:none;color:var(--warn);border:1.5px solid var(--line);font-weight:500}
+.hint{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:8px 4px 0;font-size:14px;color:var(--ink3)}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--ink2);min-height:34px;
+  background:var(--card);transition:background .15s,color .15s,border-color .15s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.when{color:var(--accent);font-weight:500;margin-inline-start:4px}
+
+/* lists */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid var(--line);animation:in .25s ease-out}
+.row:last-child{border-bottom:0}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.check{flex:none;width:48px;height:52px;display:grid;place-items:center}
+.check i{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink3);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.check[aria-checked=true] i{background:var(--ok);border-color:var(--ok)}
+.check[aria-checked=true] i::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.rowmain{flex:1;min-width:0;text-align:start;padding:13px 0 13px 14px;display:block}
+.rowmain b{display:block;font-weight:500;overflow-wrap:anywhere}
+.done .rowmain b{text-decoration:line-through;color:var(--ink3)}
+.meta{display:block;font-size:14px;color:var(--ink3)}
+.meta.late{color:var(--warn);font-weight:500}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--accent-soft);color:var(--accent);margin-inline-end:6px;font-weight:500}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.note{background:var(--n1);border-radius:var(--r);padding:14px;text-align:start;min-height:112px;display:block;width:100%;
+  box-shadow:var(--shadow);transition:transform .15s ease-out;animation:in .25s ease-out;position:relative}
+.note:hover{transform:translateY(-2px)}
+.note b{display:block;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere}
+.note span.t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;color:var(--ink)}
+.note .pg{display:block;margin-top:8px;font-size:12px;color:var(--ink2)}
+.note .pin{position:absolute;inset-block-start:8px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.c1{background:var(--n1)}.c2{background:var(--n2)}.c3{background:var(--n3)}.c4{background:var(--n4)}.c5{background:var(--n5)}
+.recipe{background:var(--card);border:1px solid var(--line);min-height:96px}
+.recipe b{font-family:var(--head);font-size:20px}
+
+.pages{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.pages .chip{flex:none;min-height:40px;padding:8px 14px}
+
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--ink2)}
+.empty b{display:block;font-family:var(--head);font-size:20px;color:var(--ink);margin-bottom:4px}
+.empty code{font-family:var(--body);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 8px;display:inline-block;margin:6px 2px 0}
+.skel{height:56px;border-radius:var(--r);background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sh 1.2s linear infinite;margin-bottom:10px;opacity:.6}
+@keyframes sh{to{background-position:-200% 0}}
+.notice{background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
+.more{display:block;width:100%;text-align:start;padding:12px 4px;color:var(--ink2);font-size:14px;min-height:44px}
+
+/* nav */
+nav{position:fixed;inset-inline:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:140px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:12px;color:var(--ink3);border-radius:10px;transition:color .15s}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--accent);font-weight:700}
+
+/* sheet */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(20,15,8,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 16px 24px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(min-width:680px){.veil{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{font-family:var(--head);font-size:24px;margin:0 0 16px;overflow-wrap:anywhere}
+label{display:block;font-size:14px;font-weight:500;color:var(--ink2);margin:14px 0 6px}
+.f{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+.f:focus{border-color:var(--accent)}
+textarea.f{resize:vertical;min-height:96px;line-height:1.6}
+.err{color:var(--warn);font-size:14px;margin-top:6px}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.actions .sp{flex:1}
+.swatches{display:flex;gap:10px}
+.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line)}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.ing li.done span{text-decoration:line-through;color:var(--ink3)}
+.steps{padding-inline-start:22px;margin:0}
+.steps li{margin-bottom:10px;padding-inline-start:4px}
+.steps li::marker{font-family:var(--head);font-weight:700;color:var(--accent)}
+
+.toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:30;background:var(--ink);color:var(--paper);
+  border-radius:12px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);animation:in .2s ease-out;font-size:15px}
+.toast button{color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="date" id="date"></div>
+    <h1 id="hello">הפנקס שלי</h1>
+  </header>
+  <div class="capture">
+    <form id="cap" autocomplete="off">
+      <input id="capIn" dir="auto" enterkeyhint="done" aria-label="כתוב משהו לזכור" placeholder="כתוב כל דבר… לדוגמה: להתקשר לבנק מחר ב-9">
+      <button class="btn" id="capBtn" disabled>הוסף</button>
+    </form>
+    <div class="hint" id="hint" aria-live="polite"></div>
+  </div>
+  <main id="main"></main>
+</div>
+<nav id="nav" aria-label="חלקי הפנקס"></nav>
+<div id="layer"></div>
+
+<script>
+/* ---------- עזר ---------- */
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;
+    if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='html')e.innerHTML=v;else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v);}
+  for(const c of kids.flat(3)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}
+  return e;}
+const $=id=>document.getElementById(id);
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const DAY=864e5;
+const TYPES={task:'משימה',reminder:'תזכורת',recipe:'מתכון',note:'פתק'};
+const lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+/* ---------- זיהוי חכם של מה שנכתב ---------- */
+function parseWhen(t){
+  let rest=' '+t+' ', m, now=new Date();
+  const cut=re=>{const x=rest.match(re);if(x)rest=rest.replace(x[0],' ');return x;};
+  const rels=[[/\sבעוד\s+(\d+)\s+(דקות|שעות|ימים|שבועות)(?=\s)/,x=>+x[1]*({'דקות':6e4,'שעות':36e5,'ימים':DAY,'שבועות':7*DAY})[x[2]]],
+    [/\sבעוד\s+חצי\s+שעה(?=\s)/,()=>18e5],[/\sבעוד\s+רבע\s+שעה(?=\s)/,()=>9e5],[/\sבעוד\s+שעתיים(?=\s)/,()=>72e5],[/\sבעוד\s+שעה(?=\s)/,()=>36e5],
+    [/\sבעוד\s+יומיים(?=\s)/,()=>2*DAY],[/\sבעוד\s+שבועיים(?=\s)/,()=>14*DAY],[/\sבעוד\s+שבוע(?=\s)/,()=>7*DAY],[/\sבעוד\s+יום(?=\s)/,()=>DAY],[/\sבעוד\s+דקה(?=\s)/,()=>6e4]];
+  for(const [re,fn] of rels){ if(m=cut(re)) return {date:new Date(Date.now()+fn(m)),rest:rest.trim()}; }
+  let off=null, part=null, hh=null, mm=0;
+  if(cut(/\sמחרתיים(?=\s)/))off=2; else if(cut(/\sמחר(?=\s)/))off=1; else if(cut(/\sהיום(?=\s)/))off=0;
+  else if(cut(/\sהערב(?=\s)/)){off=0;part='ערב';} else if(cut(/\sהלילה(?=\s)/)){off=0;part='לילה';}
+  else if(m=cut(/\sב?יום\s+(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?=\s)/)||cut(/\sב(שבת)(?=\s)/)){
+    const i=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'].indexOf(m[1]); off=((i-now.getDay()+7)%7)||7; }
+  if(m=cut(/\s(?:בשעה\s+|ב-?)(\d{1,2})[:.](\d{2})(?=\s)/)){hh=+m[1];mm=+m[2];}
+  else if(m=cut(/\sבשעה\s+(\d{1,2})(?=\s)/))hh=+m[1];
+  else if(off!=null&&(m=cut(/\sב-?(\d{1,2})(?=\s)/)))hh=+m[1];
+  if(cut(/\sבבוקר(?=\s)/))part='בוקר'; else if(cut(/\s(אחר\s+הצהריים|אחה"צ|בצהריים)(?=\s)/))part='צהריים';
+  else if(cut(/\sבערב(?=\s)/))part='ערב'; else if(cut(/\sבלילה(?=\s)/))part='לילה';
+  if(hh>23||mm>59){hh=null;mm=0;}
+  if(hh!=null){ if((part==='צהריים'||part==='ערב')&&hh<12)hh+=12; if(part==='לילה'&&hh>=6&&hh<12)hh+=12; }
+  else if(part)hh={'בוקר':8,'צהריים':13,'ערב':19,'לילה':21}[part];
+  if(off==null&&hh==null)return {date:null,rest:t.trim()};
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(off||0),hh??9,mm);
+  if(off==null&&d<now)d.setDate(d.getDate()+1);
+  return {date:d,rest:rest.replace(/\s+/g,' ').trim()};
+}
+const NOT_VERB=['לא','לי','לך','לו','לה','לנו','לכם','להם','לחם','לילה','למה','לפני','לכן','לפי','ליד','לבן','לימון'];
+function detect(text,bias){
+  const t=text.trim(); if(!t)return null; let m;
+  if(m=t.match(/^מתכון(?:\s*[:\-–]\s*|\s+)(.+)/))return {type:'recipe',title:m[1].trim()};
+  const w=parseWhen(t), remWord=/(^|\s)(תזכיר|תזכירי|להזכיר|תזכורת)/.test(t);
+  if(w.date||remWord){
+    let title=w.rest.replace(/^(תזכיר|תזכירי)\s+לי\s*/,'').replace(/^להזכיר(\s+לי)?\s*/,'').replace(/^תזכורת\s*[:\-–]?\s*/,'').replace(/\s+/g,' ').trim();
+    return {type:'reminder',title:title||'תזכורת',due:w.date?w.date.toISOString():null};
+  }
+  const first=t.split(/\s/)[0];
+  if(/^(צריך|צריכה|חייב|חייבת)\s/.test(t)||(/^ל[א-ת]{2,}$/.test(first)&&!NOT_VERB.includes(first)&&t.includes(' ')))return {type:'task',title:t};
+  return {type:bias||'note',title:t};
+}
+function fmtDue(iso){ if(!iso)return ''; const d=new Date(iso), n=new Date();
+  const d0=new Date(d.getFullYear(),d.getMonth(),d.getDate()), n0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  const diff=Math.round((d0-n0)/DAY), time=d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  const day=diff===0?'היום':diff===1?'מחר':diff===-1?'אתמול':diff===2?'מחרתיים':d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'short'});
+  return day+' · '+time; }
+const toLocalInput=iso=>{if(!iso)return '';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());};
+
+/* ---------- אחסון ---------- */
+const S={items:new Map(),pages:['כללי'],mode:'loading',slow:false,tab:'today',page:null,forced:null,showDone:false};
+let col=null; const chains={}; const LS='pinkas-v1';
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({items:[...S.items],pages:S.pages}));}catch(e){}}
+function queue(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(()=>toast('לא הצלחתי לשמור. בדוק את החיבור ונסה שוב.'));}
+function save(id,data){S.items.set(id,data);render();
+  if(col)queue(id,()=>col.doc(id).set(data)); else persistLocal();}
+function remove(id){const old=S.items.get(id);S.items.delete(id);render();
+  if(col)queue(id,()=>col.doc(id).delete()); else persistLocal();
+  if(old)toast('נמחק',{label:'בטל',fn:()=>save(id,old)});}
+function savePages(){render(); if(col)queue('_pages',()=>col.doc('_pages').set({kind:'meta',names:S.pages})); else persistLocal();}
+async function init(){
+  const timer=setTimeout(()=>{S.slow=true;render();},10000);
+  let db=null,user=null,me=null;
+  try{
+    
+    if(window.claude&&window.claude.use){[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);}
+    me=user?await user.id():null;
+  }catch(e){}
+  if(db&&me){
+    try{
+      col=db.collection('data/users/'+me);
+      col.onSnapshot(snap=>{
+        const map=new Map(); let pages=null;
+        for(const d of snap.docs){const v=d.data(); if(!v)continue; if(d.id==='_pages'){pages=v.names;continue;} map.set(d.id,Object.assign({},v));}
+        S.items=map; if(Array.isArray(pages)&&pages.length)S.pages=pages.slice();
+        if(!snap.metadata.fromCache){clearTimeout(timer);S.slow=false;}
+        S.mode='cloud';render();
+      },()=>{clearTimeout(timer);S.slow=false;S.mode=S.mode==='cloud'?'stale':'error';render();});
+      return;
+    }catch(e){col=null;}
+  }
+  clearTimeout(timer);S.slow=false;
+  try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.items=new Map(j.items);if(j.pages&&j.pages.length)S.pages=j.pages;}}catch(e){}
+  S.mode='local';render();
+}
+
+/* ---------- הוספה מהירה ---------- */
+const capIn=$('capIn');
+const biasFor=()=>({tasks:'task',reminders:'reminder',recipes:'recipe',notes:'note'})[S.tab];
+function currentGuess(){const g=detect(capIn.value,biasFor()); if(!g)return null;
+  if(S.forced&&S.forced!==g.type){const w=parseWhen(capIn.value.trim());
+    return {type:S.forced,title:S.forced==='reminder'?(w.rest||g.title):g.title,due:S.forced==='reminder'&&w.date?w.date.toISOString():g.due&&S.forced==='task'?g.due:null};}
+  return g;}
+function renderHint(){const box=$('hint');box.textContent='';const g=currentGuess();$('capBtn').disabled=!g;
+  if(!g){box.append('הפנקס מזהה לבד: תזכורת, משימה, מתכון או פתק.');return;}
+  box.append('נשמר בתור:');
+  for(const t in TYPES)box.append(h('button',{type:'button',class:'chip','aria-pressed':String(g.type===t),onclick:()=>{S.forced=t;renderHint();capIn.focus();}},TYPES[t]));
+  if(g.due)box.append(h('span',{class:'when'},fmtDue(g.due)));
+}
+capIn.addEventListener('input',renderHint);
+$('cap').addEventListener('submit',e=>{e.preventDefault();const g=currentGuess();if(!g)return;
+  const id=uid(), now=Date.now(), it={type:g.type,title:g.title,body:'',done:false,due:g.due||null,created:now,updated:now};
+  if(g.type==='note'){it.page=(S.tab==='notes'&&S.page)||S.pages[0];it.color=1+Math.floor(Math.random()*5);}
+  if(g.type==='recipe'){it.ing='';it.steps='';}
+  capIn.value='';S.forced=null;renderHint();save(id,it);
+  if(g.type==='recipe')openEdit(id); else toast(TYPES[g.type]+' נשמר'+(g.type==='task'?'ה':g.type==='reminder'?'ה':''));
+});
+
+/* ---------- תצוגה ---------- */
+const ICON={today:'<path d="M12 3v2M5.6 5.6 7 7M3 12h2M19 12h2M17 7l1.4-1.4M7.5 12a4.5 4.5 0 0 1 9 0M3 17h18M7 21h10"/>',
+  tasks:'<path d="M4 6.5 5.5 8 8 5M4 12.5 5.5 14 8 11M4 18.5 5.5 20 8 17M11 6.5h9M11 12.5h9M11 18.5h9"/>',
+  reminders:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>',
+  recipes:'<path d="M7 11h10l-1 9H8zM7 11a3.5 3.5 0 1 1 2-6 3.5 3.5 0 0 1 6 0 3.5 3.5 0 1 1 2 6"/>',
+  notes:'<path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.5 9h7M8.5 12.5h4"/>'};
+const TABS=[['today','היום'],['tasks','משימות'],['reminders','תזכורות'],['recipes','מתכונים'],['notes','פתקים']];
+function renderNav(){const n=$('nav');n.textContent='';
+  for(const [k,l] of TABS)n.append(h('button',{'aria-current':S.tab===k?'page':null,onclick:()=>{S.tab=k;S.showDone=false;S.forced=null;render();renderHint();window.scrollTo(0,0);}},
+    h('span',{html:'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'}),l));}
+const all=type=>[...S.items].filter(([,v])=>v.type===type).map(([id,v])=>Object.assign({id},v));
+function check(it){return h('button',{class:'check',role:'checkbox','aria-checked':String(!!it.done),'aria-label':(it.done?'החזר: ':'סמן כבוצע: ')+it.title,
+  onclick:()=>{const {id,...d}=it;save(id,Object.assign(d,{done:!it.done,updated:Date.now()}));}},h('i'));}
+function row(it,showTag){const late=it.due&&!it.done&&new Date(it.due)<new Date();
+  return h('div',{class:'row'+(it.done?' done':'')},check(it),
+    h('button',{class:'rowmain',onclick:()=>openEdit(it.id)},h('b',{dir:'auto'},it.title),
+      (it.due||showTag)&&h('span',{class:'meta'+(late?' late':'')},showTag&&h('span',{class:'tag'},TYPES[it.type]),it.due?(late?'עבר הזמן · ':'')+fmtDue(it.due):'')));}
+const list=(items,tag)=>h('div',{class:'list'},items.map(i=>row(i,tag)));
+function empty(title,text,examples){return h('div',{class:'empty'},h('b',null,title),text,examples&&h('div',null,examples.map(x=>h('code',null,x))));}
+function noteCard(n){return h('button',{class:'note c'+(n.color||1),onclick:()=>openEdit(n.id)},n.pin&&h('i',{class:'pin',title:'נעוץ'}),
+  n.title&&h('b',{dir:'auto'},n.title),n.body&&h('span',{class:'t',dir:'auto'},n.body),h('span',{class:'pg'},n.page||S.pages[0]));}
+const byDue=(a,b)=>(a.due?+new Date(a.due):Infinity)-(b.due?+new Date(b.due):Infinity)||b.created-a.created;
+const byNew=(a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated;
+
+function render(){
+  renderNav();
+  const now=new Date(), hr=now.getHours();
+  $('date').textContent=now.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  $('hello').textContent=S.tab==='today'?((hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב')+', רונן'):TABS.find(t=>t[0]===S.tab)[1];
+  const m=$('main');m.textContent='';
+  if(S.mode==='loading'){m.append(h('div',{style:'margin-top:24px'},h('div',{class:'skel'}),h('div',{class:'skel'}),h('div',{class:'skel'})));
+    if(S.slow)m.append(h('div',{class:'notice'},'הפנקס עדיין לא נטען. ייתכן שהחיבור איטי — הוא ימשיך לנסות לבד.'));return;}
+  if(S.mode==='error'){m.append(h('div',{class:'notice'},'לא הצלחתי לפתוח את הפנקס כרגע. סגור ופתח אותו שוב בעוד רגע.'));return;}
+  if(S.mode==='stale'||S.slow)m.append(h('div',{class:'notice'},'אין חיבור כרגע — ייתכן שמה שמוצג לא מעודכן.'));
+  
+  ({today:vToday,tasks:vTasks,reminders:vRem,recipes:vRecipes,notes:vNotes})[S.tab](m);
+}
+function vToday(m){
+  const end=new Date();end.setHours(23,59,59,999);
+  const rem=all('reminder').filter(r=>!r.done&&r.due&&new Date(r.due)<=end).sort(byDue);
+  const tasks=all('task').filter(t=>!t.done).sort(byDue), pins=all('note').filter(n=>n.pin).sort(byNew);
+  if(!S.items.size){m.append(h('div',{style:'margin-top:24px'},empty('הפנקס שלך ריק ומחכה','פשוט תכתוב למעלה מה שעולה לך בראש, והוא יסדר את זה במקום הנכון. נסה למשל:',
+    ['להתקשר לרופא מחר ב-9','לקנות חלב וביצים','מתכון: אינג׳רה של אמא','הקוד של הלובי 4421'])));return;}
+  m.append(h('h2',null,'מחכה לך היום',h('small',null,rem.length?rem.length+' תזכורות':'')));
+  m.append(rem.length?list(rem):empty('אין תזכורות להיום','יום נקי. אפשר להוסיף תזכורת למעלה.'));
+  m.append(h('h2',null,'משימות פתוחות',h('small',null,tasks.length?String(tasks.length):'')));
+  m.append(tasks.length?list(tasks.slice(0,6)):empty('הכול בוצע','אין משימות פתוחות.'));
+  if(tasks.length>6)m.append(h('button',{class:'more',onclick:()=>{S.tab='tasks';render();}},'לכל '+tasks.length+' המשימות ←'));
+  if(pins.length){m.append(h('h2',null,'פתקים נעוצים'));m.append(h('div',{class:'grid'},pins.map(noteCard)));}
+}
+function vTasks(m){const t=all('task'), open=t.filter(x=>!x.done).sort(byDue), done=t.filter(x=>x.done).sort((a,b)=>b.updated-a.updated);
+  m.append(h('div',{style:'height:16px'}));
+  if(!t.length){m.append(empty('אין עדיין משימות','כתוב למעלה מה צריך לעשות ולחץ "הוסף".',['לשלם ארנונה','לתקן את הברז']));return;}
+  m.append(open.length?list(open):empty('הכול בוצע','כל המשימות סומנו. כל הכבוד.'));
+  if(done.length){m.append(h('button',{class:'more','aria-expanded':String(S.showDone),onclick:()=>{S.showDone=!S.showDone;render();}},(S.showDone?'הסתר':'הצג')+' משימות שבוצעו ('+done.length+')'));
+    if(S.showDone)m.append(list(done));}}
+function vRem(m){const r=all('reminder'), open=r.filter(x=>!x.done).sort(byDue), done=r.filter(x=>x.done).sort((a,b)=>b.updated-a.updated);
+  if(!r.length){m.append(h('div',{style:'height:16px'}),empty('אין עדיין תזכורות','כתוב למעלה מה ומתי, והפנקס יבין את התאריך לבד.',['לאסוף חבילה מחר ב-17:30','תזכיר לי בעוד שעה לכבות את התנור','יום הולדת לאמא ביום שישי']));return;}
+  const now=new Date(), e0=new Date();e0.setHours(23,59,59,999); const e1=new Date(+e0+DAY);
+  const groups=[['עבר הזמן',x=>x.due&&new Date(x.due)<now],['היום',x=>x.due&&new Date(x.due)<=e0],['מחר',x=>x.due&&new Date(x.due)<=e1],['בהמשך',x=>x.due],['בלי תאריך',()=>true]];
+  let left=open;
+  for(const [name,fn] of groups){const g=left.filter(fn);left=left.filter(x=>!g.includes(x));if(g.length){m.append(h('h2',null,name));m.append(list(g));}}
+  if(!open.length)m.append(h('div',{style:'height:16px'}),empty('אין תזכורות פתוחות','הכול טופל.'));
+  if(done.length){m.append(h('button',{class:'more','aria-expanded':String(S.showDone),onclick:()=>{S.showDone=!S.showDone;render();}},(S.showDone?'הסתר':'הצג')+' תזכורות שטופלו ('+done.length+')'));
+    if(S.showDone)m.append(list(done));}
+  m.append(h('div',{class:'notice'},'התזכורות מוצגות כאן כשפותחים את הפנקס. הפנקס לא יכול לשלוח התראה לטלפון כשהוא סגור.'));}
+function vRecipes(m){const r=all('recipe').sort(byNew);m.append(h('div',{style:'height:16px'}));
+  if(!r.length){m.append(empty('ספר המתכונים ריק','כתוב למעלה את שם המתכון, ואז תוכל למלא מצרכים ושלבי הכנה.',['מתכון: דורו ווט','מתכון: עוגת שוקולד']));return;}
+  m.append(h('div',{class:'grid'},r.map(x=>h('button',{class:'note recipe',onclick:()=>openRecipe(x.id)},h('b',{dir:'auto'},x.title),
+    h('span',{class:'pg'},lines(x.ing).length+' מצרכים · '+lines(x.steps).length+' שלבים')))));}
+function vNotes(m){
+  const bar=h('div',{class:'pages',role:'group','aria-label':'דפים'},
+    h('button',{class:'chip','aria-pressed':String(!S.page),onclick:()=>{S.page=null;render();}},'כל הדפים'),
+    S.pages.map(p=>h('button',{class:'chip','aria-pressed':String(S.page===p),onclick:()=>{S.page=p;render();}},p)),
+    h('button',{class:'chip',onclick:openNewPage},'+ דף חדש'));
+  m.append(h('div',{style:'height:8px'}),bar);
+  const n=all('note').filter(x=>!S.page||(x.page||S.pages[0])===S.page).sort(byNew);
+  if(!n.length){m.append(empty(S.page?'הדף "'+S.page+'" ריק':'אין עדיין פתקים','כאן שומרים דברים קטנים שרוצים לזכור. כתוב למעלה ולחץ "הוסף".',['מידת נעליים של הילדים','רעיון למתנה','סיסמת הווייפיי']));}
+  else m.append(h('div',{class:'grid'},n.map(noteCard)));
+  if(S.page&&S.pages.length>1&&!n.length)m.append(h('button',{class:'more',onclick:()=>{S.pages=S.pages.filter(p=>p!==S.page);S.page=null;savePages();}},'מחק את הדף הריק הזה'));
+}
+
+/* ---------- חלונות ---------- */
+let lastFocus=null;
+function sheet(build){closeSheet(true);lastFocus=document.activeElement;
+  const s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});build(s);
+  const v=h('div',{class:'veil',onclick:e=>{if(e.target===v)closeSheet();}},s);$('layer').append(v);
+  const f=s.querySelector('[data-focus]');if(f)f.focus();}
+function closeSheet(keep){const v=document.querySelector('.veil');if(v)v.remove();if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;return [h('label',{for:id},label),el];}
+
+function openEdit(id){const it=S.items.get(id);if(!it)return;
+  sheet(s=>{
+    const title=h('input',{class:'f',dir:'auto',value:it.title||'','data-focus':it.title?null:'1'});
+    const err=h('div',{class:'err',role:'alert'});
+    s.append(h('h3',null,'עריכת '+TYPES[it.type]),field(it.type==='note'?'כותרת (לא חובה)':it.type==='recipe'?'שם המתכון':'מה צריך לזכור',title),err);
+    let due,body,page,ing,steps,color=it.color||1,pin=!!it.pin;
+    if(it.type==='task'||it.type==='reminder'){due=h('input',{class:'f',type:'datetime-local',value:toLocalInput(it.due)});
+      s.append(field(it.type==='task'?'עד מתי (לא חובה)':'מתי להזכיר',due));}
+    if(it.type==='recipe'){ing=h('textarea',{class:'f',dir:'auto',rows:6,value:it.ing||'',placeholder:'2 כוסות קמח\n3 ביצים'});
+      steps=h('textarea',{class:'f',dir:'auto',rows:6,value:it.steps||'',placeholder:'לערבב את היבשים\nלהוסיף ביצים'});
+      s.append(field('מצרכים — כל מצרך בשורה',ing),field('אופן ההכנה — כל שלב בשורה',steps));}
+    body=h('textarea',{class:'f',dir:'auto',rows:it.type==='note'?7:3,value:it.body||''});
+    s.append(field(it.type==='note'?'מה לזכור':'הערות (לא חובה)',body));
+    if(it.type==='note'){page=h('select',{class:'f'},S.pages.map(p=>h('option',{value:p,selected:(it.page||S.pages[0])===p},p)));
+      s.append(field('באיזה דף',page));
+      const sw=h('div',{class:'swatches',role:'group','aria-label':'צבע הפתק'});
+      const draw=()=>{sw.textContent='';for(let c=1;c<=5;c++)sw.append(h('button',{type:'button',class:'sw c'+c,'aria-pressed':String(color===c),'aria-label':'צבע '+c,onclick:()=>{color=c;draw();}}));};draw();
+      const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
+      s.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px'},pinB));}
+    const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
+    s.append(h('div',{class:'actions'},h('button',{class:'btn',onclick:()=>{
+        const t=title.value.trim(), b=body.value.trim();
+        if(!t&&!(it.type==='note'&&b)){err.textContent=it.type==='note'?'כתוב כותרת או תוכן לפתק.':'חסר שם. כתוב כמה מילים ונסה שוב.';title.focus();return;}
+        const d=Object.assign({},it,{title:t,body:b,updated:Date.now()});
+        if(due)d.due=due.value?new Date(due.value).toISOString():null;
+        if(ing){d.ing=ing.value;d.steps=steps.value;}
+        if(page){d.page=page.value;d.color=color;d.pin=pin;}
+        closeSheet();save(id,d);}},'שמור'),
+      h('button',{class:'btn ghost',type:'button',onclick:()=>closeSheet()},'ביטול'),h('span',{class:'sp'}),del));
+  });}
+function openRecipe(id){const it=S.items.get(id);if(!it)return;
+  if(!lines(it.ing).length&&!lines(it.steps).length)return openEdit(id);
+  sheet(s=>{s.append(h('h3',{dir:'auto'},it.title));
+    if(lines(it.ing).length)s.append(h('label',null,'מצרכים — סמן מה שכבר בפנים'),h('ul',{class:'ing'},lines(it.ing).map(l=>{
+      const li=h('li',null);const b=h('button',{class:'check',role:'checkbox','aria-checked':'false','aria-label':l,onclick:()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));li.classList.toggle('done',on);}},h('i'));
+      li.append(b,h('span',{dir:'auto'},l));return li;})));
+    if(lines(it.steps).length)s.append(h('label',null,'אופן ההכנה'),h('ol',{class:'steps'},lines(it.steps).map(l=>h('li',{dir:'auto'},l))));
+    if(it.body)s.append(h('label',null,'הערות'),h('div',{dir:'auto',style:'white-space:pre-wrap'},it.body));
+    s.append(h('div',{class:'actions'},h('button',{class:'btn','data-focus':'1',onclick:()=>closeSheet()},'סגור'),h('button',{class:'btn ghost',onclick:()=>openEdit(id)},'עריכה')));});}
+function openNewPage(){sheet(s=>{const name=h('input',{class:'f',dir:'auto','data-focus':'1',placeholder:'לדוגמה: רכב, ילדים, רעיונות',maxLength:24});const err=h('div',{class:'err',role:'alert'});
+  const go=()=>{const v=name.value.trim();if(!v){err.textContent='תן לדף שם קצר.';return;}if(S.pages.includes(v)){err.textContent='כבר יש דף בשם הזה.';return;}
+    S.pages=S.pages.concat(v);S.page=v;closeSheet();savePages();};
+  name.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  s.append(h('h3',null,'דף חדש'),field('שם הדף',name),err,h('div',{class:'actions'},h('button',{class:'btn',onclick:go},'צור דף'),h('button',{class:'btn ghost',onclick:()=>closeSheet()},'ביטול')));});}
+let toastT=null;
+function toast(msg,act){const old=document.querySelector('.toast');if(old)old.remove();clearTimeout(toastT);
+  const t=h('div',{class:'toast',role:'status'},msg,act&&h('button',{onclick:()=>{t.remove();act.fn();}},act.label));
+  document.body.append(t);toastT=setTimeout(()=>t.remove(),act?6000:2200);}
+
+renderHint();render();init();
+setInterval(()=>{if(!document.querySelector('.veil')&&document.activeElement!==capIn&&(S.tab==='today'||S.tab==='reminders'))render();},60000);
+</script>
+</body>
+</html>
