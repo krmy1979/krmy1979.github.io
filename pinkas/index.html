@@ -272,7 +272,7 @@ $('cap').addEventListener('submit',e=>{e.preventDefault();const g=currentGuess()
   if(g.type==='note'){it.page=(S.tab==='notes'&&S.page)||S.pages[0];it.color=1+Math.floor(Math.random()*5);}
   if(g.type==='recipe'){it.ing='';it.steps='';}
   capIn.value='';S.forced=null;renderHint();save(id,it);
-  if(g.type==='recipe')openEdit(id); else toast(TYPES[g.type]+' נשמר'+(g.type==='task'?'ה':g.type==='reminder'?'ה':''));
+  if(g.type==='recipe')openEdit(id); else toast(TYPES[g.type]+' נשמר'+(g.type==='task'?'ה':g.type==='reminder'?'ה':''),{label:'ערוך',fn:()=>openEdit(id)});
 });
 
 /* ---------- תצוגה ---------- */
@@ -365,7 +365,7 @@ function sheet(build){closeSheet(true);lastFocus=document.activeElement;
   const f=s.querySelector('[data-focus]');if(f)f.focus();}
 function closeSheet(keep){const v=document.querySelector('.veil');if(v)v.remove();if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
-function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;return [h('label',{for:id},label),el];}
+function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;const fr=document.createDocumentFragment();fr.append(h('label',{for:id},label),el);return fr;}
 
 function openEdit(id){const it=S.items.get(id);if(!it)return;
   sheet(s=>{
