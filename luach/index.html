@@ -168,7 +168,8 @@ select.inp{appearance:auto;text-align:start}
 .itxt b{font-weight:500}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
 .tag.rem{background:var(--accent-soft);color:var(--accent)}
-.iact{display:flex}
+.iact{display:flex;grid-column:1/-1;justify-content:flex-end;border-top:1px solid var(--line);margin-top:4px}
+.ghost.bell{color:var(--accent);font-weight:700}
 .ghost{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:10px;color:var(--ink-2);font-size:14px;padding:0 8px}
 .ghost:hover{background:var(--surface-2);color:var(--ink)}
 .ghost.del:hover{color:var(--err)}
@@ -180,6 +181,9 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--ink-2)}
 .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .row .grow{flex:1 1 140px}
 .errmsg{color:var(--err);font-size:14px;min-height:0;margin:0}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:-8px}
+.saved{margin:0;color:var(--ok);font-weight:700;font-size:15px}
+.saved:empty{display:none}
 .formbtns{display:flex;gap:8px}
 .formbtns .primary{flex:1}
 .up{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -276,9 +280,11 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--ink-2)}
         <div id="dayBadge"></div>
         <div id="dayItems"></div>
         <form id="form" novalidate>
-          <label class="f">מה לכתוב ביום הזה?
-            <input class="inp" id="fText" dir="auto" maxlength="200" autocomplete="off" placeholder="למשל: תור לרופא שיניים">
-          </label>
+          <label class="f" for="fText">מה לכתוב ביום הזה?</label>
+          <div class="addrow">
+            <input class="inp" id="fText" dir="auto" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="למשל: תור לרופא שיניים">
+            <button type="submit" class="btn primary" id="fSave">הוסף</button>
+          </div>
           <p class="errmsg" id="fErr" role="alert"></p>
           <div class="row">
             <div class="seg" role="group" aria-label="סוג הרשומה">
@@ -289,10 +295,8 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--ink-2)}
               <input class="inp" id="fTime" type="time">
             </label>
           </div>
-          <div class="formbtns">
-            <button type="submit" class="btn primary" id="fSave">הוסף ליום הזה</button>
-            <button type="button" class="btn" id="fCancel" hidden>בטל עריכה</button>
-          </div>
+          <button type="button" class="btn" id="fCancel" hidden>בטל עריכה</button>
+          <p class="saved" id="fSaved" role="status"></p>
         </form>
         <div class="sync" id="sync"><i></i><span>טוען את הרשומות שלך…</span></div>
       </section>
@@ -426,7 +430,7 @@ let store = {};            // { "2026-12-02": [ {id,text,time,kind,done} ] }
 const LS = "luach-sheli-v1";
 
 /* ---- שמירה ---- */
-let col = null; const pending = {}, writing = {};
+let col = null; const pending = {}, writing = {}, localOnly = {};
 function loadLocal() { try { const s = JSON.parse(localStorage.getItem(LS) || "{}"); if (s && typeof s === "object") store = clean(s); } catch (e) {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} }
 function clean(days) {
@@ -458,9 +462,10 @@ async function flush(ym) {
     try {
       await col.doc("m" + ym).set({ days: data });
       if (pending[ym] === data) delete pending[ym];
+      delete localOnly[ym];
       setSync("ok", "נשמר בחשבון שלך – זמין בטלפון ובמחשב");
     } catch (e) {
-      delete pending[ym];
+      delete pending[ym]; localOnly[ym] = true;
       setSync("warn", e && e.code === "quota_exceeded" ? "אין יותר מקום לשמירה. מחק רשומות ישנות ונסה שוב." : "השמירה לחשבון נכשלה. הרשומה נשמרה במכשיר הזה בלבד.");
     }
   }
@@ -478,6 +483,7 @@ async function initSync() {
     const timer = setTimeout(() => setSync("warn", "אין כרגע חיבור לשמירה בחשבון. מוצג מה ששמור במכשיר הזה."), 10000);
     col.onSnapshot(snap => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
+      if (first && snap.metadata.fromCache && snap.empty) return; // עוד אין תשובה אמיתית – לא נוגעים במה ששמור במכשיר
       if (first && !snap.metadata.fromCache && snap.empty && Object.keys(store).length) {
         first = false; // העלאה חד-פעמית של מה שנשמר במכשיר
         [...new Set(Object.keys(store).map(k => k.slice(0, 7)))].forEach(ym => persist(ym + "-01"));
@@ -486,7 +492,7 @@ async function initSync() {
       if (!snap.metadata.fromCache) first = false;
       const next = {};
       snap.docs.forEach(d => { const b = d.data(); if (b && b.days) Object.assign(next, clean(b.days)); });
-      for (const ym of Object.keys(pending)) {
+      for (const ym of Object.keys(Object.assign({}, pending, localOnly))) {
         for (const k of Object.keys(next)) if (k.startsWith(ym)) delete next[k];
         Object.assign(next, monthDays(ym));
       }
@@ -556,7 +562,7 @@ function renderGrid() {
     }
     c.setAttribute("aria-label", DOW[g.dow] + ", " + g.d + " ב" + G_MONTHS[g.m] + ", " + gem(h.d) + " ב" + hMonthName(h.y, h.id) + ", " + e.d + " ב" + E_NAMES[e.m - 1] + " בלוח האתיופי" + (hol ? ", " + hol : "") + (items.length ? ", " + items.length + " רשומות" : ""));
     if (n === selected) c.setAttribute("aria-current", "date");
-    c.addEventListener("click", () => { selected = n; stopEdit(); render(); if (window.matchMedia("(max-width:899px)").matches) $("dayCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+    c.addEventListener("click", () => { commitDraft(); selected = n; stopEdit(); render(); if (window.matchMedia("(max-width:899px)").matches) $("dayCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
     grid.appendChild(c);
   }
   const total = lead + (p.end - p.start + 1);
@@ -584,6 +590,12 @@ function renderDay() {
     if (i.time) meta.appendChild(document.createTextNode(" בשעה " + i.time));
     t.appendChild(meta); li.appendChild(t);
     const act = el("div", "iact");
+    if (STANDALONE) {
+      const bell = el("button", "ghost bell", "התראה באייפון"); bell.type = "button";
+      bell.setAttribute("aria-label", "הוסף ליומן של הטלפון כדי לקבל התראה: " + i.text);
+      bell.addEventListener("click", () => openIcs(selected, i));
+      act.appendChild(bell);
+    }
     const ed = el("button", "ghost", "ערוך"); ed.type = "button"; ed.addEventListener("click", () => startEdit(i));
     const del = el("button", "ghost del", "מחק"); del.type = "button"; del.setAttribute("aria-label", "מחק: " + i.text);
     del.addEventListener("click", () => { if (editingId === i.id) stopEdit(); mutate(key, a => a.filter(x => x.id !== i.id)); });
@@ -602,7 +614,7 @@ function renderUpcoming() {
     const when = n === tdy ? "היום" : n === tdy + 1 ? "מחר" : DOW[g.dow] + " " + g.d + "." + (g.m + 1);
     b.appendChild(el("span", "when", when + " · " + gem(h.d) + " ב" + hMonthName(h.y, h.id) + (i.time ? " · " + i.time : "")));
     const what = el("span", "what", (i.kind === "rem" ? "תזכורת: " : "") + i.text); what.dir = "auto"; b.appendChild(what);
-    b.addEventListener("click", () => { selected = n; anchor = n; stopEdit(); render(); });
+    b.addEventListener("click", () => { commitDraft(); selected = n; anchor = n; stopEdit(); render(); });
     li.appendChild(b); ul.appendChild(li);
   });
   box.appendChild(ul);
@@ -617,27 +629,53 @@ function mutate(key, fn) {
 function setKind(k) { kind = k; $("kPlan").setAttribute("aria-pressed", k === "plan"); $("kRem").setAttribute("aria-pressed", k === "rem"); }
 function startEdit(i) {
   editingId = i.id; $("fText").value = i.text; $("fTime").value = i.time; setKind(i.kind);
-  $("fSave").textContent = "שמור שינויים"; $("fCancel").hidden = false; $("fText").focus();
+  $("fSave").textContent = "שמור"; $("fCancel").hidden = false; $("fText").focus();
 }
 function stopEdit() {
   editingId = null; setKind("plan"); $("fText").value = ""; $("fTime").value = ""; $("fErr").textContent = "";
-  $("fSave").textContent = "הוסף ליום הזה"; $("fCancel").hidden = true;
+  $("fSave").textContent = "הוסף"; $("fCancel").hidden = true;
 }
+let savedTimer = 0;
+function saveForm() {
+  const text = $("fText").value.trim(), time = $("fTime").value || "";
+  if (!text) return false;
+  const key = keyOf(selected), id = editingId, k = kind, g = fromDn(selected);
+  stopEdit();
+  if (id) mutate(key, a => a.map(x => x.id === id ? Object.assign({}, x, { text, time, kind: k }) : x));
+  else mutate(key, a => a.concat([{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, time, kind: k, done: false }]));
+  $("fSaved").textContent = "נשמר ✓ " + (k === "rem" ? "התזכורת" : "התוכנית") + " נכתבה ב-" + g.d + " ב" + G_MONTHS[g.m] + ".";
+  clearTimeout(savedTimer); savedTimer = setTimeout(() => { $("fSaved").textContent = ""; }, 6000);
+  return true;
+}
+/* אם נשאר טקסט שלא נשמר ועוברים ליום אחר – שומרים אותו ליום שבו נכתב */
+function commitDraft() { if ($("fText").value.trim()) saveForm(); }
 $("form").addEventListener("submit", e => {
   e.preventDefault();
-  const text = $("fText").value.trim(), time = $("fTime").value || "";
-  if (!text) { $("fErr").textContent = "כתוב כמה מילים לפני שמוסיפים."; $("fText").focus(); return; }
-  const key = keyOf(selected), id = editingId;
-  if (id) mutate(key, a => a.map(x => x.id === id ? Object.assign({}, x, { text, time, kind }) : x));
-  else mutate(key, a => a.concat([{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, time, kind, done: false }]));
-  stopEdit();
+  if (!saveForm()) { $("fErr").textContent = "כתוב כמה מילים לפני שמוסיפים."; $("fText").focus(); }
 });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") commitDraft(); });
+window.addEventListener("pagehide", commitDraft);
+
+/* ---- התראה אמיתית: הוספה ליומן של הטלפון ---- */
+const STANDALONE = !window.claude;
+function openIcs(n, i) {
+  const g = fromDn(n), ymd = g.y + pad(g.m + 1) + pad(g.d);
+  const esc = t => t.replace(/\\/g, "\\\\").replace(/[,;]/g, m => "\\" + m).replace(/\n/g, " ");
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//luach-sheli//HE", "BEGIN:VEVENT", "UID:" + i.id + "-" + ymd + "@luach", "DTSTAMP:" + now];
+  if (i.time) L.push("DTSTART:" + ymd + "T" + i.time.replace(":", "") + "00", "DURATION:PT30M");
+  else L.push("DTSTART;VALUE=DATE:" + ymd);
+  L.push("SUMMARY:" + esc(i.text), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(i.text), "TRIGGER:" + (i.time ? "PT0M" : "PT9H"), "END:VALARM", "END:VEVENT", "END:VCALENDAR");
+  const a = document.createElement("a");
+  a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(L.join("\r\n"));
+  document.body.appendChild(a); a.click(); a.remove();
+}
 $("fText").addEventListener("input", () => { $("fErr").textContent = ""; });
 $("fCancel").addEventListener("click", stopEdit);
 $("kPlan").addEventListener("click", () => setKind("plan"));
 $("kRem").addEventListener("click", () => setKind("rem"));
 function setMode(m) {
-  mode = m; $("modeG").setAttribute("aria-pressed", m === "g"); $("modeH").setAttribute("aria-pressed", m === "h"); $("modeE").setAttribute("aria-pressed", m === "e");
+  commitDraft(); mode = m; $("modeG").setAttribute("aria-pressed", m === "g"); $("modeH").setAttribute("aria-pressed", m === "h"); $("modeE").setAttribute("aria-pressed", m === "e");
   anchor = selected; if (!$("picker").hidden) openPicker(); render();
 }
 $("modeG").addEventListener("click", () => setMode("g"));
@@ -649,18 +687,18 @@ function afterNav() {
   selected = t >= np.start && t <= np.end ? t : np.start;
   stopEdit(); render();
 }
-function shift(dir) { const p = period(); anchor = dir < 0 ? p.start - 1 : p.end + 1; afterNav(); }
+function shift(dir) { commitDraft(); const p = period(); anchor = dir < 0 ? p.start - 1 : p.end + 1; afterNav(); }
 function monthStart(y, mKey) {
   if (mode === "g") return dn(y, mKey, 1);
   if (mode === "e") return ethDn(y, mKey, 1);
   return hebDn(y, mKey === "adar1" && !hLeap(y) ? "adar" : mKey, 1);
 }
-function shiftYear(dir) { const i = INFO[mode](period().start); anchor = monthStart(i.y + dir, i.mKey); afterNav(); }
+function shiftYear(dir) { commitDraft(); const i = INFO[mode](period().start); anchor = monthStart(i.y + dir, i.mKey); afterNav(); }
 $("prev").addEventListener("click", () => shift(-1));
 $("next").addEventListener("click", () => shift(1));
 $("prevY").addEventListener("click", () => shiftYear(-1));
 $("nextY").addEventListener("click", () => shiftYear(1));
-$("today").addEventListener("click", () => { anchor = selected = todayDn(); stopEdit(); render(); });
+$("today").addEventListener("click", () => { commitDraft(); anchor = selected = todayDn(); stopEdit(); render(); });
 
 /* ---- מעבר מהיר לחודש ולשנה ---- */
 let pYear = 0;
@@ -679,7 +717,7 @@ function renderPicker() {
   monthList(pYear).forEach(m => {
     const b = el("button", (pYear === cur.y && m.key === cur.mKey ? "cur" : "") + (pYear === now.y && m.key === now.mKey ? " now" : ""), m.name);
     b.type = "button";
-    b.addEventListener("click", () => { anchor = monthStart(pYear, m.key); closePicker(); afterNav(); });
+    b.addEventListener("click", () => { commitDraft(); anchor = monthStart(pYear, m.key); closePicker(); afterNav(); });
     box.appendChild(b);
   });
 }
@@ -763,7 +801,7 @@ $("cE").addEventListener("click", () => setConvCal("e"));
 $("cMonth").addEventListener("change", convCompute);
 $("cGo").addEventListener("click", () => {
   if (convN === null) return;
-  selected = anchor = convN; closePicker(); stopEdit(); render();
+  commitDraft(); selected = anchor = convN; closePicker(); stopEdit(); render();
   document.querySelector(".cal").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
