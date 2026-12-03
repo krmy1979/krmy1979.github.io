@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רונן יצחק – לוח שנה עברי, לועזי ואתיופי</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הלוח שלי">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1e7; --surface:#fffdf8; --surface-2:#efe8da; --line:#ddd3c0;
+  --ink:#1d2433; --ink-2:#4d5566; --ink-3:#6b7282;
+  --brand:#1f3a68; --brand-soft:#e3e9f4; --on-brand:#ffffff;
+  --accent:#b4532a; --accent-soft:#f6e3d8;
+  --holiday:#7a5a12; --holiday-soft:#f6ecc9;
+  --ok:#2f6b47; --err:#a3312b; --eth:#1f6b4a;
+  --r:12px; --shadow:0 1px 2px rgba(40,30,10,.06),0 6px 20px rgba(40,30,10,.06);
+  --serif:"Frank Ruhl Libre","Times New Roman",serif;
+  --sans:"Heebo","Noto Sans Ethiopic",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14171d; --surface:#1c2028; --surface-2:#252a34; --line:#343a47;
+    --ink:#eceae4; --ink-2:#bfc3cc; --ink-3:#979dab;
+    --brand:#9db8ea; --brand-soft:#26324a; --on-brand:#10151f;
+    --accent:#e8946a; --accent-soft:#40291f;
+    --holiday:#e6cc7a; --holiday-soft:#3a3320;
+    --ok:#7fc79c; --err:#ef8f88; --eth:#7fcfa6;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 12px 48px}
+
+/* כותרת עליונה */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:16px;border-bottom:2px solid var(--brand)}
+.brand h1{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.15;margin:0;color:var(--brand)}
+.brand p{margin:0;color:var(--ink-2);font-size:15px}
+.titlebtn{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.15;margin:0;padding:4px 10px;margin-inline-start:-10px;min-height:44px;border:0;border-radius:var(--r);background:transparent;display:inline-flex;align-items:center;gap:8px;transition:background .15s}
+.titlebtn:hover,.titlebtn[aria-expanded="true"]{background:var(--surface-2)}
+.titlebtn .caret{font-size:16px;color:var(--accent);font-family:var(--sans)}
+.nav{display:flex;gap:8px}
+.convbtn{margin-inline-start:auto;font-weight:700;color:var(--brand)}
+.conv{margin-bottom:16px}
+.conv h3{margin:0}
+.cseg{margin-top:12px}
+.crow{display:grid;grid-template-columns:76px minmax(0,1fr) 104px;gap:8px;margin-top:12px}
+.crow .inp{padding:0 8px;text-align:center}
+select.inp{appearance:auto;text-align:start}
+.cres{margin:12px 0 16px;display:grid;gap:8px}
+.cres:empty{display:none}
+.cres div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:baseline;padding:10px 12px;border-radius:var(--r);background:var(--bg);border:1px solid var(--line)}
+.cres dt{font-size:14px;font-weight:700;color:var(--ink-2)}
+.cres dd{margin:0;font-size:18px;font-weight:500}
+.cres .src{background:var(--brand-soft);border-color:var(--brand)}
+.cres .heb dd{font-family:var(--serif);font-size:20px}
+.cres .eth dd{color:var(--eth)}
+.cres small{display:block;font-size:14px;color:var(--ink-2);font-weight:400}
+@media (max-width:620px){.cseg{display:flex}.cseg button{flex:1}}
+.picker{margin-bottom:16px}
+.picker h3{margin:0 0 12px}
+.yrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.yrow .inp{width:104px;text-align:center;font-weight:700;font-size:20px;padding:0 4px}
+.yrow .btn{padding:0 10px;min-width:48px}
+.ylbl:empty{display:none}
+.ylbl{text-align:center;color:var(--ink-2);margin:6px 0 0;font-family:var(--serif);font-size:18px}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (min-width:700px){.mgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mgrid button{min-height:48px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);font-weight:500;transition:background .15s}
+.mgrid button:hover{background:var(--surface-2)}
+.mgrid button.now{border-color:var(--accent);border-width:2px}
+.mgrid button.cur{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.pfoot{display:flex;justify-content:flex-end;margin-top:12px}
+.titles p{margin:4px 0 0;color:var(--ink-2);font-size:16px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{min-height:44px;min-width:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:500;transition:background .15s,transform .15s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:scale(.97)}
+.btn.icon{padding:0;font-size:20px;line-height:1}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:3px;gap:3px}
+.seg button{border:0;background:transparent;min-height:38px;padding:0 14px;border-radius:9px;color:var(--ink-2);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);font-weight:700}
+
+@media (max-width:620px){
+  .controls{width:100%}
+  .controls .seg{width:100%}
+  .controls .seg button{flex:1;padding:0 6px;white-space:nowrap}
+  .nav{width:100%}
+  .nav #today{flex:1}
+}
+.layout{display:grid;gap:16px}
+@media (min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+
+/* לוח */
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{padding:8px 0;text-align:center;font-size:14px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line)}
+.dow div:last-child{color:var(--brand)}
+.cell{position:relative;min-height:78px;padding:6px 6px 8px;border:0;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;text-align:start;display:flex;flex-direction:column;gap:2px;min-width:0;transition:background .15s}
+.cell:nth-child(7n+1){border-inline-start:0}
+.cell:hover{background:var(--surface-2)}
+.cell.blank{pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--surface-2) 6px 7px);opacity:.5}
+.cell.shabbat{background:color-mix(in srgb,var(--brand-soft) 55%,transparent)}
+.cell.holiday{background:var(--holiday-soft)}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--brand);z-index:1}
+.nums{display:flex;justify-content:space-between;align-items:baseline;gap:2px}
+.n1{font-size:18px;font-weight:700;line-height:1.2}
+.n1.heb{font-family:var(--serif)}
+.n2{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.n2.heb{font-family:var(--serif);font-size:13px}
+.cell.today .n1{background:var(--accent);color:#fff;border-radius:999px;min-width:28px;height:28px;display:inline-grid;place-items:center;padding:0 6px}
+.n3{font-size:11.5px;line-height:1.2;color:var(--eth);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n3.heb{font-family:var(--serif);color:var(--ink-2);font-size:12.5px}
+.n1.eth{color:var(--eth)}
+.sub.eth{color:var(--eth);font-weight:500}
+.mon.eth{color:var(--eth)}
+.mon{font-size:10.5px;line-height:1.2;color:var(--brand);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hol{font-size:10.5px;line-height:1.25;color:var(--holiday);font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dots{display:flex;gap:3px;margin-top:auto;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.dot.rem{background:var(--accent)}
+.dot.done{opacity:.35}
+.more{font-size:10px;color:var(--ink-2)}
+.chips{display:none}
+@media (min-width:700px){
+  .cell{min-height:108px;padding:8px}
+  .hol,.mon{font-size:12px}
+  .n3{font-size:13px}
+  .dots{display:none}
+  .chips{display:flex;flex-direction:column;gap:3px;margin-top:2px;min-width:0}
+  .chip{font-size:12px;line-height:1.3;padding:2px 6px;border-radius:6px;background:var(--brand-soft);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip.rem{background:var(--accent-soft)}
+  .chip.done{text-decoration:line-through;opacity:.55}
+}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* צד */
+.side{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+.card h2{font-family:var(--serif);font-size:24px;line-height:1.2;margin:0}
+.card h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--ink-2);margin:2px 0 0}
+.badge{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;background:var(--holiday-soft);color:var(--holiday);font-weight:700;font-size:14px}
+.items{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:4px;border:1px solid var(--line);border-radius:var(--r);padding:4px 4px 4px 8px;background:var(--bg)}
+.item.rem{border-inline-start:0}
+.check{width:44px;height:44px;display:grid;place-items:center}
+.check input{width:22px;height:22px;accent-color:var(--brand);cursor:pointer}
+.itxt{min-width:0;overflow-wrap:anywhere}
+.itxt .meta{display:block;font-size:13px;color:var(--ink-2)}
+.item.done .itxt b{text-decoration:line-through;color:var(--ink-3);font-weight:400}
+.itxt b{font-weight:500}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.tag.rem{background:var(--accent-soft);color:var(--accent)}
+.iact{display:flex}
+.ghost{border:0;background:transparent;min-width:44px;min-height:44px;border-radius:10px;color:var(--ink-2);font-size:14px;padding:0 8px}
+.ghost:hover{background:var(--surface-2);color:var(--ink)}
+.ghost.del:hover{color:var(--err)}
+.empty{margin:16px 0 0;padding:16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--ink-2);text-align:center}
+form{margin-top:16px;display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.inp{min-height:48px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.inp:focus{border-color:var(--brand)}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.row .grow{flex:1 1 140px}
+.errmsg{color:var(--err);font-size:14px;min-height:0;margin:0}
+.formbtns{display:flex;gap:8px}
+.formbtns .primary{flex:1}
+.up{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.up button{width:100%;text-align:start;border:0;background:transparent;border-radius:10px;padding:8px;min-height:44px;display:grid;gap:0}
+.up button:hover{background:var(--surface-2)}
+.up .when{font-size:13px;color:var(--accent);font-weight:700}
+.up .what{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px;margin-top:16px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);display:inline-block}
+.sync.ok i{background:var(--ok)}
+.sync.warn i{background:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <h1>רונן יצחק</h1>
+    <p>לוח שנה עברי · לועזי · אתיופי</p>
+    <button type="button" class="btn convbtn" id="convBtn" aria-expanded="false" aria-controls="conv">המרת תאריך ⇄</button>
+  </header>
+
+  <section class="card conv" id="conv" hidden aria-label="המרת תאריך בין הלוחות">
+    <h3>המרת תאריך בין הלוחות</h3>
+    <p class="sub">כתוב תאריך באחד הלוחות, ותראה מיד מה התאריך בשני הלוחות האחרים.</p>
+    <div class="seg cseg" role="group" aria-label="באיזה לוח התאריך שאתה כותב">
+      <button type="button" id="cG" aria-pressed="true">לועזי</button>
+      <button type="button" id="cH" aria-pressed="false">עברי</button>
+      <button type="button" id="cE" aria-pressed="false">אתיופי</button>
+    </div>
+    <div class="crow">
+      <label class="f">יום<input class="inp" id="cDay" type="number" inputmode="numeric" min="1" max="31"></label>
+      <label class="f grow">חודש<select class="inp" id="cMonth"></select></label>
+      <label class="f">שנה<input class="inp" id="cYear" type="text" dir="auto" autocomplete="off"></label>
+    </div>
+    <p class="errmsg" id="cErr" role="alert"></p>
+    <dl class="cres" id="cRes" aria-live="polite"></dl>
+    <div class="formbtns">
+      <button type="button" class="btn primary" id="cGo">הצג את היום הזה בלוח</button>
+      <button type="button" class="btn" id="cClose">סגור</button>
+    </div>
+  </section>
+  <div class="top">
+    <div class="titles">
+      <button type="button" class="titlebtn" id="titleBtn" aria-expanded="false" aria-controls="picker" title="מעבר מהיר לחודש ולשנה"><span id="title"></span><span class="caret" aria-hidden="true">▾</span></button>
+      <p id="subtitle"></p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="סוג התצוגה">
+        <button type="button" id="modeG" aria-pressed="true">לועזי</button>
+        <button type="button" id="modeH" aria-pressed="false">עברי</button>
+        <button type="button" id="modeE" aria-pressed="false">אתיופי</button>
+      </div>
+      <div class="nav">
+        <button type="button" class="btn icon" id="prevY" aria-label="שנה אחורה" title="שנה אחורה">»</button>
+        <button type="button" class="btn icon" id="prev" aria-label="החודש הקודם" title="החודש הקודם">›</button>
+        <button type="button" class="btn" id="today">היום</button>
+        <button type="button" class="btn icon" id="next" aria-label="החודש הבא" title="החודש הבא">‹</button>
+        <button type="button" class="btn icon" id="nextY" aria-label="שנה קדימה" title="שנה קדימה">«</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card picker" id="picker" hidden aria-label="מעבר מהיר לחודש ולשנה">
+    <h3 id="pHead"></h3>
+    <div class="yrow" dir="ltr">
+      <button type="button" class="btn" data-dy="-10" aria-label="עשר שנים אחורה">−10</button>
+      <button type="button" class="btn" data-dy="-1" aria-label="שנה אחורה">−1</button>
+      <input class="inp" id="pYear" type="number" inputmode="numeric" aria-label="שנה">
+      <button type="button" class="btn" data-dy="1" aria-label="שנה קדימה">+1</button>
+      <button type="button" class="btn" data-dy="10" aria-label="עשר שנים קדימה">+10</button>
+    </div>
+    <p class="ylbl" id="pYearLbl"></p>
+    <div class="mgrid" id="pMonths"></div>
+    <div class="pfoot"><button type="button" class="btn" id="pClose">סגור</button></div>
+  </section>
+
+  <div class="layout">
+    <section class="cal" aria-label="לוח החודש">
+      <div class="dow" aria-hidden="true"><div>א׳</div><div>ב׳</div><div>ג׳</div><div>ד׳</div><div>ה׳</div><div>ו׳</div><div>שבת</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><i class="dot"></i> תוכנית</span>
+        <span><i class="dot rem"></i> תזכורת</span>
+        <span id="legEth"><b style="color:var(--eth)">23</b> תאריך אתיופי</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="dayCard" aria-live="polite">
+        <h2 id="dayTitle"></h2>
+        <p class="sub" id="daySub"></p>
+        <p class="sub eth" id="dayEth"></p>
+        <div id="dayBadge"></div>
+        <div id="dayItems"></div>
+        <form id="form" novalidate>
+          <label class="f">מה לכתוב ביום הזה?
+            <input class="inp" id="fText" dir="auto" maxlength="200" autocomplete="off" placeholder="למשל: תור לרופא שיניים">
+          </label>
+          <p class="errmsg" id="fErr" role="alert"></p>
+          <div class="row">
+            <div class="seg" role="group" aria-label="סוג הרשומה">
+              <button type="button" id="kPlan" aria-pressed="true">תוכנית</button>
+              <button type="button" id="kRem" aria-pressed="false">תזכורת</button>
+            </div>
+            <label class="f grow">שעה (לא חובה)
+              <input class="inp" id="fTime" type="time">
+            </label>
+          </div>
+          <div class="formbtns">
+            <button type="submit" class="btn primary" id="fSave">הוסף ליום הזה</button>
+            <button type="button" class="btn" id="fCancel" hidden>בטל עריכה</button>
+          </div>
+        </form>
+        <div class="sync" id="sync"><i></i><span>טוען את הרשומות שלך…</span></div>
+      </section>
+
+      <section class="card">
+        <h3>מה מחכה לי בקרוב</h3>
+        <div id="upcoming"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+/*==LOGIC-START==*/
+const DAY = 864e5;
+const pad = n => String(n).padStart(2, "0");
+const dn = (y, m, d) => Math.round(Date.UTC(y, m, d) / DAY);
+function fromDn(n) { const t = new Date(n * DAY); return { y: t.getUTCFullYear(), m: t.getUTCMonth(), d: t.getUTCDate(), dow: t.getUTCDay() }; }
+function keyOf(n) { const g = fromDn(n); return g.y + "-" + pad(g.m + 1) + "-" + pad(g.d); }
+
+/* ---- לוח עברי (חישוב מלא, בלי תלות בדפדפן) ---- */
+function hElapsed(y) {
+  const months = Math.floor((235 * y - 234) / 19);
+  const parts = 12084 + 13753 * months;
+  let day = months * 29 + Math.floor(parts / 25920);
+  if ((3 * (day + 1)) % 7 < 3) day++;
+  return day;
+}
+const nyCache = {};
+function hNewYear(y) {
+  if (nyCache[y] !== undefined) return nyCache[y];
+  const a = hElapsed(y - 1), b = hElapsed(y), c = hElapsed(y + 1);
+  let r = b;
+  if (c - b === 356) r = b + 2; else if (b - a === 382) r = b + 1;
+  return (nyCache[y] = r);
+}
+const H_OFF = dn(2026, 8, 12) - hNewYear(5787); // א׳ תשרי תשפ"ז = 12.9.2026
+const hStart = y => hNewYear(y) + H_OFF;
+const hLeap = y => (7 * y + 1) % 19 < 7;
+function hMonths(y) {
+  const len = hStart(y + 1) - hStart(y), leap = hLeap(y);
+  const m = [["tishri", 30], ["heshvan", len % 10 === 5 ? 30 : 29], ["kislev", len % 10 === 3 ? 29 : 30], ["tevet", 29], ["shevat", 30]];
+  if (leap) m.push(["adar1", 30]);
+  m.push(["adar", 29], ["nisan", 30], ["iyar", 29], ["sivan", 30], ["tamuz", 29], ["av", 30], ["elul", 29]);
+  return m;
+}
+function toHeb(n) {
+  let y = fromDn(n).y + 3760;
+  while (n >= hStart(y + 1)) y++;
+  while (n < hStart(y)) y--;
+  let r = n - hStart(y);
+  const ms = hMonths(y);
+  for (let i = 0; i < ms.length; i++) { if (r < ms[i][1]) return { y, id: ms[i][0], d: r + 1, idx: i, len: ms[i][1] }; r -= ms[i][1]; }
+}
+function hebDn(y, id, d) {
+  let n = hStart(y);
+  for (const [mid, len] of hMonths(y)) { if (mid === id) return n + d - 1; n += len; }
+  return null;
+}
+const H_NAMES = { tishri: "תשרי", heshvan: "חשוון", kislev: "כסלו", tevet: "טבת", shevat: "שבט", adar1: "אדר א׳", adar: "אדר", nisan: "ניסן", iyar: "אייר", sivan: "סיוון", tamuz: "תמוז", av: "אב", elul: "אלול" };
+const hMonthName = (y, id) => id === "adar" && hLeap(y) ? "אדר ב׳" : H_NAMES[id];
+function gem(n) {
+  let s = "";
+  for (const [v, c] of [[400, "ת"], [300, "ש"], [200, "ר"], [100, "ק"]]) while (n >= v) { s += c; n -= v; }
+  if (n === 15) { s += "טו"; n = 0; } else if (n === 16) { s += "טז"; n = 0; }
+  const tens = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"], ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+  s += tens[Math.floor(n / 10)] + ones[n % 10];
+  return s.length === 1 ? s + "׳" : s.slice(0, -1) + "״" + s.slice(-1);
+}
+const hYearStr = y => gem(y % 1000);
+
+/* ---- חגים ומועדים (ישראל) ---- */
+const holCache = {};
+function holidays(y) {
+  if (holCache[y]) return holCache[y];
+  const map = {}, put = (n, name) => { map[n] = map[n] ? map[n] + " · " + name : name; };
+  const at = (id, d) => hebDn(y, id, d), dow = n => fromDn(n).dow;
+  put(at("tishri", 1), "ראש השנה"); put(at("tishri", 2), "ראש השנה");
+  put(at("tishri", 9), "ערב יום כיפור"); put(at("tishri", 10), "יום כיפור");
+  put(at("tishri", 14), "ערב סוכות"); put(at("tishri", 15), "סוכות");
+  for (let d = 16; d <= 21; d++) put(at("tishri", d), "חול המועד סוכות");
+  put(at("tishri", 22), "שמחת תורה");
+  let sigd = at("heshvan", 29); if (dow(sigd) === 5) sigd -= 1; else if (dow(sigd) === 6) sigd -= 2;
+  put(sigd, "חג הסיגד");
+  const han = at("kislev", 25); for (let i = 0; i < 8; i++) put(han + i, "חנוכה – נר " + gem(i + 1));
+  put(at("shevat", 15), "ט״ו בשבט");
+  put(at("adar", 14), "פורים"); put(at("adar", 15), "שושן פורים");
+  put(at("nisan", 14), "ערב פסח"); put(at("nisan", 15), "פסח");
+  for (let d = 16; d <= 20; d++) put(at("nisan", d), "חול המועד פסח");
+  put(at("nisan", 21), "שביעי של פסח");
+  let shoah = at("nisan", 27); if (dow(shoah) === 5) shoah -= 1; else if (dow(shoah) === 0) shoah += 1;
+  put(shoah, "יום השואה");
+  let atz = at("iyar", 5); const w = dow(atz);
+  if (w === 5) atz -= 1; else if (w === 6) atz -= 2; else if (w === 1) atz += 1;
+  put(atz - 1, "יום הזיכרון"); put(atz, "יום העצמאות");
+  put(at("iyar", 18), "ל״ג בעומר"); put(at("iyar", 28), "יום ירושלים");
+  put(at("sivan", 5), "ערב שבועות"); put(at("sivan", 6), "שבועות");
+  let av9 = at("av", 9); if (dow(av9) === 6) av9 += 1;
+  put(av9, "תשעה באב"); put(at("av", 15), "ט״ו באב");
+  put(at("elul", 29), "ערב ראש השנה");
+  return (holCache[y] = map);
+}
+
+/* ---- לוח אתיופי ---- */
+const JD0 = 2440588, E_EPOCH = 1723856;
+function toEth(n) {
+  const j = n + JD0 - E_EPOCH, r = ((j % 1461) + 1461) % 1461;
+  const k = r % 365 + 365 * Math.floor(r / 1460);
+  return { y: 4 * Math.floor(j / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), m: Math.floor(k / 30) + 1, d: k % 30 + 1 };
+}
+const ethDn = (y, m, d) => E_EPOCH + 365 + 365 * (y - 1) + Math.floor(y / 4) + 30 * m + d - 31 - JD0;
+const ethLen = (y, m) => m < 13 ? 30 : (y % 4 === 3 ? 6 : 5);
+const E_NAMES = ["מסקרם", "טקמת", "חדר", "תחסס", "טר", "יקתית", "מגבית", "מיאזיה", "גנבות", "סנה", "חמלה", "נחסה", "פגומה"];
+const E_AMH = ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜን"];
+function holidayOf(n) {
+  const a = holidays(toHeb(n).y)[n] || "", e = toEth(n);
+  const b = e.m === 1 && e.d === 1 ? "ראש השנה האתיופי" : "";
+  return a && b ? a + " · " + b : a || b;
+}
+/*==LOGIC-END==*/
+
+const G_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const DOW = ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "שבת"];
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function todayDn() { const t = new Date(); return dn(t.getFullYear(), t.getMonth(), t.getDate()); }
+
+/* ---- מצב ---- */
+let mode = "g", anchor = todayDn(), selected = todayDn(), kind = "plan", editingId = null;
+let store = {};            // { "2026-12-02": [ {id,text,time,kind,done} ] }
+const LS = "luach-sheli-v1";
+
+/* ---- שמירה ---- */
+let col = null; const pending = {}, writing = {};
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(LS) || "{}"); if (s && typeof s === "object") store = clean(s); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} }
+function clean(days) {
+  const out = {};
+  for (const k of Object.keys(days || {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(days[k])) continue;
+    const arr = days[k].filter(i => i && typeof i.text === "string").map(i => ({
+      id: String(i.id || Math.random().toString(36).slice(2)), text: i.text.slice(0, 200),
+      time: /^\d{2}:\d{2}$/.test(i.time || "") ? i.time : "", kind: i.kind === "rem" ? "rem" : "plan", done: !!i.done
+    }));
+    if (arr.length) out[k] = arr;
+  }
+  return out;
+}
+function monthDays(ym) { const o = {}; for (const k of Object.keys(store)) if (k.startsWith(ym)) o[k] = store[k]; return o; }
+function setSync(cls, text) { const s = $("sync"); s.className = "sync " + cls; s.lastElementChild.textContent = text; }
+function persist(dateKey) {
+  saveLocal();
+  if (!col) return;
+  const ym = dateKey.slice(0, 7);
+  pending[ym] = JSON.parse(JSON.stringify(monthDays(ym)));
+  flush(ym);
+}
+async function flush(ym) {
+  if (writing[ym]) return;
+  writing[ym] = true;
+  while (pending[ym]) {
+    const data = pending[ym];
+    try {
+      await col.doc("m" + ym).set({ days: data });
+      if (pending[ym] === data) delete pending[ym];
+      setSync("ok", "נשמר בחשבון שלך – זמין בטלפון ובמחשב");
+    } catch (e) {
+      delete pending[ym];
+      setSync("warn", e && e.code === "quota_exceeded" ? "אין יותר מקום לשמירה. מחק רשומות ישנות ונסה שוב." : "השמירה לחשבון נכשלה. הרשומה נשמרה במכשיר הזה בלבד.");
+    }
+  }
+  writing[ym] = false;
+}
+async function initSync() {
+  try {
+    if (!window.claude || typeof window.claude.use !== "function") throw 0;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) throw 0;
+    const uid = await user.id();
+    if (!uid) throw 0;
+    col = db.collection("data/users/" + uid);
+    let first = true;
+    const timer = setTimeout(() => setSync("warn", "אין כרגע חיבור לשמירה בחשבון. מוצג מה ששמור במכשיר הזה."), 10000);
+    col.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      if (first && !snap.metadata.fromCache && snap.empty && Object.keys(store).length) {
+        first = false; // העלאה חד-פעמית של מה שנשמר במכשיר
+        [...new Set(Object.keys(store).map(k => k.slice(0, 7)))].forEach(ym => persist(ym + "-01"));
+        return;
+      }
+      if (!snap.metadata.fromCache) first = false;
+      const next = {};
+      snap.docs.forEach(d => { const b = d.data(); if (b && b.days) Object.assign(next, clean(b.days)); });
+      for (const ym of Object.keys(pending)) {
+        for (const k of Object.keys(next)) if (k.startsWith(ym)) delete next[k];
+        Object.assign(next, monthDays(ym));
+      }
+      store = next; saveLocal(); render();
+      if (!snap.metadata.fromCache) setSync("ok", "נשמר בחשבון שלך – זמין בטלפון ובמחשב");
+    }, () => { clearTimeout(timer); col = null; setSync("warn", "השמירה בחשבון לא זמינה. הרשומות נשמרות במכשיר הזה בלבד."); });
+  } catch (e) {
+    col = null; setSync("warn", "הרשומות נשמרות במכשיר הזה בלבד.");
+  }
+}
+
+/* ---- תקופה מוצגת ---- */
+const MIN_DN = dn(1900, 0, 1), MAX_DN = dn(2200, 11, 31);
+const INFO = {
+  g: n => { const g = fromDn(n); return { y: g.y, d: g.d, mKey: g.m, mName: G_MONTHS[g.m], yStr: String(g.y), dStr: String(g.d) }; },
+  h: n => { const h = toHeb(n); return { y: h.y, d: h.d, mKey: h.id, mName: hMonthName(h.y, h.id), yStr: hYearStr(h.y), dStr: gem(h.d), len: h.len }; },
+  e: n => { const e = toEth(n); return { y: e.y, d: e.d, mKey: e.m, mName: E_NAMES[e.m - 1], yStr: String(e.y), dStr: String(e.d), len: ethLen(e.y, e.m) }; }
+};
+function rangeStr(c, start, end) {
+  const a = INFO[c](start), b = INFO[c](end);
+  if (a.y === b.y && a.mKey === b.mKey) return a.mName + " " + a.yStr;
+  if (a.y === b.y) return a.mName + " – " + b.mName + " " + b.yStr;
+  return a.mName + " " + a.yStr + " – " + b.mName + " " + b.yStr;
+}
+const OTHERS = { g: ["h", "e"], h: ["g", "e"], e: ["g", "h"] };
+function period() {
+  let start, end;
+  if (mode === "g") { const g = fromDn(anchor); start = dn(g.y, g.m, 1); end = dn(g.y, g.m + 1, 0); }
+  else { const i = INFO[mode](anchor); start = anchor - i.d + 1; end = start + i.len - 1; }
+  const i = INFO[mode](start), o = OTHERS[mode];
+  return { start, end, title: i.mName + " " + i.yStr, sub: rangeStr(o[0], start, end) + " · " + rangeStr(o[1], start, end) };
+}
+const sortItems = a => a.slice().sort((x, y) => (x.time || "99:99").localeCompare(y.time || "99:99"));
+
+/* ---- ציור ---- */
+function render() { renderGrid(); renderDay(); renderUpcoming(); }
+function renderGrid() {
+  const p = period(), grid = $("grid"), tdy = todayDn();
+  $("legEth").hidden = mode === "e";
+  $("title").textContent = p.title; $("subtitle").textContent = p.sub;
+  grid.textContent = "";
+  const lead = fromDn(p.start).dow;
+  for (let i = 0; i < lead; i++) grid.appendChild(el("div", "cell blank"));
+  for (let n = p.start; n <= p.end; n++) {
+    const g = fromDn(n), h = toHeb(n), hol = holidayOf(n), items = sortItems(store[keyOf(n)] || []);
+    const c = el("button", "cell" + (g.dow === 6 ? " shabbat" : "") + (hol ? " holiday" : "") + (n === tdy ? " today" : "") + (n === selected ? " selected" : ""));
+    c.type = "button";
+    const o = OTHERS[mode], P = INFO[mode](n), A = INFO[o[0]](n), B = INFO[o[1]](n), firstCell = n === p.start;
+    const nums = el("div", "nums");
+    nums.appendChild(el("span", "n1" + (mode === "h" ? " heb" : mode === "e" ? " eth" : ""), P.dStr));
+    nums.appendChild(el("span", "n2" + (o[0] === "h" ? " heb" : ""), A.dStr));
+    c.appendChild(nums);
+    c.appendChild(el("div", "n3" + (o[1] === "h" ? " heb" : ""), B.dStr));
+    if (A.d === 1 || firstCell) c.appendChild(el("div", "mon", A.mName));
+    if (B.d === 1 || firstCell) c.appendChild(el("div", "mon" + (o[1] === "e" ? " eth" : ""), B.mName));
+    const e = toEth(n);
+    if (hol) c.appendChild(el("div", "hol", hol));
+    if (items.length) {
+      const dots = el("div", "dots");
+      items.slice(0, 4).forEach(i => dots.appendChild(el("i", "dot" + (i.kind === "rem" ? " rem" : "") + (i.done ? " done" : ""))));
+      if (items.length > 4) dots.appendChild(el("span", "more", "+" + (items.length - 4)));
+      c.appendChild(dots);
+      const chips = el("div", "chips");
+      items.slice(0, 2).forEach(i => chips.appendChild(el("div", "chip" + (i.kind === "rem" ? " rem" : "") + (i.done ? " done" : ""), (i.time ? i.time + " " : "") + i.text)));
+      if (items.length > 2) chips.appendChild(el("div", "more", "ועוד " + (items.length - 2)));
+      c.appendChild(chips);
+    }
+    c.setAttribute("aria-label", DOW[g.dow] + ", " + g.d + " ב" + G_MONTHS[g.m] + ", " + gem(h.d) + " ב" + hMonthName(h.y, h.id) + ", " + e.d + " ב" + E_NAMES[e.m - 1] + " בלוח האתיופי" + (hol ? ", " + hol : "") + (items.length ? ", " + items.length + " רשומות" : ""));
+    if (n === selected) c.setAttribute("aria-current", "date");
+    c.addEventListener("click", () => { selected = n; stopEdit(); render(); if (window.matchMedia("(max-width:899px)").matches) $("dayCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+    grid.appendChild(c);
+  }
+  const total = lead + (p.end - p.start + 1);
+  for (let i = total; i % 7 !== 0; i++) grid.appendChild(el("div", "cell blank"));
+}
+function renderDay() {
+  const g = fromDn(selected), h = toHeb(selected), hol = holidayOf(selected), key = keyOf(selected);
+  $("dayTitle").textContent = DOW[g.dow] + ", " + g.d + " ב" + G_MONTHS[g.m] + " " + g.y;
+  $("daySub").textContent = gem(h.d) + " ב" + hMonthName(h.y, h.id) + " " + hYearStr(h.y) + (selected === todayDn() ? " · היום" : "");
+  const et = toEth(selected);
+  $("dayEth").textContent = "בלוח האתיופי: " + et.d + " ב" + E_NAMES[et.m - 1] + " " + et.y + " · " + E_AMH[et.m - 1] + " " + et.d;
+  const badge = $("dayBadge"); badge.textContent = ""; if (hol) badge.appendChild(el("span", "badge", hol));
+  const box = $("dayItems"); box.textContent = "";
+  const items = sortItems(store[key] || []);
+  if (!items.length) { box.appendChild(el("p", "empty", "עדיין לא כתבת כלום ליום הזה. אפשר להוסיף תוכנית או תזכורת כאן למטה.")); return; }
+  const ul = el("ul", "items");
+  items.forEach(i => {
+    const li = el("li", "item" + (i.done ? " done" : "") + (i.kind === "rem" ? " rem" : ""));
+    const lab = el("label", "check"), cb = el("input"); cb.type = "checkbox"; cb.checked = i.done;
+    cb.setAttribute("aria-label", "סמן כבוצע: " + i.text);
+    cb.addEventListener("change", () => { mutate(key, a => a.map(x => x.id === i.id ? Object.assign({}, x, { done: cb.checked }) : x)); });
+    lab.appendChild(cb); li.appendChild(lab);
+    const t = el("div", "itxt"); const b = el("b", "", i.text); b.dir = "auto"; t.appendChild(b);
+    const meta = el("span", "meta"); meta.appendChild(el("span", "tag" + (i.kind === "rem" ? " rem" : ""), i.kind === "rem" ? "תזכורת" : "תוכנית"));
+    if (i.time) meta.appendChild(document.createTextNode(" בשעה " + i.time));
+    t.appendChild(meta); li.appendChild(t);
+    const act = el("div", "iact");
+    const ed = el("button", "ghost", "ערוך"); ed.type = "button"; ed.addEventListener("click", () => startEdit(i));
+    const del = el("button", "ghost del", "מחק"); del.type = "button"; del.setAttribute("aria-label", "מחק: " + i.text);
+    del.addEventListener("click", () => { if (editingId === i.id) stopEdit(); mutate(key, a => a.filter(x => x.id !== i.id)); });
+    act.appendChild(ed); act.appendChild(del); li.appendChild(act);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+function renderUpcoming() {
+  const box = $("upcoming"), tdy = todayDn(), list = []; box.textContent = "";
+  for (let n = tdy; n <= tdy + 60 && list.length < 6; n++) sortItems(store[keyOf(n)] || []).forEach(i => { if (!i.done && list.length < 6) list.push({ n, i }); });
+  if (!list.length) { box.appendChild(el("p", "sub", "אין תוכניות או תזכורות בחודשיים הקרובים. בחר יום בלוח וכתוב את הראשונה.")); return; }
+  const ul = el("ul", "up");
+  list.forEach(({ n, i }) => {
+    const g = fromDn(n), h = toHeb(n), li = el("li"), b = el("button"); b.type = "button";
+    const when = n === tdy ? "היום" : n === tdy + 1 ? "מחר" : DOW[g.dow] + " " + g.d + "." + (g.m + 1);
+    b.appendChild(el("span", "when", when + " · " + gem(h.d) + " ב" + hMonthName(h.y, h.id) + (i.time ? " · " + i.time : "")));
+    const what = el("span", "what", (i.kind === "rem" ? "תזכורת: " : "") + i.text); what.dir = "auto"; b.appendChild(what);
+    b.addEventListener("click", () => { selected = n; anchor = n; stopEdit(); render(); });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+
+/* ---- פעולות ---- */
+function mutate(key, fn) {
+  const arr = fn(store[key] || []);
+  if (arr.length) store[key] = arr; else delete store[key];
+  persist(key); render();
+}
+function setKind(k) { kind = k; $("kPlan").setAttribute("aria-pressed", k === "plan"); $("kRem").setAttribute("aria-pressed", k === "rem"); }
+function startEdit(i) {
+  editingId = i.id; $("fText").value = i.text; $("fTime").value = i.time; setKind(i.kind);
+  $("fSave").textContent = "שמור שינויים"; $("fCancel").hidden = false; $("fText").focus();
+}
+function stopEdit() {
+  editingId = null; setKind("plan"); $("fText").value = ""; $("fTime").value = ""; $("fErr").textContent = "";
+  $("fSave").textContent = "הוסף ליום הזה"; $("fCancel").hidden = true;
+}
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("fText").value.trim(), time = $("fTime").value || "";
+  if (!text) { $("fErr").textContent = "כתוב כמה מילים לפני שמוסיפים."; $("fText").focus(); return; }
+  const key = keyOf(selected), id = editingId;
+  if (id) mutate(key, a => a.map(x => x.id === id ? Object.assign({}, x, { text, time, kind }) : x));
+  else mutate(key, a => a.concat([{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, time, kind, done: false }]));
+  stopEdit();
+});
+$("fText").addEventListener("input", () => { $("fErr").textContent = ""; });
+$("fCancel").addEventListener("click", stopEdit);
+$("kPlan").addEventListener("click", () => setKind("plan"));
+$("kRem").addEventListener("click", () => setKind("rem"));
+function setMode(m) {
+  mode = m; $("modeG").setAttribute("aria-pressed", m === "g"); $("modeH").setAttribute("aria-pressed", m === "h"); $("modeE").setAttribute("aria-pressed", m === "e");
+  anchor = selected; if (!$("picker").hidden) openPicker(); render();
+}
+$("modeG").addEventListener("click", () => setMode("g"));
+$("modeH").addEventListener("click", () => setMode("h"));
+$("modeE").addEventListener("click", () => setMode("e"));
+function afterNav() {
+  anchor = Math.min(MAX_DN, Math.max(MIN_DN, anchor));
+  const np = period(), t = todayDn();
+  selected = t >= np.start && t <= np.end ? t : np.start;
+  stopEdit(); render();
+}
+function shift(dir) { const p = period(); anchor = dir < 0 ? p.start - 1 : p.end + 1; afterNav(); }
+function monthStart(y, mKey) {
+  if (mode === "g") return dn(y, mKey, 1);
+  if (mode === "e") return ethDn(y, mKey, 1);
+  return hebDn(y, mKey === "adar1" && !hLeap(y) ? "adar" : mKey, 1);
+}
+function shiftYear(dir) { const i = INFO[mode](period().start); anchor = monthStart(i.y + dir, i.mKey); afterNav(); }
+$("prev").addEventListener("click", () => shift(-1));
+$("next").addEventListener("click", () => shift(1));
+$("prevY").addEventListener("click", () => shiftYear(-1));
+$("nextY").addEventListener("click", () => shiftYear(1));
+$("today").addEventListener("click", () => { anchor = selected = todayDn(); stopEdit(); render(); });
+
+/* ---- מעבר מהיר לחודש ולשנה ---- */
+let pYear = 0;
+const yBounds = () => [INFO[mode](MIN_DN).y + 1, INFO[mode](MAX_DN).y - 1];
+function monthList(y) {
+  if (mode === "g") return G_MONTHS.map((name, i) => ({ key: i, name }));
+  if (mode === "e") return E_NAMES.map((name, i) => ({ key: i + 1, name }));
+  return hMonths(y).map(([id]) => ({ key: id, name: hMonthName(y, id) }));
+}
+function renderPicker() {
+  const cur = INFO[mode](period().start), now = INFO[mode](todayDn());
+  $("pHead").textContent = "לאיזה חודש לעבור? (" + (mode === "g" ? "לוח לועזי" : mode === "h" ? "לוח עברי" : "לוח אתיופי") + ")";
+  $("pYear").value = pYear;
+  $("pYearLbl").textContent = mode === "h" ? "שנת " + hYearStr(pYear) : mode === "e" ? "שנת " + pYear + " בלוח האתיופי" : "";
+  const box = $("pMonths"); box.textContent = "";
+  monthList(pYear).forEach(m => {
+    const b = el("button", (pYear === cur.y && m.key === cur.mKey ? "cur" : "") + (pYear === now.y && m.key === now.mKey ? " now" : ""), m.name);
+    b.type = "button";
+    b.addEventListener("click", () => { anchor = monthStart(pYear, m.key); closePicker(); afterNav(); });
+    box.appendChild(b);
+  });
+}
+function setPYear(y) { const [lo, hi] = yBounds(); pYear = Math.min(hi, Math.max(lo, Math.round(y) || pYear)); renderPicker(); }
+function openPicker() { pYear = INFO[mode](period().start).y; $("picker").hidden = false; $("titleBtn").setAttribute("aria-expanded", "true"); renderPicker(); }
+function closePicker() { $("picker").hidden = true; $("titleBtn").setAttribute("aria-expanded", "false"); }
+$("titleBtn").addEventListener("click", () => { if ($("picker").hidden) openPicker(); else closePicker(); });
+$("pClose").addEventListener("click", closePicker);
+$("pYear").addEventListener("change", e => setPYear(+e.target.value));
+document.querySelectorAll("[data-dy]").forEach(b => b.addEventListener("click", () => setPYear(pYear + (+b.dataset.dy))));
+document.addEventListener("keydown", e => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === "Escape") { closePicker(); closeConv(); }
+  if (e.key === "ArrowRight") shift(-1); else if (e.key === "ArrowLeft") shift(1);
+});
+
+/* ---- המרת תאריך ---- */
+let convCal = "g", convN = null;
+const GEM_VAL = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ך: 20, ל: 30, מ: 40, ם: 40, נ: 50, ן: 50, ס: 60, ע: 70, פ: 80, ף: 80, צ: 90, ץ: 90, ק: 100, ר: 200, ש: 300, ת: 400 };
+function parseYear(str) {
+  const t = String(str).trim();
+  if (/^\d{1,4}$/.test(t)) return +t;
+  if (convCal !== "h") return NaN;
+  let sum = 0, any = false;
+  for (const ch of t) { if (GEM_VAL[ch]) { sum += GEM_VAL[ch]; any = true; } else if (!/[\s"'״׳]/.test(ch)) return NaN; }
+  return any ? (sum < 1000 ? sum + 5000 : sum) : NaN;
+}
+function convMonths(y) {
+  if (convCal === "g") return G_MONTHS.map((name, i) => ({ key: String(i), name: (i + 1) + " – " + name }));
+  if (convCal === "e") return E_NAMES.map((name, i) => ({ key: String(i + 1), name: (i + 1) + " – " + name }));
+  return hMonths(y).map(([id]) => ({ key: id, name: hMonthName(y, id) }));
+}
+function fillMonths(y, want) {
+  const sel = $("cMonth"), list = convMonths(y);
+  if (want === "adar1" && !list.some(m => m.key === want)) want = "adar";
+  sel.textContent = "";
+  list.forEach(m => { const o = el("option", "", m.name); o.value = m.key; sel.appendChild(o); });
+  if (list.some(m => m.key === want)) sel.value = want;
+}
+function convLoad(n) {
+  const i = INFO[convCal](n);
+  $("cDay").value = i.d; $("cYear").value = convCal === "h" ? i.yStr : i.y;
+  fillMonths(i.y, String(i.mKey)); convCompute();
+}
+function convCompute() {
+  const err = $("cErr"), res = $("cRes"); err.textContent = ""; res.textContent = ""; convN = null; $("cGo").disabled = true;
+  const y = parseYear($("cYear").value), d = Math.round(+$("cDay").value);
+  const [lo, hi] = [INFO[convCal](MIN_DN).y + 1, INFO[convCal](MAX_DN).y - 1];
+  if (!$("cYear").value.trim()) { err.textContent = "כתוב שנה כדי לראות את ההמרה."; return; }
+  if (isNaN(y)) { err.textContent = convCal === "h" ? "לא הצלחתי להבין את השנה. אפשר לכתוב 5780 או תש״פ." : "כתוב את השנה במספרים, למשל " + INFO[convCal](todayDn()).y + "."; return; }
+  if (y < lo || y > hi) { err.textContent = "הלוח תומך בשנים " + lo + " עד " + hi + " בלוח הזה."; return; }
+  const prev = $("cMonth").value; fillMonths(y, prev);
+  const mKey = $("cMonth").value;
+  const len = convCal === "g" ? dn(y, +mKey + 1, 0) - dn(y, +mKey, 1) + 1 : convCal === "e" ? ethLen(y, +mKey) : hMonths(y).find(m => m[0] === mKey)[1];
+  if (!$("cDay").value) { err.textContent = "כתוב את היום בחודש."; return; }
+  if (!(d >= 1 && d <= len)) { err.textContent = "בחודש הזה יש " + len + " ימים. כתוב יום בין 1 ל-" + len + "."; return; }
+  const n = convCal === "g" ? dn(y, +mKey, d) : convCal === "e" ? ethDn(y, +mKey, d) : hebDn(y, mKey, d);
+  convN = n; $("cGo").disabled = false;
+  const g = fromDn(n), h = toHeb(n), e = toEth(n), hol = holidayOf(n);
+  const row = (c, cls, label, main, small) => {
+    const w = el("div", cls + (convCal === c ? " src" : "")); w.appendChild(el("dt", "", label));
+    const dd = el("dd", "", main); if (small) dd.appendChild(el("small", "", small)); w.appendChild(dd); res.appendChild(w);
+  };
+  row("g", "", "לועזי", g.d + " ב" + G_MONTHS[g.m] + " " + g.y, DOW[g.dow] + " · " + g.d + "." + (g.m + 1) + "." + g.y);
+  row("h", "heb", "עברי", gem(h.d) + " ב" + hMonthName(h.y, h.id) + " " + hYearStr(h.y), (hol ? hol + " · " : "") + "שנת " + h.y);
+  row("e", "eth", "אתיופי", e.d + " ב" + E_NAMES[e.m - 1] + " " + e.y, e.d + "." + e.m + "." + e.y + " · " + E_AMH[e.m - 1] + " " + e.d);
+}
+function setConvCal(c) {
+  const n = convN !== null ? convN : selected;
+  convCal = c; $("cG").setAttribute("aria-pressed", c === "g"); $("cH").setAttribute("aria-pressed", c === "h"); $("cE").setAttribute("aria-pressed", c === "e");
+  convLoad(n);
+}
+function openConv() { $("conv").hidden = false; $("convBtn").setAttribute("aria-expanded", "true"); convCal = mode; setConvCal(mode); convLoad(selected); }
+function closeConv() { $("conv").hidden = true; $("convBtn").setAttribute("aria-expanded", "false"); }
+$("convBtn").addEventListener("click", () => { if ($("conv").hidden) openConv(); else closeConv(); });
+$("cClose").addEventListener("click", closeConv);
+$("cG").addEventListener("click", () => setConvCal("g"));
+$("cH").addEventListener("click", () => setConvCal("h"));
+$("cE").addEventListener("click", () => setConvCal("e"));
+["cDay", "cYear"].forEach(id => $(id).addEventListener("input", convCompute));
+$("cMonth").addEventListener("change", convCompute);
+$("cGo").addEventListener("click", () => {
+  if (convN === null) return;
+  selected = anchor = convN; closePicker(); stopEdit(); render();
+  document.querySelector(".cal").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+loadLocal(); render(); initSync();
+</script>
+</body>
+</html>
