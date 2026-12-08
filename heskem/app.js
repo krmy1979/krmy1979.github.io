@@ -514,8 +514,17 @@
     L.circle([last.lat, last.lng], { radius: Math.max(last.acc || 0, 10), color: '#0f6b5c', weight: 1, fillOpacity: 0.15 }).addTo(g);
     L.circleMarker([last.lat, last.lng], { radius: 8, color: '#ffffff', weight: 3, fillColor: '#0f6b5c', fillOpacity: 1 }).addTo(g);
 
+    // המפה עצמה לא נכנסת לכרטיס בזמן הבנייה. מחזירים רק "מקום שמור",
+    // ו-attachMap מניח בו את המפה אחרי הציור. כך המפה לא זזה ולא מהבהבת בכל עדכון.
+    return h('div', { class: 'map-slot' });
+  }
+
+  function attachMap() {
+    var slot = document.querySelector('#main .map-slot');
+    if (!slot || !mapState.el || mapState.el.parentNode === slot) return;
+    slot.textContent = '';
+    slot.appendChild(mapState.el);
     setTimeout(function () { if (mapState.map) mapState.map.invalidateSize(); }, 0);
-    return mapState.el;
   }
 
   // הטלפון דיווח שהוא נכבה, ומאז לא התקבל ממנו סימן חיים
@@ -748,10 +757,13 @@
         : h('span', { class: 'pill pill-warn', text: 'ממתין לחיבור' }),
       info && info.model ? h('span', { class: 'muted small' }, h('bdi', { text: info.model })) : null));
 
+    // השורה הזאת תמיד תופסת מקום (גם כשהיא ריקה), כדי שהמסך לא יקפוץ כשהיא מופיעה ונעלמת
     if (online && info.current) {
       var apps = (child.device && child.device.apps) || {};
       var openLabel = (apps[info.current] && apps[info.current].label) || info.current.replace(/,/g, '.');
-      frag.appendChild(h('p', { class: 'muted small' }, 'פתוח עכשיו בטלפון: ', h('strong', { dir: 'auto', text: openLabel })));
+      frag.appendChild(h('p', { class: 'muted small now-line' }, 'פתוח עכשיו בטלפון: ', h('strong', { dir: 'auto', text: openLabel })));
+    } else if (info) {
+      frag.appendChild(h('p', { class: 'muted small now-line', 'aria-hidden': 'true', text: ' ' }));
     }
 
     if (!info) frag.appendChild(pairCard(child));
@@ -790,19 +802,91 @@
   }
 
   /* ---------- ציור ---------- */
+  // ציור יציב: בונים את המסך החדש בצד, ומחליפים במסך האמיתי רק את החלקים שהשתנו.
+  // כך המסך לא "רועד" בכל פעם שמגיע עדכון מהטלפון של הילד.
+  var lastStableSig = null;
+
+  function toArray(list) { return Array.prototype.slice.call(list); }
+
+  // כל מה שהכפתורים פועלים לפיו (שם, קוד, כללים), בלי הנתונים שהטלפון שולח כל הזמן
+  function stableSig() {
+    var kids = (state.family && state.family.children) || {};
+    var out = {};
+    Object.keys(kids).forEach(function (id) {
+      var c = kids[id] || {};
+      var copy = {};
+      Object.keys(c).forEach(function (k) { if (k !== 'device') copy[k] = c[k]; });
+      out[id] = copy;
+    });
+    return JSON.stringify([state.childId, !!state.loadError, state.family === null, out]);
+  }
+
+  function patchInto(container, frag, force) {
+    var fresh = toArray(frag.childNodes);
+    var opens = toArray(container.querySelectorAll('details')).map(function (d) { return d.open; });
+    fresh.forEach(function (n) { n._sig = n.nodeType === 1 ? n.outerHTML : n.textContent; });
+
+    var cur = container.firstChild;
+    fresh.forEach(function (node) {
+      if (!force) {
+        var probe = cur;
+        while (probe && probe._sig !== node._sig) probe = probe.nextSibling;
+        if (probe) { // החלק הזה לא השתנה: משאירים אותו כמו שהוא
+          while (cur !== probe) { var gone = cur; cur = cur.nextSibling; container.removeChild(gone); }
+          cur = cur.nextSibling;
+          return;
+        }
+      }
+      container.insertBefore(node, cur);
+    });
+    while (cur) { var old = cur; cur = cur.nextSibling; container.removeChild(old); }
+
+    // רשימה שהייתה פתוחה ("שאר האפליקציות") נשארת פתוחה
+    var after = toArray(container.querySelectorAll('details'));
+    if (after.length === opens.length) after.forEach(function (d, i) { if (opens[i]) d.open = true; });
+  }
+
   function render() {
     renderPending = false;
     var loggedIn = !!state.user;
     $('#login').hidden = loggedIn;
     $('#app').hidden = !loggedIn;
-    if (!loggedIn) return;
+    if (!loggedIn) { lastStableSig = null; return; }
     $('#demo-badge').hidden = !DEMO;
 
-    var tabs = $('#tabs');
-    var main = $('#main');
-    tabs.textContent = '';
-    main.textContent = '';
+    var tabsFrag = document.createDocumentFragment();
+    var mainFrag = document.createDocumentFragment();
+    build(tabsFrag, mainFrag);
 
+    var sig = stableSig();
+    var force = sig !== lastStableSig;
+    lastStableSig = sig;
+
+    var mainEl = $('#main');
+    var scrollY = window.scrollY;
+    var marks = toArray(mainEl.children).map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, top: r.top, bottom: r.bottom };
+    });
+
+    patchInto($('#tabs'), tabsFrag, force);
+    patchInto(mainEl, mainFrag, force);
+    attachMap();
+
+    // שומרים על מקום הגלילה: החלק שההורה מסתכל עליו נשאר באותו מקום על המסך
+    var anchor = null;
+    for (var i = 0; i < marks.length; i++) {
+      if (marks[i].bottom > 0 && mainEl.contains(marks[i].el)) { anchor = marks[i]; break; }
+    }
+    if (anchor) {
+      var shift = anchor.el.getBoundingClientRect().top - anchor.top;
+      if (Math.abs(shift) > 1) window.scrollBy(0, shift);
+    } else if (marks.length && Math.abs(window.scrollY - scrollY) > 1) {
+      window.scrollTo(0, scrollY);
+    }
+  }
+
+  function build(tabs, main) {
     if (state.loadError) {
       main.appendChild(h('section', { class: 'card' },
         h('h2', { text: 'לא הצלחנו לטעון את הנתונים' }),

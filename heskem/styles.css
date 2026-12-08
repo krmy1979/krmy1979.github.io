@@ -280,3 +280,9 @@ dialog::backdrop { background: rgba(10, 18, 17, .5); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* שורת "פתוח עכשיו בטלפון": תמיד שורה אחת בגובה קבוע, כדי שהמסך לא יקפוץ */
+.now-line { min-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* מקום שמור למפה: שומר על הגובה גם ברגע שהכרטיס מתחלף */
+.map-slot { min-height: 320px; margin-block: var(--s3); }
+.map-slot > .map { margin-block: 0; }
