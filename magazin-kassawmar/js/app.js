@@ -1,0 +1,207 @@
+(function () {
+  "use strict";
+  var CATS = window.CATEGORIES || {};
+  var ARTS = (window.ARTICLES || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var LEVELS = { 3: "ראיות חזקות", 2: "ראיות בינוניות", 1: "ראיות ראשוניות" };
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { cat: "all", q: "" };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function cat(a) { return CATS[a.category] || { name: "", color: "#131a2b" }; }
+  function cvar(a) { return ' style="--c:' + cat(a).color + '"'; }
+  function fmtDate(d) {
+    try { return new Date(d).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }); }
+    catch (e) { return d; }
+  }
+  function allText(a) {
+    var t = [a.title, a.summary].concat(a.lede || []);
+    (a.sections || []).forEach(function (s) {
+      t.push(s.h || "", s.pull || "");
+      t = t.concat(s.p || [], s.list || [], s.after || []);
+    });
+    (a.lessons || []).forEach(function (l) { t.push(l.t, l.h, l.p); });
+    return t.concat([a.caveat], a.bottom || []).join(" ");
+  }
+  function readMin(a) { return Math.max(1, Math.round(allText(a).split(/\s+/).length / 180)); }
+  function evHtml(level) {
+    return '<span class="ev"><span class="meter" data-level="' + level + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      esc(LEVELS[level] || "") + "</span>";
+  }
+  function metaHtml(a) {
+    return '<div class="meta">' + evHtml(a.level) + "<span>" + readMin(a) + " דקות קריאה</span><span>" + fmtDate(a.date) + "</span></div>";
+  }
+
+  /* איורים: צורות פשוטות בלבן על צבע התחום */
+  var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
+  var ART = {
+    brain: function () {
+      var pts = [[200,150],[120,95],[285,90],[310,180],[230,235],[125,215],[70,150],[200,60]];
+      var links = [[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[5,6],[1,7],[2,7],[2,3],[3,4],[4,5]];
+      var h = '<circle cx="200" cy="150" r="130" ' + W + ' opacity=".12"/><circle cx="200" cy="150" r="85" ' + W + ' opacity=".12"/>';
+      links.forEach(function (l) {
+        h += '<line x1="' + pts[l[0]][0] + '" y1="' + pts[l[0]][1] + '" x2="' + pts[l[1]][0] + '" y2="' + pts[l[1]][1] + '" ' + S + ' stroke-width="3" opacity=".55"/>';
+      });
+      pts.forEach(function (p, i) { h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i ? 11 : 20) + '" ' + W + "/>"; });
+      return h;
+    },
+    olive: function () {
+      var h = '<circle cx="300" cy="80" r="150" ' + W + ' opacity=".12"/>' +
+        '<path d="M60 250 C150 210 250 150 345 50" ' + S + ' stroke-width="6"/>';
+      [[120,222,-30],[175,190,-35],[232,150,-40],[285,105,-45]].forEach(function (l, i) {
+        h += '<ellipse cx="' + l[0] + '" cy="' + (l[1] - 30) + '" rx="34" ry="13" ' + W + ' opacity=".9" transform="rotate(' + (l[2] - 25) + " " + l[0] + " " + (l[1] - 30) + ')"/>';
+        h += '<ellipse cx="' + (l[0] + 22) + '" cy="' + (l[1] + 22) + '" rx="34" ry="13" ' + W + ' opacity=".6" transform="rotate(' + (l[2] + 55) + " " + (l[0] + 22) + " " + (l[1] + 22) + ')"/>';
+        if (i % 2) h += '<ellipse cx="' + (l[0] - 38) + '" cy="' + (l[1] + 6) + '" rx="13" ry="18" ' + W + "/>";
+      });
+      return h;
+    },
+    path: function () {
+      return '<circle cx="300" cy="85" r="52" ' + W + ' opacity=".95"/>' +
+        '<circle cx="300" cy="85" r="95" ' + W + ' opacity=".12"/>' +
+        '<path d="M0 300 L0 215 C70 170 120 250 195 205 C265 163 310 200 400 140 L400 300 Z" ' + W + ' opacity=".22"/>' +
+        '<path d="M0 300 L0 255 C90 215 150 280 230 240 C300 205 340 235 400 200 L400 300 Z" ' + W + ' opacity=".35"/>' +
+        '<path d="M20 268 C100 232 150 285 232 246 C296 216 335 238 385 214" ' + S + ' stroke-width="5" stroke-dasharray="2 16"/>';
+    },
+    molecule: function () {
+      var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
+      var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
+      var h = '<circle cx="185" cy="125" r="120" ' + W + ' opacity=".1"/>';
+      l.forEach(function (x) {
+        h += '<line x1="' + n[x[0]][0] + '" y1="' + n[x[0]][1] + '" x2="' + n[x[1]][0] + '" y2="' + n[x[1]][1] + '" ' + S + ' stroke-width="8" opacity=".6"/>';
+      });
+      n.forEach(function (c, i) { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" ' + W + ' opacity="' + (i < 3 ? 1 : .8) + '"/>'; });
+      return h;
+    }
+  };
+  function artHtml(a) {
+    var f = ART[a.art] || ART.molecule;
+    return '<svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + f() + "</svg>";
+  }
+
+  /* תחומים */
+  function renderCats() {
+    var html = '<button class="cat" type="button" data-cat="all">הכול</button>';
+    Object.keys(CATS).forEach(function (k) {
+      html += '<button class="cat" type="button" data-cat="' + k + '" style="--c:' + CATS[k].color + '">' + esc(CATS[k].name) + "</button>";
+    });
+    $("cats").innerHTML = html;
+    $("cats").addEventListener("click", function (e) {
+      var b = e.target.closest(".cat");
+      if (!b) return;
+      state.cat = b.dataset.cat;
+      if (location.hash && location.hash !== "#home") location.hash = "home"; else renderList();
+    });
+  }
+
+  function matches(a) {
+    if (state.cat !== "all" && a.category !== state.cat) return false;
+    if (!state.q) return true;
+    var hay = (allText(a) + " " + cat(a).name).toLowerCase();
+    return state.q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+
+  function cardHtml(a) {
+    return '<a class="card" href="#' + a.id + '"' + cvar(a) + ">" +
+      '<div class="card-art">' + artHtml(a) + "</div>" +
+      '<div class="card-body"><span class="tag">' + esc(cat(a).name) + "</span>" +
+      "<h3>" + esc(a.title) + "</h3><p>" + esc(a.summary) + "</p>" + metaHtml(a) + "</div></a>";
+  }
+
+  function renderList() {
+    document.querySelectorAll(".cat").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.cat === state.cat));
+    });
+    var items = ARTS.filter(matches);
+    var filtered = state.cat !== "all" || !!state.q;
+    var lead = "", rest = items;
+    if (!filtered && items.length) {
+      var a = items[0];
+      rest = items.slice(1);
+      lead = '<a class="lead" href="#' + a.id + '"' + cvar(a) + ">" +
+        '<div class="lead-text"><span class="kicker">' + esc(cat(a).name) + "</span>" +
+        "<h2>" + esc(a.title) + "</h2><p>" + esc(a.summary) + "</p>" + metaHtml(a) +
+        '<span class="lead-read">לקריאת הכתבה</span></div>' +
+        '<div class="lead-art">' + artHtml(a) + "</div></a>";
+    }
+    $("lead").innerHTML = lead;
+    $("grid").innerHTML = rest.map(cardHtml).join("");
+    $("listTitle").textContent = state.q ? "תוצאות חיפוש" : (state.cat === "all" ? "עוד כתבות" : CATS[state.cat].name);
+    $("count").textContent = items.length === 1 ? "כתבה אחת" : items.length + " כתבות";
+    $("empty").hidden = items.length > 0;
+    document.querySelector(".list-head").hidden = items.length === 0 || (!filtered && rest.length === 0);
+  }
+
+  function ps(arr, cls) {
+    return (arr || []).map(function (p, i) {
+      return "<p" + (cls && i === 0 ? ' class="' + cls + '"' : "") + ">" + esc(p) + "</p>";
+    }).join("");
+  }
+
+  function renderArticle(a) {
+    var body = ps(a.lede, "lede");
+    (a.sections || []).forEach(function (s) {
+      if (s.pull) { body += '<p class="pull">' + esc(s.pull) + "</p>"; return; }
+      body += "<h2>" + esc(s.h) + "</h2>" + ps(s.p) +
+        (s.list ? "<ul>" + s.list.map(function (li) { return "<li>" + esc(li) + "</li>"; }).join("") + "</ul>" : "") + ps(s.after);
+    });
+    var others = ARTS.filter(function (x) { return x.id !== a.id; }).slice(0, 3);
+    var v = $("articleView");
+    v.setAttribute("style", "--c:" + cat(a).color);
+    $("progress").style.setProperty("--c", cat(a).color);
+    v.innerHTML =
+      '<header class="a-hero"><div class="wrap a-hero-in"><div>' +
+      '<a class="back" href="#home">חזרה לכל הכתבות</a>' +
+      '<p class="kicker">' + esc(cat(a).name) + "</p>" +
+      "<h1>" + esc(a.title) + "</h1>" +
+      '<p class="sub">' + esc(a.summary) + "</p>" + metaHtml(a) +
+      '</div><div class="a-hero-art">' + artHtml(a) + "</div></div></header>" +
+      '<div class="a-body">' + body +
+      '<div class="box"><h2>מה חשוב לזכור</h2><p>' + esc(a.caveat) + "</p></div>" +
+      '<div class="box bottom"><h2>בשורה התחתונה</h2><ul>' +
+      (a.bottom || []).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>" +
+      ((a.lessons || []).length ? '<section class="lessons"><h2>מה לומדים מזה לחיים</h2>' +
+        '<p class="lessons-note">אלה מסקנות שלנו מהסיפור של המחקר, ולא ממצאים מדעיים.</p><ol>' +
+        a.lessons.map(function (l) {
+          return '<li><span class="l-tag">' + esc(l.t) + "</span><h3>" + esc(l.h) + "</h3><p>" + esc(l.p) + "</p></li>";
+        }).join("") + "</ol></section>" : "") +
+      '<div class="box"><h2>כמה אפשר לסמוך על זה?</h2>' + evHtml(a.level) + '<p class="why">' + esc(a.levelWhy) + "</p></div>" +
+      '<div class="source"><b>המחקר המקורי</b><cite dir="ltr">' + esc(a.source.cite) + "</cite>" +
+      '<a href="' + esc(a.source.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(a.source.url) + "</a></div></div>" +
+      (others.length ? '<section class="more"><h2>כדאי לקרוא גם</h2><div class="grid">' + others.map(cardHtml).join("") + "</div></section>" : "");
+    document.title = a.title + " | מגזין קסאומר";
+  }
+
+  function onScroll() {
+    var bar = $("progress");
+    if ($("articleView").hidden) { bar.style.transform = "scaleX(0)"; return; }
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ")";
+  }
+
+  function route() {
+    var id = decodeURIComponent((location.hash || "").slice(1));
+    var a = ARTS.filter(function (x) { return x.id === id; })[0];
+    $("listView").hidden = !!a;
+    $("articleView").hidden = !a;
+    if (a) renderArticle(a);
+    else { document.title = "מגזין קסאומר"; renderList(); }
+    window.scrollTo(0, 0);
+    onScroll();
+  }
+
+  renderCats();
+  $("q").addEventListener("input", function (e) {
+    state.q = e.target.value.trim();
+    if (location.hash && location.hash !== "#home") location.hash = "home"; else renderList();
+  });
+  $("searchForm").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("clearBtn").addEventListener("click", function () {
+    state.q = ""; state.cat = "all"; $("q").value = ""; renderList();
+  });
+  window.addEventListener("hashchange", route);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  route();
+})();

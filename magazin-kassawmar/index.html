@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מגזין קסאומר</title>
+<meta name="claude:search" content="מגזין קסאומר הוא אתר מגזין בעברית שמספר מחקרים מדעיים ורפואיים כסיפור, בשפה פשוטה. הקורא מחפש, מסנן לפי קטגוריה וקורא כתבות, ולכל כתבה יש דירוג חוזק ראיות, שורה תחתונה וקישור למחקר המקורי. העיצוב מודרני וצבעוני, עם איור וצבע לכל תחום, מימין לשמאל ומותאם לטלפון. Science and health research digest magazine in Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Suez+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">דלג לתוכן</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#home" aria-label="מגזין קסאומר, לדף הבית">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">מגזין קסאומר</span>
+    </a>
+    <form class="search" role="search" id="searchForm">
+      <label class="sr" for="q">חיפוש כתבות</label>
+      <input id="q" type="search" dir="auto" placeholder="מה מעניין אותך? שינה, לב, זיכרון" autocomplete="off">
+    </form>
+  </div>
+  <nav class="cats" aria-label="תחומים">
+    <div class="wrap cats-in" id="cats"></div>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- תצוגת רשימה -->
+  <section id="listView">
+    <div id="lead"></div>
+    <div class="wrap">
+      <div class="list-head">
+        <h2 id="listTitle">עוד כתבות</h2>
+        <span id="count" class="muted"></span>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="empty" class="empty" hidden>
+        <h3>לא מצאנו כתבה כזאת</h3>
+        <p>נסה מילה אחרת, או חזור לכל הכתבות.</p>
+        <button class="btn" id="clearBtn" type="button">הצג את כל הכתבות</button>
+      </div>
+
+      <aside class="legend" aria-labelledby="legendT">
+        <h2 id="legendT">כמה אפשר לסמוך על המחקר?</h2>
+        <p class="muted">לא כל מחקר שווה אותו דבר. לכן לכל כתבה אצלנו יש מד של שלוש דרגות.</p>
+        <ul>
+          <li><span class="meter" data-level="3" aria-hidden="true"><i></i><i></i><i></i></span><div><b>ראיות חזקות.</b> ניסוי מבוקר גדול בבני אדם, או סקירה של ניסויים איכותיים.</div></li>
+          <li><span class="meter" data-level="2" aria-hidden="true"><i></i><i></i><i></i></span><div><b>ראיות בינוניות.</b> מחקרי תצפית, או סקירה שהמחקרים בה קטנים. מראה קשר, לא בהכרח סיבה.</div></li>
+          <li><span class="meter" data-level="1" aria-hidden="true"><i></i><i></i><i></i></span><div><b>ראיות ראשוניות.</b> מחקר קטן, מחקר בחיות או במעבדה, או מאמר שטרם עבר ביקורת עמיתים.</div></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- תצוגת כתבה -->
+  <article id="articleView" hidden></article>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>חשוב לדעת:</b> הכתבות באתר מסכמות מחקרים לצורכי ידע כללי בלבד. הן אינן ייעוץ רפואי ואינן תחליף לרופא. לפני שינוי בטיפול, בתרופה או בתזונה, התייעץ עם רופא.</p>
+    <p class="muted">הכתבות נכתבות בסיוע בינה מלאכותית, במילים שלנו, ולכל כתבה מצורף קישור למחקר המקורי כדי שאפשר יהיה לבדוק. © מגזין קסאומר</p>
+  </div>
+</footer>
+
+<script src="js/articles.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
