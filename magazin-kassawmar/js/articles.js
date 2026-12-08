@@ -4,7 +4,9 @@
    level: 3 = ראיות חזקות, 2 = בינוניות, 1 = ראשוניות.
    category: health | nutrition | mind | science | animals
    art: brain | olive | path | molecule | foot | wing | fish (האיור שמופיע עם הכתבה)
-   wonder: פסקת פליאה לסיום, לכתבות של "עולם החי" */
+   wonder: פסקת פליאה לסיום, לכתבות של "עולם החי"
+   source: המחקר המרכזי. moreSources: מקורות נוספים שהכתבה נשענת עליהם (לא חובה),
+   כל אחד עם note (מה המקור הזה), cite ו-url. כולם מוצגים בכפתור "מראי מקום". */
 window.CATEGORIES = {
   health:    { name: "רפואה ובריאות",    color: "#c8323a" },
   nutrition: { name: "תזונה ואורח חיים", color: "#3f7a1f" },
@@ -52,7 +54,11 @@ window.ARTICLES = [
     source: {
       cite: "Autumn K. et al. Adhesive force of a single gecko foot-hair. Nature, 2000;405:681–685.",
       url: "https://doi.org/10.1038/35015073"
-    }
+    },
+    moreSources: [
+      { note: "ניסוי ההמשך שהראה שמדובר בכוחות ון דר ואלס", cite: "Autumn K. et al. Evidence for van der Waals adhesion in gecko setae. PNAS, 2002;99(19):12252–12256.", url: "https://doi.org/10.1073/pnas.192252799" },
+      { note: "מאמר הפרשנות שליווה את המחקר ב-Nature", cite: "News and Views on Autumn et al. Nature, 2000;405.", url: "https://www.nature.com/articles/35015203" }
+    ]
   },
   {
     id: "dementia-14-factors",
@@ -89,7 +95,10 @@ window.ARTICLES = [
     source: {
       cite: "Livingston G. et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. The Lancet, 2024.",
       url: "https://doi.org/10.1016/S0140-6736(24)01296-0"
-    }
+    },
+    moreSources: [
+      { note: "הדוח הקודם של הוועדה, עם 12 גורמי סיכון", cite: "Livingston G. et al. Dementia prevention, intervention, and care: 2020 report of the Lancet Commission. The Lancet, 2020;396:413–446.", url: "https://doi.org/10.1016/S0140-6736(20)30367-6" }
+    ]
   },
   {
     id: "mediterranean-diet-heart",
@@ -126,7 +135,10 @@ window.ARTICLES = [
     source: {
       cite: "Estruch R. et al. Primary Prevention of Cardiovascular Disease with a Mediterranean Diet Supplemented with Extra-Virgin Olive Oil or Nuts. New England Journal of Medicine, 2018.",
       url: "https://doi.org/10.1056/NEJMoa1800389"
-    }
+    },
+    moreSources: [
+      { note: "הפרסום המקורי מ-2013, שנמשך ב-2018", cite: "Estruch R. et al. Primary Prevention of Cardiovascular Disease with a Mediterranean Diet. New England Journal of Medicine, 2013;368:1279–1290 (retracted).", url: "https://doi.org/10.1056/NEJMoa1200303" }
+    ]
   },
   {
     id: "exercise-depression",
@@ -197,6 +209,10 @@ window.ARTICLES = [
     source: {
       cite: "Abramson J. et al. Accurate structure prediction of biomolecular interactions with AlphaFold 3. Nature, 2024;630:493–500.",
       url: "https://doi.org/10.1038/s41586-024-07487-w"
-    }
+    },
+    moreSources: [
+      { note: "המחקר על AlphaFold 2, הגרסה הקודמת", cite: "Jumper J. et al. Highly accurate protein structure prediction with AlphaFold. Nature, 2021;596:583–589.", url: "https://doi.org/10.1038/s41586-021-03819-2" },
+      { note: "התוספת למאמר, עם שחרור הקוד לשימוש אקדמי", cite: "Abramson J. et al. Addendum: Accurate structure prediction of biomolecular interactions with AlphaFold 3. Nature, 2024.", url: "https://doi.org/10.1038/s41586-024-08416-7" }
+    ]
   }
 ];

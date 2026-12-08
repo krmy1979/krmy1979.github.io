@@ -147,9 +147,19 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:ba
 .a-body .wonder .verse{font-family:var(--display);font-size:clamp(26px,4vw,36px);line-height:1.35;margin:0;color:color-mix(in srgb,var(--c) 80%,var(--ink))}
 .a-body .wonder .verse-src{font-size:15px;color:var(--ink-2);margin:6px 0 18px}
 .a-body .wonder p:last-child{margin:0 auto;max-width:54ch}
-.source{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);font-size:16px}
-.source cite{font-style:normal;display:block;color:var(--ink-2);margin-block:4px 8px}
-.source a{font-weight:700;color:color-mix(in srgb,var(--c) 72%,var(--ink));overflow-wrap:anywhere}
+/* מראי מקום: נפתח בלחיצה */
+.refs{margin-top:32px;border-top:1px solid var(--line);padding-top:20px;font-size:16px}
+.refs summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 22px;cursor:pointer;list-style:none;font-weight:700;border-radius:999px;background:var(--surface);color:color-mix(in srgb,var(--c) 72%,var(--ink));border:2px solid var(--c)}
+.refs summary::-webkit-details-marker{display:none}
+.refs summary::after{content:"+";font-size:22px;line-height:1}
+.refs[open] summary::after{content:"\2212"}
+.refs summary:hover{background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.a-body .refs-note{font-size:15px;color:var(--ink-2);margin:16px 0 8px}
+.refs ol{margin:0;padding-inline-start:24px}
+.refs li{margin-bottom:16px}
+.refs-what{display:block;font-weight:700}
+.refs cite{font-style:normal;display:block;color:var(--ink-2);text-align:left}
+.refs a{display:block;text-align:left;font-weight:700;color:color-mix(in srgb,var(--c) 72%,var(--ink));overflow-wrap:anywhere}
 .more{max-width:1120px;margin-inline:auto;padding:24px 20px 56px}
 .more h2{font-size:26px;margin:0 0 20px}
 

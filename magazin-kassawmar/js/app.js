@@ -192,8 +192,16 @@
       (a.wonder ? '<section class="wonder"><p class="verse">מָה רַבּוּ מַעֲשֶׂיךָ ה\', כֻּלָּם בְּחָכְמָה עָשִׂיתָ</p>' +
         '<p class="verse-src">תהילים ק"ד, כ"ד</p><p>' + esc(a.wonder) + "</p></section>" : "") +
       '<div class="box"><h2>כמה אפשר לסמוך על זה?</h2>' + evHtml(a.level) + '<p class="why">' + esc(a.levelWhy) + "</p></div>" +
-      '<div class="source"><b>המחקר המקורי</b><cite dir="ltr">' + esc(a.source.cite) + "</cite>" +
-      '<a href="' + esc(a.source.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(a.source.url) + "</a></div></div>" +
+      (function () {
+        var list = [a.source].concat(a.moreSources || []);
+        return '<details class="refs"><summary>מראי מקום (' + list.length + ")</summary>" +
+          '<p class="refs-note">המחקרים והמקורות שהכתבה נשענת עליהם. הראשון הוא המחקר המרכזי.</p><ol>' +
+          list.map(function (r) {
+            return "<li>" + (r.note ? '<span class="refs-what">' + esc(r.note) + "</span>" : "") +
+              '<cite dir="ltr">' + esc(r.cite) + "</cite>" +
+              '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(r.url) + "</a></li>";
+          }).join("") + "</ol></details></div>";
+      })() +
       (others.length ? '<section class="more"><h2>כדאי לקרוא גם</h2><div class="grid">' + others.map(cardHtml).join("") + "</div></section>" : "");
     document.title = a.title + " | מגזין קסאומר";
   }
