@@ -38,7 +38,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:ba
 .brand-mark i:nth-child(1){background:#c8323a}
 .brand-mark i:nth-child(2){background:#3f7a1f}
 .brand-mark i:nth-child(3){background:#5b45c2}
-.brand-mark i:nth-child(4){background:#0a6e96}
+.brand-mark i:nth-child(4){background:#a8520c}
 .brand-name{font-family:var(--display);font-size:clamp(22px,4vw,30px)}
 .search{flex:1 1 200px;max-width:340px}
 .search input{width:100%;min-height:44px;padding:8px 18px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid transparent;border-radius:999px}
@@ -142,6 +142,11 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:ba
 .l-tag{display:inline-block;font-weight:700;font-size:15px;padding:2px 12px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:color-mix(in srgb,var(--c) 72%,var(--ink))}
 .lessons h3{font-size:22px;margin:10px 0 6px}
 .a-body .lessons li p{margin:0;font-size:18px;color:var(--ink-2)}
+/* פליאה: לכתבות עולם החי */
+.wonder{margin-block:40px;padding:32px 28px;text-align:center;border-block:2px solid var(--c)}
+.a-body .wonder .verse{font-family:var(--display);font-size:clamp(26px,4vw,36px);line-height:1.35;margin:0;color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.a-body .wonder .verse-src{font-size:15px;color:var(--ink-2);margin:6px 0 18px}
+.a-body .wonder p:last-child{margin:0 auto;max-width:54ch}
 .source{margin-top:32px;padding-top:24px;border-top:1px solid var(--line);font-size:16px}
 .source cite{font-style:normal;display:block;color:var(--ink-2);margin-block:4px 8px}
 .source a{font-weight:700;color:color-mix(in srgb,var(--c) 72%,var(--ink));overflow-wrap:anywhere}

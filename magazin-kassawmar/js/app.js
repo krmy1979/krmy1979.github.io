@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   var CATS = window.CATEGORIES || {};
-  var ARTS = (window.ARTICLES || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var ARTS = (window.ARTICLES || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   var LEVELS = { 3: "ראיות חזקות", 2: "ראיות בינוניות", 1: "ראיות ראשוניות" };
   var $ = function (id) { return document.getElementById(id); };
   var state = { cat: "all", q: "" };
@@ -24,7 +24,7 @@
       t = t.concat(s.p || [], s.list || [], s.after || []);
     });
     (a.lessons || []).forEach(function (l) { t.push(l.t, l.h, l.p); });
-    return t.concat([a.caveat], a.bottom || []).join(" ");
+    return t.concat([a.caveat, a.wonder || ""], a.bottom || []).join(" ");
   }
   function readMin(a) { return Math.max(1, Math.round(allText(a).split(/\s+/).length / 180)); }
   function evHtml(level) {
@@ -64,6 +64,28 @@
         '<path d="M0 300 L0 215 C70 170 120 250 195 205 C265 163 310 200 400 140 L400 300 Z" ' + W + ' opacity=".22"/>' +
         '<path d="M0 300 L0 255 C90 215 150 280 230 240 C300 205 340 235 400 200 L400 300 Z" ' + W + ' opacity=".35"/>' +
         '<path d="M20 268 C100 232 150 285 232 246 C296 216 335 238 385 214" ' + S + ' stroke-width="5" stroke-dasharray="2 16"/>';
+    },
+    foot: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/><ellipse cx="200" cy="225" rx="46" ry="40" ' + W + '/>';
+      [-70, -36, 0, 36, 70].forEach(function (a) {
+        h += '<g transform="rotate(' + a + ' 200 225)"><rect x="191" y="95" width="18" height="110" rx="9" ' + W + ' opacity=".85"/>' +
+          '<ellipse cx="200" cy="92" rx="24" ry="30" ' + W + '/>' +
+          '<path d="M183 84h34M181 94h38M183 104h34" stroke="#000" stroke-opacity=".18" stroke-width="3" fill="none"/></g>';
+      });
+      return h;
+    },
+    wing: function () {
+      var h = '<circle cx="90" cy="70" r="120" ' + W + ' opacity=".12"/>';
+      for (var i = 0; i < 7; i++) {
+        h += '<path d="M70 ' + (70 + i * 6) + ' C' + (190 + i * 8) + " " + (40 + i * 26) + " " + (300 - i * 6) + " " + (70 + i * 30) + " " + (350 - i * 26) + " " + (120 + i * 26) + '" ' + S + ' stroke-width="' + (16 - i) + '" opacity="' + (1 - i * 0.1) + '"/>';
+      }
+      return h + '<circle cx="66" cy="74" r="20" ' + W + "/>";
+    },
+    fish: function () {
+      return '<path d="M0 230 C80 200 140 260 220 235 C300 210 340 245 400 225 L400 300 L0 300 Z" ' + W + ' opacity=".2"/>' +
+        '<ellipse cx="185" cy="140" rx="105" ry="52" ' + W + '/><path d="M278 140 L350 92 L338 140 L350 188 Z" ' + W + ' opacity=".9"/>' +
+        '<path d="M160 92 C185 60 215 62 228 96 Z" ' + W + ' opacity=".8"/><circle cx="118" cy="128" r="9" fill="#000" fill-opacity=".35"/>' +
+        '<circle cx="60" cy="80" r="10" ' + S + ' stroke-width="4" opacity=".7"/><circle cx="40" cy="48" r="6" ' + S + ' stroke-width="3" opacity=".6"/>';
     },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
@@ -167,6 +189,8 @@
         a.lessons.map(function (l) {
           return '<li><span class="l-tag">' + esc(l.t) + "</span><h3>" + esc(l.h) + "</h3><p>" + esc(l.p) + "</p></li>";
         }).join("") + "</ol></section>" : "") +
+      (a.wonder ? '<section class="wonder"><p class="verse">מָה רַבּוּ מַעֲשֶׂיךָ ה\', כֻּלָּם בְּחָכְמָה עָשִׂיתָ</p>' +
+        '<p class="verse-src">תהילים ק"ד, כ"ד</p><p>' + esc(a.wonder) + "</p></section>" : "") +
       '<div class="box"><h2>כמה אפשר לסמוך על זה?</h2>' + evHtml(a.level) + '<p class="why">' + esc(a.levelWhy) + "</p></div>" +
       '<div class="source"><b>המחקר המקורי</b><cite dir="ltr">' + esc(a.source.cite) + "</cite>" +
       '<a href="' + esc(a.source.url) + '" target="_blank" rel="noopener" dir="ltr">' + esc(a.source.url) + "</a></div></div>" +
