@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <div id="map" aria-label="מפת כבישים"></div>
@@ -86,6 +86,24 @@
     </div>
   </section>
 
+  <!-- אישור מיקום -->
+  <section class="sheet" id="sheetLocation" hidden aria-label="אישור מיקום">
+    <div class="sheet-panel loc">
+      <div class="loc-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg>
+      </div>
+      <h2 id="locTitle">צריך אישור למיקום</h2>
+      <p class="loc-text" id="locText">כדי להתריע על מצלמות בדרך, האפליקציה צריכה לדעת איפה אתה. לחץ על הכפתור, ובחלון שייפתח בחר "אפשר".</p>
+      <button class="primary" id="btnAllowLoc">אשר גישה למיקום</button>
+      <ol class="loc-help" id="locHelp" hidden>
+        <li>פתח באייפון את <b>הגדרות</b> ← <b>פרטיות ואבטחה</b> ← <b>שירותי מיקום</b>, וודא שהם דולקים.</li>
+        <li>באותו מסך בחר <b>אתרי Safari</b> וסמן <b>בעת שימוש ביישום</b>.</li>
+        <li>חזור לכאן ולחץ שוב על הכפתור. במחשב: לחץ על סמל המנעול ליד כתובת האתר ואפשר מיקום.</li>
+      </ol>
+      <button class="ghost" data-close>לא עכשיו</button>
+    </div>
+  </section>
+
   <!-- גיליון דיווח -->
   <section class="sheet" id="sheetReport" hidden aria-label="דיווח">
     <div class="sheet-panel">
@@ -145,6 +163,7 @@
       </div>
 
       <p class="legal">נתוני המפה והמצלמות: © תורמי <bdi>OpenStreetMap</bdi>, ברישיון <bdi>ODbL</bdi>. המאגר נבנה על ידי מתנדבים ועשוי להיות חסר או לא מעודכן.</p>
+      <p class="legal" id="versionInfo"></p>
       <button class="primary" data-close>סגור</button>
     </div>
   </section>
@@ -152,8 +171,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/geo.js?v=4"></script>
-  <script src="js/data.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/geo.js?v=5"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

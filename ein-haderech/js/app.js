@@ -3,6 +3,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const VERSION = 5;
   const SETTINGS_KEY = 'ein.settings.v1';
   const DEFAULTS = { distance: 'auto', voice: true, redlight: true, overspeed: true, tolerance: '5', theme: 'auto' };
 
@@ -451,11 +452,8 @@
     maybeFetchLimit(fix);
   }
 
-  function startGps() {
-    if (!('geolocation' in navigator)) {
-      setStatus('המכשיר לא תומך באיתור מיקום', 'bad');
-      return;
-    }
+  function watchGps() {
+    if (watchId != null) return;
     setStatus('מחפש אות GPS…', 'warn');
     watchId = navigator.geolocation.watchPosition(
       (pos) => {
@@ -464,13 +462,77 @@
       },
       (err) => {
         if (err.code === 1) {
-          setStatus('אין הרשאת מיקום. אשר גישה למיקום בהגדרות הדפדפן וטען מחדש.', 'bad');
+          stopGps();
+          showLocation('denied');
         } else {
           setStatus('אין אות GPS כרגע — מנסה שוב…', 'warn');
         }
       },
       { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }
     );
+  }
+
+  /** מסך אישור המיקום: ask (לפני בקשה), wait, denied, weak */
+  function showLocation(state) {
+    const icon = document.querySelector('#sheetLocation .loc-icon');
+    const btn = $('btnAllowLoc');
+    icon.className = 'loc-icon' + (state === 'denied' ? ' bad' : '');
+    $('locHelp').hidden = state !== 'denied';
+    btn.classList.toggle('loading', state === 'wait');
+    btn.textContent = state === 'wait' ? 'מחכה לאישור שלך…' : state === 'ask' ? 'אשר גישה למיקום' : 'נסה שוב';
+    if (state === 'denied') {
+      $('locTitle').textContent = 'הגישה למיקום חסומה';
+      $('locText').textContent = 'המכשיר לא נתן לאפליקציה גישה למיקום. כך פותחים אותה:';
+      setStatus('אין גישה למיקום — לחץ כאן לאישור', 'bad');
+    } else if (state === 'weak') {
+      $('locTitle').textContent = 'לא הצלחנו לקבל מיקום';
+      $('locText').textContent = 'האישור התקבל, אבל אין כרגע אות. בדוק ששירותי המיקום דולקים, צא למקום פתוח ונסה שוב.';
+    } else {
+      $('locTitle').textContent = 'צריך אישור למיקום';
+      $('locText').textContent = 'כדי להתריע על מצלמות בדרך, האפליקציה צריכה לדעת איפה אתה. לחץ על הכפתור, ובחלון שייפתח בחר "אפשר".';
+    }
+    $('status').classList.toggle('tap', state === 'denied');
+    $('sheetLocation').hidden = false;
+  }
+
+  /** לחיצה על הכפתור מפעילה את חלון האישור של המכשיר */
+  function requestLocation() {
+    if (!('geolocation' in navigator)) {
+      setStatus('המכשיר לא תומך באיתור מיקום', 'bad');
+      return;
+    }
+    showLocation('wait');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        $('sheetLocation').hidden = true;
+        $('status').classList.remove('tap');
+        toast('המיקום אושר. נסיעה טובה!');
+        const c = pos.coords;
+        onFix({ lat: c.latitude, lon: c.longitude, speed: c.speed, heading: c.heading, time: pos.timestamp || Date.now() });
+        watchGps();
+      },
+      (err) => showLocation(err.code === 1 ? 'denied' : 'weak'),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+    );
+  }
+
+  /** אם המיקום כבר אושר בעבר — מתחילים מיד; אחרת מציגים את כפתור האישור */
+  async function startGps() {
+    if (!('geolocation' in navigator)) {
+      setStatus('המכשיר לא תומך באיתור מיקום', 'bad');
+      return;
+    }
+    let state = 'prompt';
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        state = (await navigator.permissions.query({ name: 'geolocation' })).state;
+      }
+    } catch (e) { /* הדפדפן לא מדווח — מבקשים אישור */ }
+    if (state === 'granted') watchGps();
+    else {
+      setStatus('ממתין לאישור מיקום', 'warn');
+      showLocation(state === 'denied' ? 'denied' : 'ask');
+    }
   }
 
   function stopGps() {
@@ -542,7 +604,7 @@
         heading = null;
         renderAlert(null);
         renderSpeed(0, null);
-        toast('ההדגמה הסתיימה. עוברים למיקום האמיתי שלך.');
+        toast('ההדגמה הסתיימה.');
         startGps();
       }
     }, 500);
@@ -580,6 +642,11 @@
       startGps();
     };
     $('btnDemo').onclick = startDemo;
+    $('btnAllowLoc').onclick = requestLocation;
+    $('status').onclick = () => {
+      if ($('status').classList.contains('tap')) showLocation('denied');
+    };
+    $('versionInfo').textContent = 'גרסה ' + VERSION;
 
     $('btnCenter').onclick = () => {
       following = true;
@@ -662,7 +729,23 @@
     if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice;
   }
 
+  /** בודק אם עלתה גרסה חדשה לאתר, וטוען אותה בלי להסתמך על המטמון של הדפדפן */
+  function checkForUpdate() {
+    fetch('version.json?' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j || !(j.v > VERSION)) return;
+        let tried = null;
+        try { tried = sessionStorage.getItem('ein.update'); } catch (e) { /* ממשיכים */ }
+        if (tried === String(j.v)) return;
+        try { sessionStorage.setItem('ein.update', String(j.v)); } catch (e) { /* ממשיכים */ }
+        location.replace(location.pathname + '?v=' + j.v);
+      })
+      .catch(() => { /* אין רשת — נשארים בגרסה הנוכחית */ });
+  }
+
   function init() {
+    checkForUpdate();
     bindUi();
     if (typeof maplibregl === 'undefined') {
       showDb('bad', 'המפה לא נטענה. בדוק את החיבור לאינטרנט וטען מחדש.');

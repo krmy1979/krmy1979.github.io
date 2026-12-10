@@ -343,6 +343,20 @@ h2 { margin: 0; font-size: 24px; font-weight: 800; }
 .dot-redlight { background: var(--redlight); }
 .dot-mobile { background: var(--mobile); }
 
+/* ---------- אישור מיקום ---------- */
+.loc { text-align: center; justify-items: center; }
+.loc .primary, .loc .ghost { justify-self: stretch; }
+.loc-icon { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 176, 32, .16); }
+.loc-icon svg { width: 40px; height: 40px; fill: var(--brand); }
+.loc-icon.ok { background: rgba(55, 208, 138, .16); }
+.loc-icon.ok svg { fill: var(--ok); }
+.loc-icon.bad { background: rgba(255, 77, 61, .16); }
+.loc-icon.bad svg { fill: var(--danger); }
+.loc-text { margin: 0; font-size: 16px; color: var(--muted); max-width: 34ch; }
+.loc-help { margin: 0; padding-inline-start: var(--s5); display: grid; gap: var(--s2); text-align: start; font-size: 14px; color: var(--text); justify-self: stretch; }
+.loc-help b { color: var(--brand); font-weight: 700; }
+.status.tap { pointer-events: auto; cursor: pointer; }
+
 /* ---------- הודעה קצרה ---------- */
 .toast {
   position: fixed;
