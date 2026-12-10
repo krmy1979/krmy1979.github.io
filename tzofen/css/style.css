@@ -1,0 +1,141 @@
+/* צופן — עיצוב: "ספר סודות לילי". דיו כהה, זהב עתיק, אותיות כגיבורות. */
+:root {
+  --ink: #0e1220; --panel: #161b2c; --panel-2: #1d2338; --line: #2c3350;
+  --gold: #d9b25f; --gold-soft: #f1dfb3; --gold-dim: #8f7a48;
+  --text: #ece6d6; --muted: #aaa690; --ember: #d98a70; --ok: #8fc7a0;
+  --r: 14px; --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --serif: 'Frank Ruhl Libre', 'David', serif; --sans: 'Heebo', Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.65;
+  background-image: radial-gradient(1200px 500px at 50% -120px, #1c2440 0%, transparent 70%); background-repeat: no-repeat; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+.wrap { max-width: 760px; margin-inline: auto; padding: var(--s5) var(--s4) var(--s7); }
+
+/* כותרת */
+.mast { text-align: center; padding-block: var(--s6) var(--s5); }
+.mast .glyphs { font-family: var(--serif); color: var(--gold-dim); letter-spacing: .5em; font-size: 14px; margin-inline-start: .5em; }
+.mast h1 { font-size: clamp(44px, 12vw, 72px); color: var(--gold-soft); margin-block: var(--s2); letter-spacing: .02em; }
+.mast p { color: var(--muted); max-width: 46ch; margin-inline: auto; }
+
+/* כרטיס */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s5); }
+.card + .card { margin-block-start: var(--s4); }
+
+/* טופס */
+.form-grid { display: grid; gap: var(--s4); }
+@media (min-width: 560px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+label.f { display: grid; gap: var(--s1); font-size: 14px; color: var(--gold-soft); font-weight: 500; }
+label.f small { color: var(--muted); font-weight: 400; }
+input[type=text], select { background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 48px; width: 100%; color: var(--text); }
+input[type=text]::placeholder { color: #6f6d62; }
+input[type=text]:hover, select:hover { border-color: var(--gold-dim); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-size: 14px; color: var(--gold-soft); font-weight: 500; padding: 0; margin-block-end: var(--s1); }
+.dob { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: var(--s2); }
+.hint { color: var(--muted); font-size: 14px; margin-block-start: var(--s2); }
+.check { display: flex; gap: var(--s3); align-items: center; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--gold); flex: none; }
+.err { color: var(--ember); font-size: 14px; min-height: 0; }
+.err:not(:empty) { margin-block-start: var(--s2); }
+.btn { background: var(--gold); color: #1a1408; border: 0; border-radius: 12px; padding: 14px 22px; min-height: 52px; font-weight: 700; font-size: 17px; cursor: pointer; width: 100%; transition: transform .15s ease-out, background .15s ease-out; }
+.btn:hover { background: var(--gold-soft); }
+.btn:active { transform: scale(.98); }
+.btn.ghost { background: transparent; color: var(--gold-soft); border: 1px solid var(--gold-dim); width: auto; min-height: 44px; padding: 10px 18px; font-size: 15px; font-weight: 500; }
+.btn.ghost:hover { background: var(--panel-2); }
+
+/* ניווט פרקים */
+.nav { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ink) 92%, transparent); backdrop-filter: blur(8px); margin-inline: calc(var(--s4) * -1); padding: var(--s2) var(--s4); border-block-end: 1px solid var(--line); display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: none; color: var(--muted); text-decoration: none; padding: 8px 14px; min-height: 40px; border-radius: 999px; font-size: 15px; display: inline-flex; align-items: center; }
+.nav a:hover { color: var(--gold-soft); background: var(--panel); }
+
+/* פרקים */
+.sec { padding-block-start: var(--s7); scroll-margin-top: 60px; }
+.sec > header { margin-block-end: var(--s4); }
+.sec > header .kicker { font-family: var(--serif); color: var(--gold-dim); font-size: 15px; }
+.sec > header h2 { font-size: clamp(28px, 7vw, 38px); color: var(--gold-soft); }
+.sec > header p { color: var(--muted); margin-block-start: var(--s2); max-width: 60ch; }
+.sub { font-size: 20px; color: var(--gold-soft); margin-block: var(--s5) var(--s3); }
+
+/* תקציר */
+.hero-name { font-family: var(--serif); font-size: clamp(34px, 9vw, 54px); color: var(--gold-soft); line-height: 1.1; overflow-wrap: anywhere; }
+.core-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: var(--s2); margin-block: var(--s4); }
+.core { background: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: var(--s3) var(--s2); text-align: center; }
+.core b { display: block; font-family: var(--serif); font-size: 34px; color: var(--gold); line-height: 1.1; font-variant-numeric: lining-nums; }
+.core span { font-size: 13px; color: var(--muted); }
+.lead { font-size: 17px; }
+.lead + .lead { margin-block-start: var(--s3); }
+
+/* שורת מספר */
+.num { display: grid; grid-template-columns: 64px 1fr; gap: var(--s4); align-items: start; }
+.num .big { font-family: var(--serif); font-size: 46px; line-height: 1; color: var(--gold); text-align: center; padding-block-start: 4px; font-variant-numeric: lining-nums; }
+.num .big small { display: block; font-family: var(--sans); font-size: 11px; color: var(--gold-dim); margin-block-start: 6px; letter-spacing: .04em; }
+.num h3 { font-size: 21px; }
+.num h3 em { font-style: normal; color: var(--gold); }
+.num .what { color: var(--muted); font-size: 14px; margin-block-end: var(--s2); }
+.pair { display: grid; gap: var(--s2); margin-block-start: var(--s3); font-size: 15px; }
+.pair div { display: flex; gap: var(--s2); }
+.pair dt, .pair .k { color: var(--gold-dim); flex: none; min-width: 4.5em; }
+.pair .sh { color: var(--ember); }
+.calc { direction: ltr; unicode-bidi: isolate; font-size: 13px; color: var(--gold-dim); font-variant-numeric: tabular-nums; }
+.note { border: 1px dashed var(--gold-dim); border-radius: var(--r); padding: var(--s4); color: var(--gold-soft); background: transparent; }
+.note b { color: var(--gold); }
+
+/* טבלה קטנה */
+.kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s2); }
+.kv div { background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: var(--s3); }
+.kv span { display: block; font-size: 13px; color: var(--muted); }
+.kv b { font-family: var(--serif); font-size: 24px; color: var(--gold-soft); font-variant-numeric: lining-nums; }
+
+/* אותיות השם */
+.letters { display: grid; gap: var(--s2); }
+.ltr { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s3); background: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+.ltr .g { font-family: var(--serif); font-size: 40px; color: var(--gold); text-align: center; line-height: 1; }
+.ltr .t { font-size: 13px; color: var(--gold-dim); }
+.ltr.first { border-color: var(--gold-dim); }
+
+/* יסודות */
+.bars { display: grid; gap: var(--s3); }
+.bar { display: grid; grid-template-columns: 4.5em 1fr 2em; gap: var(--s3); align-items: center; font-size: 15px; }
+.bar i { display: block; height: 10px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.bar i u { display: block; height: 100%; background: var(--gold); border-radius: 99px; text-decoration: none; }
+.bar b { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* קלפי טארוט — עיצוב מקורי מבוסס אות */
+.tcards { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.tc { display: grid; grid-template-columns: 112px 1fr; gap: var(--s4); align-items: start; width: 100%; }
+.tcard { width: 112px; aspect-ratio: 5 / 8; border-radius: 12px; background: linear-gradient(170deg, #20284a, #121728); border: 1px solid var(--gold-dim); position: relative; display: grid; place-items: center; box-shadow: 0 1px 0 #ffffff10 inset, 0 10px 24px -12px #000; }
+.tcard::before { content: ''; position: absolute; inset: 6px; border: 1px solid #d9b25f55; border-radius: 8px; }
+.tcard .n { position: absolute; inset-block-start: 12px; inset-inline: 0; text-align: center; font-family: var(--serif); font-size: 13px; color: var(--gold); letter-spacing: .1em; }
+.tcard .l { font-family: var(--serif); font-size: 58px; line-height: 1; color: var(--gold-soft); }
+.tcard .y { position: absolute; inset-block-end: 30px; inset-inline: 0; text-align: center; font-size: 13px; color: var(--gold-dim); }
+.tcard .nm { position: absolute; inset-block-end: 12px; inset-inline: 0; text-align: center; font-size: 12px; color: var(--gold); font-weight: 500; }
+.tc h3 { font-size: 20px; }
+.tc .role { font-size: 13px; color: var(--gold-dim); }
+
+/* שליפה */
+.draw { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-block: var(--s4); }
+.slot { perspective: 800px; background: none; border: 0; padding: 0; cursor: pointer; display: grid; gap: var(--s2); justify-items: center; }
+.slot .flip { width: 100%; max-width: 128px; aspect-ratio: 5 / 8; position: relative; transform-style: preserve-3d; transition: transform .5s ease-out; }
+.slot.open .flip { transform: rotateY(180deg); }
+.slot .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.slot .face.front { transform: rotateY(180deg); }
+.slot .face .tcard { width: 100%; height: 100%; }
+.back { border-radius: 12px; border: 1px solid var(--gold-dim); background: repeating-linear-gradient(45deg, #1a2140 0 8px, #151a30 8px 16px); display: grid; place-items: center; font-family: var(--serif); color: var(--gold-dim); font-size: 30px; }
+.slot .cap { font-size: 14px; color: var(--muted); }
+.reading { display: grid; gap: var(--s3); }
+.reading p b { color: var(--gold); }
+
+footer.fine { margin-block-start: var(--s7); padding-block-start: var(--s5); border-block-start: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer.fine p + p { margin-block-start: var(--s2); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block-start: var(--s4); }
+[hidden] { display: none !important; }
+.fade { animation: fade .4s ease-out both; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

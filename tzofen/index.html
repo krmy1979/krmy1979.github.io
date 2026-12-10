@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>צופן — מפת אישיות לפי שם ותאריך</title>
+<meta name="claude:search" content="צופן היא אפליקציה בעברית שמנתחת אישיות לפי שם ותאריך לידה: נומרולוגיה, גימטריה וקבלה, קלפי טארוט, מזל עברי, מערבי וסיני. מזינים שם ותאריך (גם חלקי או לא ידוע) ומקבלים מפה מעוצבת בגוון כהה וזהב. מחשבון נומרולוגיה, numerology, gematria, tarot birth cards.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="צופן">
+<meta name="theme-color" content="#0e1220">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <div class="glyphs" aria-hidden="true">א · ז · ת</div>
+    <h1>צופן</h1>
+    <p>מפת אישיות לפי השם והתאריך: נומרולוגיה, קבלה, טארוט ועוד עולמות ידע, במקום אחד.</p>
+  </header>
+
+  <main>
+    <form id="form" class="card" novalidate>
+      <div class="form-grid two">
+        <label class="f">שם פרטי
+          <input type="text" id="first" dir="auto" autocomplete="given-name" placeholder="למשל: דניאל" required>
+        </label>
+        <label class="f">שם משפחה <small>(לא חובה)</small>
+          <input type="text" id="last" dir="auto" autocomplete="family-name">
+        </label>
+      </div>
+      <div class="form-grid" style="margin-block-start:var(--s4)">
+        <label class="f">שם האם <small>(לא חובה. במסורת הקבלית אדם נקרא על שם אמו)</small>
+          <input type="text" id="mother" dir="auto">
+        </label>
+        <fieldset>
+          <legend>תאריך לידה לועזי</legend>
+          <div class="dob">
+            <select id="day" aria-label="יום"></select>
+            <select id="month" aria-label="חודש"></select>
+            <select id="year" aria-label="שנה"></select>
+          </div>
+          <p class="hint">לא יודעים את התאריך, או רק חלק ממנו? השאירו "לא ידוע". הניתוח יתבסס על השם ועל מה שכן ידוע.</p>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="sunset"> נולדתי אחרי שקיעת החמה (משפיע על התאריך העברי)</label>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <div style="margin-block-start:var(--s4)"><button class="btn" type="submit">פענח את הצופן</button></div>
+    </form>
+
+    <div id="out" hidden></div>
+  </main>
+
+  <footer class="fine">
+    <p>נומרולוגיה, גימטריה, אסטרולוגיה וטארוט הן מסורות סמליות ולא מדע. האפליקציה נועדה להתבוננות ולהנאה, ולא לקבלת החלטות רפואיות, כלכליות או אישיות.</p>
+    <p>שיוך קלפי הטארוט לאותיות העבריות הוא מסורת מערבית מהמאה ה־19 ("שחר הזהב") ואינו חלק מהקבלה היהודית המקורית. כל הטקסטים ועיצובי הקלפים מקוריים. המידע שמוזן נשאר במכשיר ואינו נשלח לשום מקום.</p>
+  </footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
