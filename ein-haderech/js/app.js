@@ -247,27 +247,31 @@
     if (!started) setStatus(text, kind === 'ok' ? 'ok' : kind === 'bad' ? 'bad' : '');
   }
 
+  function useCameras(entry) {
+    dbCams = entry.cams;
+    dbTime = entry.time;
+    rebuildCams();
+    showDb('ok', entry.cams.length + ' מצלמות במאגר');
+  }
+
+  /** סדר הטעינה: המאגר המצורף לאפליקציה (מיידי) → עותק שמור במכשיר אם חדש יותר → רענון ברקע */
   async function loadCameras(force) {
-    const c = Data.cached();
-    if (c && !dbCams.length) {
-      dbCams = c.cams;
-      dbTime = c.time;
-      rebuildCams();
-      showDb('ok', c.cams.length + ' מצלמות במאגר');
+    if (!dbCams.length) {
+      let entry = Data.cached();
+      try {
+        const b = await Data.bundled();
+        if (!entry || b.time > entry.time) entry = b;
+      } catch (e) { /* אין קובץ מצורף — ממשיכים עם מה שיש */ }
+      if (entry) useCameras(entry);
+      else showDb('', 'מוריד את מאגר המצלמות…');
     }
-    if (!force && c && !Data.isStale(c)) return;
-    if (!c) showDb('', 'מוריד את מאגר המצלמות…');
+    if (!force && dbCams.length && !Data.isStale({ time: dbTime })) return;
     try {
-      const fresh = await Data.refresh();
-      dbCams = fresh.cams;
-      dbTime = fresh.time;
-      rebuildCams();
-      showDb('ok', fresh.cams.length + ' מצלמות במאגר');
-      if (force) toast('המאגר עודכן: ' + fresh.cams.length + ' מצלמות');
+      useCameras(await Data.refresh());
+      if (force) toast('המאגר עודכן: ' + dbCams.length + ' מצלמות');
     } catch (err) {
       if (dbCams.length) {
-        showDb('ok', dbCams.length + ' מצלמות במאגר (לא עודכן)');
-        if (force) toast('העדכון נכשל. בדוק את החיבור לאינטרנט ונסה שוב.');
+        if (force) toast('שרת העדכונים עמוס כרגע. המאגר הקיים ממשיך לעבוד.');
       } else {
         showDb('bad', 'המאגר לא נטען. בדוק את החיבור ולחץ "עדכן עכשיו" בהגדרות.');
       }

@@ -6,6 +6,7 @@
 
   const ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
   ];
@@ -134,6 +135,25 @@ out skel;`;
     return c && Array.isArray(c.cams) ? c : null;
   }
 
+  const SHORT_TYPES = { s: 'speed', r: 'redlight', a: 'average' };
+
+  /** המאגר שמגיע יחד עם האפליקציה (data/cameras.json) — נטען מיד, בלי תלות בשרת חיצוני */
+  async function bundled() {
+    const res = await fetch('data/cameras.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const cams = json.cams.map((c) => ({
+      id: c[0],
+      lat: c[1],
+      lon: c[2],
+      type: SHORT_TYPES[c[3]] || 'speed',
+      maxspeed: c[4] || null,
+      dir: c[5] < 0 ? null : c[5],
+      name: null,
+    }));
+    return { time: json.time, cams };
+  }
+
   /** מוריד את המאגר מחדש ושומר אותו במכשיר */
   async function refresh() {
     const json = await overpass(CAMERA_QUERY, 45000);
@@ -209,6 +229,7 @@ out skel;`;
     parseOverpass,
     pickLimit,
     cached,
+    bundled,
     refresh,
     isStale,
     reports,
