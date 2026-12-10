@@ -52,7 +52,7 @@ bdi { font-variant-numeric: tabular-nums; }
 /* ---------- מפה ---------- */
 #map { position: fixed; inset: 0; direction: ltr; background: #dfe5e3; z-index: 0; }
 body.map-dark #map { background: #10171b; }
-.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(108px + var(--safe-b)); }
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(160px + var(--safe-b)); }
 .maplibregl-ctrl-attrib { font: 11px Heebo, Arial, sans-serif; }
 .maplibregl-popup-content { border-radius: 12px; padding: 12px 14px; color: #111; }
 
@@ -126,7 +126,7 @@ body.map-dark #map { background: #10171b; }
 .fabs {
   position: fixed;
   inset-inline-end: var(--s3);
-  bottom: calc(128px + var(--safe-b));
+  bottom: calc(176px + var(--safe-b));
   z-index: 500;
   display: grid;
   gap: var(--s2);
@@ -144,6 +144,27 @@ body.map-dark #map { background: #10171b; }
 .fab svg { width: 24px; height: 24px; fill: var(--text); }
 .fab[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); }
 #btnCenter svg { fill: #1f8fff; }
+
+/* ---------- היכן אני ---------- */
+.where {
+  position: fixed;
+  inset-inline: var(--s3);
+  bottom: calc(108px + var(--safe-b));
+  z-index: 500;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s4);
+  background: #1f8fff;
+  color: #fff;
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.where-road { font-size: 22px; font-weight: 800; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.where-city { font-size: 14px; font-weight: 500; opacity: .9; white-space: nowrap; flex: none; }
+.where-city:empty { display: none; }
 
 /* ---------- לוח תחתון ---------- */
 .dock {
@@ -361,7 +382,7 @@ h2 { margin: 0; font-size: 24px; font-weight: 800; }
 .toast {
   position: fixed;
   inset-inline: var(--s4);
-  bottom: calc(136px + var(--safe-b));
+  bottom: calc(184px + var(--safe-b));
   z-index: 950;
   margin-inline: auto;
   max-width: 420px;
@@ -386,7 +407,7 @@ h2 { margin: 0; font-size: 24px; font-weight: 800; }
 @keyframes fade { from { opacity: 0; } }
 
 @media (min-width: 720px) {
-  .top, .dock { inset-inline: auto; inset-inline-start: var(--s5); width: 400px; }
+  .top, .dock, .where { inset-inline: auto; inset-inline-start: var(--s5); width: 400px; }
   .sheet { justify-items: center; align-items: center; }
   .sheet-panel { width: 440px; border-radius: 24px; }
   .welcome { place-items: center; background: rgba(14, 20, 24, .94); }

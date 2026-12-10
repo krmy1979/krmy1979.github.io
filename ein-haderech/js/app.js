@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const VERSION = 5;
+  const VERSION = 6;
   const SETTINGS_KEY = 'ein.settings.v1';
   const DEFAULTS = { distance: 'auto', voice: true, redlight: true, overspeed: true, tolerance: '5', theme: 'auto' };
 
@@ -103,13 +103,23 @@
     const layers = (map.getStyle().layers || []);
     for (const layer of layers) {
       try {
-        if (/^poi/i.test(layer.id)) {
+        // פחות עומס: בלי נקודות עניין ובלי בניינים בתלת-ממד שמסתירים את הרחובות
+        if (/^poi/i.test(layer.id) || layer.type === 'fill-extrusion') {
           map.setLayoutProperty(layer.id, 'visibility', 'none');
           continue;
         }
         const tf = layer.type === 'symbol' && layer.layout && layer.layout['text-field'];
         if (tf && JSON.stringify(tf).indexOf('name') !== -1) {
           map.setLayoutProperty(layer.id, 'text-field', HEBREW_NAME);
+          // שמות רחובות: גדולים, צפופים וקריאים יותר
+          if (layer['source-layer'] === 'transportation_name') {
+            map.setLayerZoomRange(layer.id, 12, 24);
+            map.setLayoutProperty(layer.id, 'text-size', ['interpolate', ['linear'], ['zoom'], 12, 11, 15, 14, 18, 19]);
+            map.setLayoutProperty(layer.id, 'symbol-spacing', 180);
+            map.setPaintProperty(layer.id, 'text-halo-width', 2.2);
+            map.setPaintProperty(layer.id, 'text-color', styleKey === 'dark' ? '#ffffff' : '#1b2a33');
+            map.setPaintProperty(layer.id, 'text-halo-color', styleKey === 'dark' ? '#10171b' : '#ffffff');
+          }
         }
       } catch (e) { /* שכבה שלא ניתנת לשינוי — מדלגים */ }
     }
@@ -226,6 +236,97 @@
     }
     if (fix.heading != null) meMarker.setRotation(fix.heading);
     if (following) followCamera(fix, first);
+  }
+
+  /* ---------------- היכן אני: שם הרחוב והיישוב בעברית ---------------- */
+  let whereTime = 0;
+  let cityName = '';
+  let geoTime = 0;
+  let geoAt = null;
+  let geoBusy = false;
+
+  function pickName(p) {
+    return p['name:he'] || p.name || p['name:nonlatin'] || (p.ref ? 'כביש ' + p.ref : null);
+  }
+
+  /** שם הכביש הקרוב ביותר, מתוך נתוני המפה שכבר נטענו (בלי פנייה לשרת) */
+  function roadFromTiles(fix) {
+    try {
+      const sources = map.getStyle().sources || {};
+      const sid = Object.keys(sources).find((k) => sources[k].type === 'vector');
+      if (!sid) return null;
+      const feats = map.querySourceFeatures(sid, { sourceLayer: 'transportation_name' });
+      const kx = 111320 * Math.cos((fix.lat * Math.PI) / 180);
+      const ky = 110540;
+      let best = null;
+      let bestD = 40; // מטרים
+      for (const f of feats) {
+        const name = pickName(f.properties || {});
+        const g = f.geometry;
+        if (!name || !g) continue;
+        const lines = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+        for (const line of lines) {
+          for (let i = 1; i < line.length; i++) {
+            const ax = (line[i - 1][0] - fix.lon) * kx;
+            const ay = (line[i - 1][1] - fix.lat) * ky;
+            const bx = (line[i][0] - fix.lon) * kx;
+            const by = (line[i][1] - fix.lat) * ky;
+            const dx = bx - ax;
+            const dy = by - ay;
+            const len2 = dx * dx + dy * dy;
+            const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+            const d = Math.hypot(ax + t * dx, ay + t * dy);
+            if (d < bestD) {
+              bestD = d;
+              best = name;
+            }
+          }
+        }
+      }
+      return best;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setWhere(road) {
+    const text = road || '';
+    $('whereRoad').textContent = text || cityName;
+    $('whereCity').textContent = text ? cityName : '';
+    $('where').hidden = !(text || cityName);
+  }
+
+  /** שם היישוב (וגם הרחוב, אם המפה לא סיפקה) משירות הכתובות של OpenStreetMap — לכל היותר פעם ב-20 שניות */
+  function lookupAddress(fix, needRoad) {
+    const now = Date.now();
+    if (geoBusy || now - geoTime < 20000) return;
+    if (!needRoad && geoAt && Geo.distance(geoAt, fix) < 1000) return;
+    if (needRoad && geoAt && Geo.distance(geoAt, fix) < 60) return;
+    geoBusy = true;
+    geoTime = now;
+    geoAt = { lat: fix.lat, lon: fix.lon };
+    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=he&lat=' +
+      fix.lat.toFixed(5) + '&lon=' + fix.lon.toFixed(5);
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const a = (j && j.address) || {};
+        cityName = a.city || a.town || a.village || a.municipality || a.suburb || cityName;
+        const road = a.road || a.pedestrian || null;
+        if (needRoad) setWhere(road);
+        else $('whereCity').textContent = $('whereRoad').textContent === cityName ? '' : cityName;
+      })
+      .catch(() => { /* אין רשת — נשארים עם מה שיש */ })
+      .finally(() => { geoBusy = false; });
+  }
+
+  function updateWhere(fix) {
+    const now = Date.now();
+    if (now - whereTime < 1500) return;
+    whereTime = now;
+    const road = roadFromTiles(fix);
+    if (road) setWhere(road);
+    lookupAddress(fix, !road);
   }
 
   /* ---------------- מאגר ---------------- */
@@ -450,6 +551,7 @@
     renderSpeed(speedKmh, res.active && res.active.cam);
     if (!res.active) setStatus(nearestText(fix), allCams.length ? 'ok' : 'bad');
     maybeFetchLimit(fix);
+    updateWhere(fix);
   }
 
   function watchGps() {
