@@ -113,7 +113,7 @@
       <h2 class="hero-name"><bdi>${esc(M.full)}</bdi></h2>
       <div class="core-row">${cores.map(([k, v]) => `<div class="core"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
       <p class="lead">${p1}</p>${p2 ? `<p class="lead">${p2}</p>` : ''}${p3 ? `<p class="lead">${p3}</p>` : ''}${note}
-      <div class="actions"><button type="button" class="btn ghost" id="copy">העתק תקציר</button><button type="button" class="btn ghost" id="again">ניתוח חדש</button></div>
+      <div class="actions"><button type="button" class="btn ghost" id="copy">העתק דוח מלא</button><button type="button" class="btn ghost" id="again">ניתוח חדש</button></div>
     </div></section>`;
   }
 
@@ -139,7 +139,7 @@
       const g = M.gem, si = Engine.sefiraIndex(g.std), s = DATA.sefirot[si];
       h += `<div class="card"><h3 class="sub" style="margin-block-start:0">גימטריה של <bdi>${esc(M.full)}</bdi></h3>
         <div class="kv"><div><span>מספר הכרחי (רגיל)</span><b>${g.std}</b></div><div><span>מספר גדול (סופיות)</span><b>${g.gadol}</b></div><div><span>מספר סידורי</span><b>${g.siduri}</b></div><div><span>מספר קטן</span><b>${g.katan}</b></div></div></div>`;
-      h += `<article class="card num"><div class="big">${si}</div><div><p class="what">הספירה של השם · <span class="calc">${g.std} → ${si}</span></p><h3><em>${s.name}</em> · ${s.q}</h3><p>${s.text}</p><p class="hint">הגימטריה מתמקמת על מחזור עשר הספירות. זהו שיוך סמלי מקובל ולא פסיקה קבלית.</p></div></article>`;
+      h += `<article class="card num"><div class="big">${si}</div><div><p class="what">הספירה של השם · <span class="calc">${g.std} → ${si}</span></p><h3><em>${s.name}</em> · ${s.q}</h3><p>${s.text}</p><div class="pair"><div><span class="k">מידה לעבודה</span><span>${Deep.WORK[si]}</span></div></div><p class="hint">הגימטריה מתמקמת על מחזור עשר הספירות. זהו שיוך סמלי מקובל ולא פסיקה קבלית.</p></div></article>`;
       const pm = Engine.parseName(M.mother);
       if (M.mother && pm.script === 'he' && M.pFirst.script === 'he') {
         const tot = Engine.gematria(M.pFirst.letters).std + Engine.gematria(pm.letters).std;
@@ -241,17 +241,18 @@
     const M = build();
     $('err').textContent = M.error || '';
     if (M.error) { $('out').hidden = true; return; }
-    const nav = `<nav class="nav" aria-label="פרקי המפה"><a href="#summary">תקציר</a><a href="#numerology">נומרולוגיה</a><a href="#kabbalah">קבלה</a><a href="#tarot">טארוט</a><a href="#worlds">עולמות נוספים</a></nav>`;
-    $('out').innerHTML = nav + summary(M) + numerology(M) + kabbalah(M) + tarot(M) + worlds(M);
+    const nav = `<nav class="nav" aria-label="פרקי המפה"><a href="#summary">תקציר</a><a href="#life">תחומי חיים</a><a href="#numerology">נומרולוגיה</a><a href="#kabbalah">קבלה</a><a href="#tarot">טארוט</a><a href="#worlds">עולמות נוספים</a></nav>`;
+    $('out').innerHTML = nav + summary(M) + Deep.render(M) + numerology(M) + kabbalah(M) + tarot(M) + worlds(M);
     $('out').hidden = false;
     deal();
+    Deep.bind(M);
     $('reshuffle').addEventListener('click', deal);
     $('again').addEventListener('click', () => { $('form').scrollIntoView({ behavior: 'smooth' }); $('first').focus({ preventScroll: true }); });
     $('copy').addEventListener('click', async ev => {
       const b = ev.currentTarget;
-      try { await navigator.clipboard.writeText(plain(M)); b.textContent = 'הועתק'; }
+      try { await navigator.clipboard.writeText(plain(M) + '\n' + Deep.plain(M)); b.textContent = 'הועתק'; }
       catch (x) { b.textContent = 'ההעתקה נחסמה בדפדפן'; }
-      setTimeout(() => { b.textContent = 'העתק תקציר'; }, 2000);
+      setTimeout(() => { b.textContent = 'העתק דוח מלא'; }, 2000);
     });
     $('out').querySelectorAll('.nav a').forEach(a => a.addEventListener('click', ev => {
       ev.preventDefault();
