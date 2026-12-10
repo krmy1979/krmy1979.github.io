@@ -72,6 +72,7 @@
       maxPitch: 65,
       attributionControl: { compact: true },
     });
+    window.einMap = map;
     map.on('style.load', onStyleLoad);
     map.on('dragstart', () => {
       if (!started) return;
@@ -118,7 +119,7 @@
         type: 'circle',
         source: 'cams',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3, 12, 6, 15, 10, 18, 15],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3, 12, 7, 15, 12, 18, 18],
           'circle-color': [
             'match', ['get', 'type'],
             'redlight', TYPES.redlight.color,
@@ -127,8 +128,7 @@
             TYPES.speed.color,
           ],
           'circle-stroke-color': '#ffffff',
-          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 7, 1, 15, 3],
-          'circle-pitch-alignment': 'map',
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 7, 1, 15, 4],
         },
       });
     }
@@ -188,9 +188,9 @@
 
   function driveZoom(speedKmh) {
     if (userZoom != null) return userZoom;
-    if (speedKmh < 50) return 16.8;
-    if (speedKmh < 90) return 16;
-    return 15.3;
+    if (speedKmh < 50) return 17.3;
+    if (speedKmh < 90) return 16.6;
+    return 16;
   }
 
   /** מצלמת ניווט: מוטה, מסתובבת לכיוון הנסיעה, והחץ בשליש התחתון של המסך */
@@ -216,7 +216,7 @@
     if (first) {
       const el = document.createElement('div');
       el.className = 'me';
-      el.innerHTML = '<svg class="me-arrow" viewBox="0 0 24 24"><path d="M12 2 4.500 20.500 12 17l7.500 3.500z"/></svg>';
+      el.innerHTML = '<svg class="me-arrow" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" class="me-ring"/><path d="M24 9 13 35l11-5 11 5z"/></svg>';
       meMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' })
         .setLngLat([fix.lon, fix.lat])
         .addTo(map);
@@ -504,10 +504,17 @@
     userZoom = null;
     let cam = null;
     let best = Infinity;
+    // מעדיפים מצלמה שכיוון הנסיעה אליה ידוע, כדי שההדגמה תיסע לאורך הכביש
     for (const c of dbCams) {
-      if (c.type !== 'speed') continue;
+      if (c.dir == null) continue;
       const d = Geo.distance(here, c);
       if (d < best) { best = d; cam = c; }
+    }
+    if (!cam) {
+      for (const c of dbCams) {
+        const d = Geo.distance(here, c);
+        if (d < best) { best = d; cam = c; }
+      }
     }
     let temp = null;
     if (!cam) {
@@ -519,7 +526,7 @@
     let pos = Geo.destination(cam, dir + 180, 1300);
     let travelled = 0;
     const step = 12.5; // 90 קמ״ש, עדכון כל חצי שנייה
-    say('הדגמה. נוסעים לעבר מצלמת מהירות');
+    say('הדגמה. נוסעים לעבר מצלמה');
     toast('הדגמה: נסיעה במהירות 90 קמ״ש לעבר מצלמה');
 
     demoTimer = setInterval(() => {

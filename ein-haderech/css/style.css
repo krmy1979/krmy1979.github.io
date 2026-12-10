@@ -56,12 +56,10 @@ body.map-dark #map { background: #10171b; }
 .maplibregl-ctrl-attrib { font: 11px Heebo, Arial, sans-serif; }
 .maplibregl-popup-content { border-radius: 12px; padding: 12px 14px; color: #111; }
 
-.me { width: 52px; height: 52px; display: grid; place-items: center; }
-.me-arrow {
-  width: 40px; height: 40px;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .55));
-}
-.me-arrow path { fill: #1f8fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.me { width: 64px; height: 64px; display: grid; place-items: center; }
+.me-arrow { width: 64px; height: 64px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+.me-arrow .me-ring { fill: #ffffff; }
+.me-arrow path { fill: #1f8fff; stroke: #1f8fff; stroke-width: 2; stroke-linejoin: round; }
 
 /* ---------- פס עליון ---------- */
 .top {
