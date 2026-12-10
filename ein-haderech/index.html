@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>עין הדרך — התרעות מצלמות מהירות</title>
+  <meta name="description" content="מפת כבישים עם התרעה קולית על מצלמות מהירות ומצלמות רמזור, לפי מיקום GPS.">
+  <meta name="theme-color" content="#0e1418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="עין הדרך">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="map" aria-label="מפת כבישים"></div>
+
+  <!-- פס עליון: מצב רגיל או התרעה -->
+  <header class="top">
+    <div id="status" class="status" role="status" aria-live="polite">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">טוען את מאגר המצלמות…</span>
+    </div>
+
+    <div id="alert" class="alert" hidden role="alert">
+      <div class="alert-icon" id="alertIcon" aria-hidden="true"></div>
+      <div class="alert-body">
+        <div class="alert-title" id="alertTitle">מצלמת מהירות</div>
+        <div class="alert-sub" id="alertSub"></div>
+      </div>
+      <div class="alert-dist"><bdi id="alertDist">0</bdi><small id="alertUnit">מ׳</small></div>
+      <div class="alert-bar"><span id="alertBar"></span></div>
+    </div>
+  </header>
+
+  <!-- כפתורים צפים על המפה -->
+  <div class="fabs">
+    <button class="fab" id="btnCenter" aria-label="חזור למיקום שלי" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
+    </button>
+    <button class="fab" id="btnMute" aria-label="השתק התרעות" aria-pressed="false">
+      <svg viewBox="0 0 24 24" id="icoSound"><path d="M3 10v4h4l5 5V5L7 10zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      <svg viewBox="0 0 24 24" id="icoMuted" hidden><path d="M3 10v4h4l5 5V5L7 10zm18.6 5.2L19.4 13l2.2-2.2-1.4-1.4-2.2 2.2-2.2-2.2-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2z"/></svg>
+    </button>
+    <button class="fab" id="btnSettings" aria-label="הגדרות">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+    </button>
+  </div>
+
+  <!-- לוח תחתון -->
+  <footer class="dock">
+    <div class="speed" id="speedBox">
+      <bdi class="speed-num" id="speedNum">0</bdi>
+      <span class="speed-unit">קמ״ש</span>
+    </div>
+    <div class="limit" id="limitBox" hidden aria-label="המהירות המותרת">
+      <bdi id="limitNum">90</bdi>
+    </div>
+    <button class="report" id="btnReport">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm1 10h-2V6h2zm0 3h-2v-2h2z" transform="translate(0 -1)"/></svg>
+      דווח
+    </button>
+  </footer>
+
+  <!-- מסך פתיחה -->
+  <section class="welcome" id="welcome">
+    <div class="welcome-card">
+      <img src="assets/icon.svg" alt="" class="welcome-logo" width="72" height="72">
+      <h1>עין הדרך</h1>
+      <p class="lead">מפה שמתריעה בקול לפני מצלמות מהירות ומצלמות רמזור — בלי לגעת בטלפון.</p>
+      <ul class="points">
+        <li>התרעה מוקדמת לפי המהירות שלך, רק על מצלמות שבכיוון הנסיעה</li>
+        <li>המהירות שלך מול המהירות המותרת בכביש</li>
+        <li>דיווח בלחיצה על מצלמה או ניידת שראית</li>
+      </ul>
+      <p class="welcome-data" id="welcomeData">טוען את מאגר המצלמות…</p>
+      <button class="primary" id="btnStart">התחל נסיעה</button>
+      <button class="ghost" id="btnDemo">הצג הדגמה</button>
+      <p class="legal">האפליקציה מתריעה לפי מיקום בלבד ואינה מזהה רדאר או לייזר בפועל. המאגר אינו מלא — שמור תמיד על המהירות המותרת. הצמד את הטלפון למעמד ואל תפעיל אותו בזמן נהיגה.</p>
+    </div>
+  </section>
+
+  <!-- גיליון דיווח -->
+  <section class="sheet" id="sheetReport" hidden aria-label="דיווח">
+    <div class="sheet-panel">
+      <h2>מה ראית כאן?</h2>
+      <div class="report-grid">
+        <button data-report="speed"><span class="dot dot-speed"></span>מצלמת מהירות</button>
+        <button data-report="redlight"><span class="dot dot-redlight"></span>מצלמת רמזור</button>
+        <button data-report="mobile"><span class="dot dot-mobile"></span>ניידת או מכמונת ניידת</button>
+      </div>
+      <p class="hint">הדיווח נשמר במכשיר הזה בלבד. דיווח על ניידת נמחק אחרי שעתיים.</p>
+      <button class="ghost" data-close>ביטול</button>
+    </div>
+  </section>
+
+  <!-- גיליון הגדרות -->
+  <section class="sheet" id="sheetSettings" hidden aria-label="הגדרות">
+    <div class="sheet-panel">
+      <h2>הגדרות</h2>
+
+      <div class="field">
+        <span class="label">מתי להתריע</span>
+        <div class="seg" data-setting="distance">
+          <button data-v="auto">אוטומטי</button>
+          <button data-v="300"><bdi>300</bdi> מ׳</button>
+          <button data-v="500"><bdi>500</bdi> מ׳</button>
+          <button data-v="800"><bdi>800</bdi> מ׳</button>
+        </div>
+        <span class="hint">אוטומטי: כ-25 שניות לפני המצלמה, לפי המהירות.</span>
+      </div>
+
+      <label class="row"><span>התרעה קולית בעברית</span><input type="checkbox" data-setting="voice"></label>
+      <label class="row"><span>להתריע גם על מצלמות רמזור</span><input type="checkbox" data-setting="redlight"></label>
+      <label class="row"><span>צליל כשעוברים את המהירות המותרת</span><input type="checkbox" data-setting="overspeed"></label>
+
+      <div class="field">
+        <span class="label">מרווח לפני צליל החריגה</span>
+        <div class="seg" data-setting="tolerance">
+          <button data-v="0">מיד</button>
+          <button data-v="5"><span dir="ltr">+5</span> קמ״ש</button>
+          <button data-v="10"><span dir="ltr">+10</span> קמ״ש</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">צבעי המפה</span>
+        <div class="seg" data-setting="theme">
+          <button data-v="auto">לפי השעה</button>
+          <button data-v="light">בהירה</button>
+          <button data-v="dark">כהה</button>
+        </div>
+      </div>
+
+      <div class="field db">
+        <span class="label">מאגר המצלמות</span>
+        <span class="hint" id="dbInfo">—</span>
+        <button class="ghost small" id="btnRefresh">עדכן עכשיו</button>
+      </div>
+
+      <p class="legal">נתוני המפה והמצלמות: © תורמי <bdi>OpenStreetMap</bdi>, ברישיון <bdi>ODbL</bdi>. המאגר נבנה על ידי מתנדבים ועשוי להיות חסר או לא מעודכן.</p>
+      <button class="primary" data-close>סגור</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
