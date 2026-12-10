@@ -52,16 +52,14 @@ bdi { font-variant-numeric: tabular-nums; }
 /* ---------- מפה ---------- */
 #map { position: fixed; inset: 0; direction: ltr; background: #dfe5e3; z-index: 0; }
 body.map-dark #map { background: #10171b; }
-body.map-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.7); }
-.leaflet-control-attribution { font: 11px Heebo, Arial, sans-serif; background: rgba(14, 20, 24, .7) !important; color: var(--muted) !important; }
-.leaflet-control-attribution a { color: var(--muted) !important; }
-.leaflet-bottom { bottom: calc(112px + var(--safe-b)); }
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(108px + var(--safe-b)); }
+.maplibregl-ctrl-attrib { font: 11px Heebo, Arial, sans-serif; }
+.maplibregl-popup-content { border-radius: 12px; padding: 12px 14px; color: #111; }
 
-.me { width: 44px; height: 44px; display: grid; place-items: center; }
+.me { width: 52px; height: 52px; display: grid; place-items: center; }
 .me-arrow {
-  width: 30px; height: 30px;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
-  transition: transform .3s ease-out;
+  width: 40px; height: 40px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .55));
 }
 .me-arrow path { fill: #1f8fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
 

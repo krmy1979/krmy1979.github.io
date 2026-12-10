@@ -21,7 +21,7 @@
   const settings = Object.assign({}, DEFAULTS, Data.readJSON(SETTINGS_KEY) || {});
   const engine = new Geo.AlertEngine();
 
-  let map, camLayer, meMarker;
+  let map, meMarker;
   let dbCams = [];
   let dbTime = null;
   let allCams = [];
@@ -43,49 +43,118 @@
   let voice = null;
   let toastTimer = null;
 
-  /* ---------------- מפה ---------------- */
+  /* ---------------- מפה (וקטורית, בסגנון ניווט) ---------------- */
+  const STYLES = {
+    light: 'https://tiles.openfreemap.org/styles/liberty',
+    dark: 'https://tiles.openfreemap.org/styles/dark',
+  };
+  const HEBREW_NAME = ['coalesce', ['get', 'name:he'], ['get', 'name']];
+  let styleKey = null;
+  let camIndex = new Map();
+  let userZoom = null;
+  let lastEase = 0;
+
+  function wantDark() {
+    if (settings.theme === 'dark') return true;
+    if (settings.theme === 'light') return false;
+    const h = new Date().getHours();
+    return h < 6 || h >= 18;
+  }
+
   function initMap() {
-    map = L.map('map', { zoomControl: false, attributionControl: true, preferCanvas: true }).setView([31.8, 34.9], 9);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
-    camLayer = L.layerGroup().addTo(map);
+    styleKey = wantDark() ? 'dark' : 'light';
+    document.body.classList.toggle('map-dark', styleKey === 'dark');
+    map = new maplibregl.Map({
+      container: 'map',
+      style: STYLES[styleKey],
+      center: [34.9, 31.6],
+      zoom: 7.2,
+      maxPitch: 65,
+      attributionControl: { compact: true },
+    });
+    map.on('style.load', onStyleLoad);
     map.on('dragstart', () => {
       if (!started) return;
       following = false;
       $('btnCenter').hidden = false;
     });
-    applyTheme();
+    map.on('zoomend', (e) => {
+      if (e.originalEvent) userZoom = map.getZoom();
+    });
+    map.on('click', 'cams', (e) => {
+      const f = e.features && e.features[0];
+      const cam = f && camIndex.get(f.properties.id);
+      if (cam) openPopup(cam);
+    });
   }
 
   function applyTheme() {
-    let dark = settings.theme === 'dark';
-    if (settings.theme === 'auto') {
-      const h = new Date().getHours();
-      dark = h < 6 || h >= 18;
+    const key = wantDark() ? 'dark' : 'light';
+    if (!map || key === styleKey) return;
+    styleKey = key;
+    document.body.classList.toggle('map-dark', key === 'dark');
+    map.setStyle(STYLES[key]);
+  }
+
+  /** אחרי כל טעינת סגנון: שמות בעברית, פחות עומס, ושכבת המצלמות */
+  function onStyleLoad() {
+    const layers = (map.getStyle().layers || []);
+    for (const layer of layers) {
+      try {
+        if (/^poi/i.test(layer.id)) {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+          continue;
+        }
+        const tf = layer.type === 'symbol' && layer.layout && layer.layout['text-field'];
+        if (tf && JSON.stringify(tf).indexOf('name') !== -1) {
+          map.setLayoutProperty(layer.id, 'text-field', HEBREW_NAME);
+        }
+      } catch (e) { /* שכבה שלא ניתנת לשינוי — מדלגים */ }
     }
-    document.body.classList.toggle('map-dark', dark);
+    if (!map.getSource('cams')) {
+      map.addSource('cams', { type: 'geojson', data: camsGeoJSON() });
+      map.addLayer({
+        id: 'cams',
+        type: 'circle',
+        source: 'cams',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 3, 12, 6, 15, 10, 18, 15],
+          'circle-color': [
+            'match', ['get', 'type'],
+            'redlight', TYPES.redlight.color,
+            'average', TYPES.average.color,
+            'mobile', TYPES.mobile.color,
+            TYPES.speed.color,
+          ],
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 7, 1, 15, 3],
+          'circle-pitch-alignment': 'map',
+        },
+      });
+    }
+  }
+
+  function camsGeoJSON() {
+    return {
+      type: 'FeatureCollection',
+      features: allCams.map((cam) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [cam.lon, cam.lat] },
+        properties: { id: cam.id, type: cam.type },
+      })),
+    };
   }
 
   function rebuildCams() {
     allCams = dbCams.concat(Data.reports());
-    camLayer.clearLayers();
-    for (const cam of allCams) {
-      const t = TYPES[cam.type] || TYPES.speed;
-      const m = L.circleMarker([cam.lat, cam.lon], {
-        radius: cam.user ? 9 : 7,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: t.color,
-        fillOpacity: 1,
-      });
-      m.bindPopup(() => popupFor(cam, t));
-      m.addTo(camLayer);
-    }
+    camIndex = new Map(allCams.map((c) => [c.id, c]));
+    const src = map && map.getSource && map.getSource('cams');
+    if (src) src.setData(camsGeoJSON());
   }
 
-  function popupFor(cam, t) {
+  let popup = null;
+  function openPopup(cam) {
+    const t = TYPES[cam.type] || TYPES.speed;
     const el = document.createElement('div');
     el.className = 'popup';
     const title = document.createElement('b');
@@ -103,32 +172,59 @@
       del.textContent = 'מחק דיווח';
       del.onclick = () => {
         Data.removeReport(cam.id);
-        map.closePopup();
+        if (popup) popup.remove();
         rebuildCams();
         toast('הדיווח נמחק');
       };
       el.appendChild(document.createElement('br'));
       el.appendChild(del);
     }
-    return el;
+    if (popup) popup.remove();
+    popup = new maplibregl.Popup({ offset: 14, closeButton: false })
+      .setLngLat([cam.lon, cam.lat])
+      .setDOMContent(el)
+      .addTo(map);
+  }
+
+  function driveZoom(speedKmh) {
+    if (userZoom != null) return userZoom;
+    if (speedKmh < 50) return 16.8;
+    if (speedKmh < 90) return 16;
+    return 15.3;
+  }
+
+  /** מצלמת ניווט: מוטה, מסתובבת לכיוון הנסיעה, והחץ בשליש התחתון של המסך */
+  function followCamera(fix, instant) {
+    const now = Date.now();
+    const moving = fix.speed >= Geo.MIN_MOVING && fix.heading != null;
+    const duration = instant ? 0 : Math.min(1200, Math.max(300, now - lastEase));
+    lastEase = now;
+    map.easeTo({
+      center: [fix.lon, fix.lat],
+      bearing: moving ? fix.heading : map.getBearing(),
+      pitch: 55,
+      zoom: driveZoom(fix.speed * 3.6),
+      padding: { top: Math.round(window.innerHeight * 0.32), bottom: 0, left: 0, right: 0 },
+      duration,
+      easing: (t) => t,
+      essential: true,
+    });
   }
 
   function showMe(fix) {
-    if (!meMarker) {
-      const icon = L.divIcon({
-        className: 'me',
-        iconSize: [44, 44],
-        iconAnchor: [22, 22],
-        html: '<svg class="me-arrow" viewBox="0 0 24 24"><path d="M12 2 4.5 20.5 12 17l7.500 3.500z"/></svg>',
-      });
-      meMarker = L.marker([fix.lat, fix.lon], { icon, interactive: false, zIndexOffset: 1000 }).addTo(map);
-      map.setView([fix.lat, fix.lon], 16);
+    const first = !meMarker;
+    if (first) {
+      const el = document.createElement('div');
+      el.className = 'me';
+      el.innerHTML = '<svg class="me-arrow" viewBox="0 0 24 24"><path d="M12 2 4.500 20.500 12 17l7.500 3.500z"/></svg>';
+      meMarker = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' })
+        .setLngLat([fix.lon, fix.lat])
+        .addTo(map);
     } else {
-      meMarker.setLatLng([fix.lat, fix.lon]);
+      meMarker.setLngLat([fix.lon, fix.lat]);
     }
-    const arrow = meMarker.getElement() && meMarker.getElement().querySelector('.me-arrow');
-    if (arrow && fix.heading != null) arrow.style.transform = 'rotate(' + fix.heading + 'deg)';
-    if (following) map.panTo([fix.lat, fix.lon], { animate: true, duration: 0.5 });
+    if (fix.heading != null) meMarker.setRotation(fix.heading);
+    if (following) followCamera(fix, first);
   }
 
   /* ---------------- מאגר ---------------- */
@@ -401,6 +497,7 @@
 
     const center = map.getCenter();
     const here = { lat: center.lat, lon: center.lng };
+    userZoom = null;
     let cam = null;
     let best = Infinity;
     for (const c of dbCams) {
@@ -418,7 +515,6 @@
     let pos = Geo.destination(cam, dir + 180, 1300);
     let travelled = 0;
     const step = 12.5; // 90 קמ״ש, עדכון כל חצי שנייה
-    if (meMarker) map.setView([pos.lat, pos.lon], 16);
     say('הדגמה. נוסעים לעבר מצלמת מהירות');
     toast('הדגמה: נסיעה במהירות 90 קמ״ש לעבר מצלמה');
 
@@ -477,7 +573,8 @@
     $('btnCenter').onclick = () => {
       following = true;
       $('btnCenter').hidden = true;
-      if (lastFix) map.setView([lastFix.lat, lastFix.lon], Math.max(map.getZoom(), 15));
+      userZoom = null;
+      if (lastFix) followCamera(lastFix, false);
     };
 
     $('btnMute').onclick = () => {
@@ -556,7 +653,7 @@
 
   function init() {
     bindUi();
-    if (typeof L === 'undefined') {
+    if (typeof maplibregl === 'undefined') {
       showDb('bad', 'המפה לא נטענה. בדוק את החיבור לאינטרנט וטען מחדש.');
       $('btnStart').disabled = true;
       $('btnDemo').disabled = true;
