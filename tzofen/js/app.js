@@ -30,12 +30,7 @@
       </div>
     </article>`;
   }
-  function tcardFace(i) {
-    const c = DATA.tarot[i];
-    const sym = /[☀-⛿]/.test(c.sym) ? c.sym + '︎' : c.sym;
-    return `<div class="tcard" role="img" aria-label="קלף ${c.name}, האות ${c.letter}">
-      <span class="n">${DATA.roman[i]}</span><span class="l">${c.letter}</span><span class="y">${sym}</span><span class="nm">${c.name}</span></div>`;
-  }
+  const tcardFace = i => Tarot.face(Tarot.deck[i]);
   function tcardRow(i, role, why) {
     const c = DATA.tarot[i];
     return `<article class="card tc">${tcardFace(i)}
@@ -182,10 +177,10 @@
     if (M.ty != null) h += tcardRow(M.ty, `קלף השנה ${NOW_YEAR}`, 'יום + חודש הלידה + השנה הנוכחית.');
     h += '</div>';
     if (!M.tarot && !M.he) h += `<p class="note">קלפי לידה דורשים תאריך מלא, וקלף השם דורש שם בעברית. אפשר בינתיים לשלוף קלפים למטה.</p>`;
-    h += `<h3 class="sub">שליפת שלושה קלפים</h3><p style="color:var(--muted)">חשבו על שאלה, והקישו על כל קלף כדי להפוך אותו.</p>
+    h += `<h3 class="sub">שליפת שלושה קלפים</h3><p style="color:var(--muted)">חשבו על שאלה. שלושה קלפים נשלפו באקראי מתוך 78: הקישו על כל קלף כדי להפוך אותו.</p>
       <div class="draw" id="draw"></div><div class="reading" id="reading" aria-live="polite"></div>
       <div class="actions"><button type="button" class="btn ghost" id="reshuffle">ערבב ושלוף מחדש</button></div>`;
-    return sec('tarot', 'פרק שלישי', 'טארוט', '22 קלפי הארקנה הגדולה, כל קלף עם האות העברית שלו. קלפי הלידה מחושבים מהתאריך, וקלף השם מהגימטריה.', h);
+    return sec('tarot', 'פרק שלישי', 'טארוט', 'קלפי הלידה וקלף השם נבחרים מ־22 קלפי הארקנה הגדולה, והאות העברית של כל קלף מופיעה בפינתו. השליפה נעשית מהחפיסה המלאה: 78 קלפים.', h);
   }
 
   function worlds(M) {
@@ -204,7 +199,7 @@
   /* ----- שליפת קלפים ----- */
   const CAPS = ['מה שמאחור', 'מה שעכשיו', 'מה שמבקש לבוא'];
   function deal() {
-    const deck = DATA.tarot.map((_, i) => i);
+    const deck = Tarot.deck.map((_, i) => i);
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     const pick = deck.slice(0, 3);
     $('reading').innerHTML = '';
@@ -213,9 +208,9 @@
     $('draw').querySelectorAll('.slot').forEach(b => b.addEventListener('click', () => {
       if (b.classList.contains('open')) return;
       b.classList.add('open');
-      const c = DATA.tarot[+b.dataset.c], i = +b.dataset.i;
+      const c = Tarot.deck[+b.dataset.c], i = +b.dataset.i;
       const p = document.createElement('p'); p.className = 'card fade'; p.style.order = i;
-      p.innerHTML = `<b>${CAPS[i]} · ${c.name}.</b> ${c.light} <span style="color:var(--muted)">לשים לב: ${c.shadow}</span>`;
+      p.innerHTML = `<b>${CAPS[i]} · ${c.name}${c.suit ? ` (סדרת ה${c.suit}, יסוד ה${c.el})` : ''}.</b> ${c.light} <span style="color:var(--muted)">לשים לב: ${c.shadow}</span>`;
       $('reading').appendChild(p);
     }));
   }
