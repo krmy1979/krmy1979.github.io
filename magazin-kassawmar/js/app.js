@@ -87,6 +87,17 @@
         '<path d="M160 92 C185 60 215 62 228 96 Z" ' + W + ' opacity=".8"/><circle cx="118" cy="128" r="9" fill="#000" fill-opacity=".35"/>' +
         '<circle cx="60" cy="80" r="10" ' + S + ' stroke-width="4" opacity=".7"/><circle cx="40" cy="48" r="6" ' + S + ' stroke-width="3" opacity=".6"/>';
     },
+    gear: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>';
+      [[130, 165, 0, 1], [270, 150, 9, .85]].forEach(function (g) {
+        for (var i = 0; i < 12; i++) {
+          h += '<rect x="' + (g[0] - 9) + '" y="' + (g[1] - 78) + '" width="18" height="26" rx="5" ' + W + ' opacity="' + g[3] + '" transform="rotate(' + (i * 30 + g[2]) + " " + g[0] + " " + g[1] + ')"/>';
+        }
+        h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="58" ' + W + ' opacity="' + g[3] + '"/>' +
+          '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="20" fill="#000" fill-opacity=".25"/>';
+      });
+      return h;
+    },
     tongue: function () {
       return '<circle cx="240" cy="330" r="180" ' + W + ' opacity=".12"/>' +
         '<ellipse cx="240" cy="218" rx="78" ry="54" ' + W + '/>' +
