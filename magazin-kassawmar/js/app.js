@@ -98,6 +98,18 @@
       });
       return h;
     },
+    eyes: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>';
+      [[-1, 150], [-1, 185], [1, 150], [1, 185]].forEach(function (l) {
+        h += '<path d="M' + (200 + l[0] * 95) + " " + l[1] + " L" + (200 + l[0] * 160) + " " + (l[1] - 70) + " L" + (200 + l[0] * 185) + " " + (l[1] + 60) + '" ' + S + ' stroke-width="9" stroke-linejoin="round" opacity=".7"/>';
+      });
+      h += '<rect x="95" y="95" width="210" height="150" rx="62" ' + W + '/>';
+      [[168, 160, 27], [232, 160, 27], [118, 150, 13], [282, 150, 13]].forEach(function (e) {
+        h += '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="' + e[2] + '" fill="#000" fill-opacity=".35"/>' +
+          '<circle cx="' + (e[0] - e[2] / 3) + '" cy="' + (e[1] - e[2] / 3) + '" r="' + (e[2] / 4) + '" ' + W + ' opacity=".8"/>';
+      });
+      return h;
+    },
     tongue: function () {
       return '<circle cx="240" cy="330" r="180" ' + W + ' opacity=".12"/>' +
         '<ellipse cx="240" cy="218" rx="78" ry="54" ' + W + '/>' +
