@@ -98,6 +98,15 @@
       });
       return h;
     },
+    shell: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<path d="M0 300 L0 240 C70 215 130 232 200 228 C280 224 340 210 400 236 L400 300 Z" ' + W + ' opacity=".25"/>' +
+        '<path d="M92 232 C120 150 165 78 200 70 C235 78 280 150 308 232 Z" ' + W + '/>';
+      [104, 136, 168, 200, 232, 264, 296].forEach(function (x) {
+        h += '<path d="M200 76 L' + x + ' 230" stroke="#000" stroke-opacity=".18" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      });
+      return h + '<circle cx="330" cy="70" r="10" ' + S + ' stroke-width="4" opacity=".7"/><circle cx="356" cy="40" r="6" ' + S + ' stroke-width="3" opacity=".6"/>';
+    },
     eyes: function () {
       var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>';
       [[-1, 150], [-1, 185], [1, 150], [1, 185]].forEach(function (l) {
