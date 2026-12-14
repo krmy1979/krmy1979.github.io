@@ -98,6 +98,16 @@
       });
       return h;
     },
+    claw: function () {
+      return '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<path d="M0 300 L0 250 C80 228 150 246 220 240 C300 234 350 222 400 244 L400 300 Z" ' + W + ' opacity=".2"/>' +
+        '<path d="M40 190 C40 130 110 105 170 125 L262 158 C250 176 236 184 214 186 L176 190 C150 232 40 240 40 190 Z" ' + W + '/>' +
+        '<path d="M150 112 C180 70 235 72 268 138 C240 126 200 118 150 112 Z" ' + W + ' opacity=".85"/>' +
+        '<circle cx="158" cy="118" r="9" fill="#000" fill-opacity=".3"/>' +
+        '<path d="M276 150 H300" ' + S + ' stroke-width="5" stroke-dasharray="3 10" opacity=".8"/>' +
+        '<circle cx="332" cy="150" r="26" ' + S + ' stroke-width="5"/><circle cx="332" cy="150" r="42" ' + S + ' stroke-width="3" opacity=".45"/>' +
+        '<circle cx="323" cy="141" r="6" ' + W + ' opacity=".8"/>';
+    },
     shell: function () {
       var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
         '<path d="M0 300 L0 240 C70 215 130 232 200 228 C280 224 340 210 400 236 L400 300 Z" ' + W + ' opacity=".25"/>' +
