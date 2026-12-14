@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בודק הרכב — תו נכה ופרטי רכב לפי מספר רישוי</title>
+<meta name="theme-color" content="#0f3d3e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#0f5257; --brand-strong:#0b3f43; --accent:#f5c518;
+  --bg:#f3f5f4; --surface:#ffffff; --line:#dfe5e3;
+  --text:#15201f; --muted:#56635f;
+  --ok:#0f6b3f; --ok-bg:#e3f4ea; --no:#5b6563; --no-bg:#eceff0;
+  --err:#a12622; --err-bg:#fbe9e7; --blue:#1557b0;
+  --r:14px; --shadow:0 1px 2px rgba(15,40,40,.06),0 8px 24px rgba(15,40,40,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--brand:#58c2b8; --brand-strong:#7fd6cd; --bg:#0e1615; --surface:#162120; --line:#27403d;
+    --text:#eaf1ef; --muted:#9db0ab; --ok:#6fdca0; --ok-bg:#12352a; --no:#b3c0bd; --no-bg:#1f2c2b;
+    --err:#ff9a92; --err-bg:#3a1b19; --blue:#8ab8ff; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Heebo,"Noto Sans Hebrew",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin-inline:auto;padding:24px 16px 64px}
+header{margin-block-end:24px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+label{display:block;font-weight:700;margin-block-end:8px}
+/* לוחית רישוי */
+.plate{display:flex;direction:ltr;align-items:stretch;background:var(--accent);border:3px solid #111;border-radius:10px;overflow:hidden}
+.plate .il{background:#1a3fa6;color:#fff;font-weight:700;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6px 8px;line-height:1.1}
+.plate input{flex:1;min-width:0;border:0;background:transparent;color:#111;font:800 34px/1 Heebo,Arial,sans-serif;letter-spacing:.06em;text-align:center;padding:14px 8px;outline:none}
+.plate input::placeholder{color:rgba(0,0,0,.32)}
+.plate:focus-within{outline:3px solid var(--brand);outline-offset:3px}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.hint.bad{color:var(--err);font-weight:500}
+button{font:inherit;cursor:pointer}
+.go{width:100%;min-height:52px;margin-block-start:16px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:18px;transition:background .15s,transform .15s}
+@media (prefers-color-scheme:dark){.go{color:#062322}}
+.go:hover{background:var(--brand-strong)} .go:active{transform:scale(.985)}
+.go:focus-visible,.chip:focus-visible,.link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.go[disabled]{opacity:.6;cursor:progress}
+.recent{margin-block-start:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.recent span{font-size:14px;color:var(--muted)}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;font-weight:500;direction:ltr}
+.chip:hover{border-color:var(--brand)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
+#out{margin-block-start:24px;display:grid;gap:16px}
+/* תו נכה */
+.tag{display:flex;gap:16px;align-items:center;border-radius:var(--r);padding:20px;border:1px solid transparent;animation:in .25s ease-out}
+.tag.yes{background:var(--ok-bg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.tag.no{background:var(--no-bg);color:var(--no);border-color:var(--line)}
+.tag.unk{background:var(--err-bg);color:var(--err)}
+.tag svg{flex:none;width:52px;height:52px}
+.tag h2{margin:0;font-size:22px;line-height:1.25;font-weight:800}
+.tag p{margin:4px 0 0;font-size:15px;color:var(--text)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* פרטי רכב */
+.veh{animation:in .25s ease-out}
+.veh h2{margin:0;font-size:24px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.veh .sub{color:var(--muted);margin:2px 0 16px}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;margin-block-end:8px;background:var(--no-bg);color:var(--no)}
+.badge.warn{background:var(--err-bg);color:var(--err)}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+dl div{padding:10px 0;border-block-start:1px solid var(--line);min-width:0}
+dt{font-size:13px;color:var(--muted)}
+dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+dd.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}
+dd.exp{color:var(--err);font-weight:700}
+@media (max-width:420px){dl{grid-template-columns:1fr}}
+.msg{border-radius:var(--r);padding:16px 20px;background:var(--err-bg);color:var(--err)}
+.msg b{display:block}
+.msg.soft{background:var(--no-bg);color:var(--text)}
+.sk{height:92px;border-radius:var(--r);background:linear-gradient(100deg,var(--line) 30%,var(--surface) 50%,var(--line) 70%);background-size:300% 100%;animation:sh 1.2s linear infinite}
+.sk.tall{height:300px}
+@keyframes sh{to{background-position:-150% 0}}
+.empty{text-align:center;color:var(--muted);padding:32px 16px}
+.empty svg{width:72px;height:72px;opacity:.55}
+footer{margin-block-start:32px;font-size:13px;color:var(--muted)}
+footer a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>בודק הרכב</h1>
+    <p>מקלידים מספר רישוי ורואים אם לרכב יש תו חניה לנכה, ואת פרטי הרכב.</p>
+  </header>
+
+  <form class="card" id="f" novalidate>
+    <label for="p">מספר רישוי</label>
+    <div class="plate">
+      <div class="il" aria-hidden="true"><span>IL</span><span>ישראל</span></div>
+      <input id="p" inputmode="numeric" autocomplete="off" placeholder="12-345-67" maxlength="10" aria-describedby="h">
+    </div>
+    <p class="hint" id="h">7 או 8 ספרות. אפשר להקליד בלי מקפים.</p>
+    <button class="go" id="go" type="submit">בדוק רכב</button>
+    <div class="recent" id="recent" hidden></div>
+  </form>
+
+  <section id="out" aria-live="polite">
+    <div class="empty">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 38l4-13a6 6 0 0 1 6-4h28a6 6 0 0 1 6 4l4 13v10H8z"/><circle cx="19" cy="48" r="5"/><circle cx="45" cy="48" r="5"/><path d="M14 30h36"/></svg>
+      <p>עדיין לא נבדק רכב. הקלידו מספר רישוי למעלה.</p>
+    </div>
+  </section>
+
+  <footer>
+    המידע מגיע ישירות ממאגרי המידע הפתוחים של משרד התחבורה באתר
+    <a href="https://data.gov.il" target="_blank" rel="noopener">data.gov.il</a>.
+    המאגרים אינם כוללים פרטים על בעל הרכב. המאגר מתעדכן אחת לתקופה, ולכן תו שהונפק או בוטל בימים האחרונים עשוי שלא להופיע. אין להסתמך על התוצאה לצורך אכיפה.
+  </footer>
+</div>
+
+<script>
+"use strict";
+const API = "https://data.gov.il/api/3/action/datastore_search";
+// מאגרי משרד התחבורה ב-data.gov.il
+const RES = {
+  tag: "c8b9f9c8-4612-4068-934f-d4acd2e3c06e",            // רכבים עם תו נכה
+  vehicles: [
+    {id:"053cea08-09bc-40ec-8f7a-156f0677aff3", label:""},                         // פרטי ומסחרי פעיל
+    {id:"bf9df4e2-d90d-4c0a-a400-19e15af8e95f", label:"דו־גלגלי"},
+    {id:"cd3acc5c-03c3-4c89-9c54-d40f93c0d790", label:"רכב כבד / ציבורי"},
+    {id:"f6efe89a-fb3d-43a4-bb61-9bf12a9b9099", label:"לא פעיל", warn:true},
+    {id:"851ecab1-0622-4dbe-a6c7-f950cf82abf9", label:"ירד מהכביש", warn:true}
+  ]
+};
+const $ = s => document.querySelector(s);
+const inp = $("#p"), out = $("#out"), hint = $("#h"), go = $("#go");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function fmtPlate(d){
+  if(d.length === 8) return d.slice(0,3)+"-"+d.slice(3,5)+"-"+d.slice(5);
+  if(d.length === 7) return d.slice(0,2)+"-"+d.slice(2,5)+"-"+d.slice(5);
+  return d;
+}
+inp.addEventListener("input", () => {
+  const d = inp.value.replace(/\D/g,"").slice(0,8);
+  inp.value = d.length >= 7 ? fmtPlate(d) : d;
+  hint.className = "hint"; hint.textContent = "7 או 8 ספרות. אפשר להקליד בלי מקפים.";
+});
+
+async function query(params){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try{
+    const r = await fetch(API + "?" + new URLSearchParams(params), {signal: ctrl.signal});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if(!j.success) throw new Error("API");
+    return j.result.records || [];
+  } finally { clearTimeout(t); }
+}
+// מחזיר רשומה שבה אחד השדות שווה בדיוק למספר הרישוי (לא תלוי בשם השדה)
+const matchPlate = (recs, n) => recs.find(r => Object.entries(r).some(([k,v]) => k !== "_id" && Number(v) === n));
+
+async function findTag(n){
+  const recs = await query({resource_id: RES.tag, q: String(n), limit: 50});
+  return matchPlate(recs, n) || null;
+}
+async function findVehicle(n){
+  let failures = 0;
+  for(const src of RES.vehicles){
+    try{
+      const recs = await query({resource_id: src.id, filters: JSON.stringify({mispar_rechev: n}), limit: 1});
+      if(recs.length) return {rec: recs[0], src};
+    }catch(e){ failures++; }
+  }
+  if(failures === RES.vehicles.length) throw new Error("vehicles");
+  return null;
+}
+
+function fmtDate(v){
+  if(v == null || v === "") return "";
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/) || s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m) return `${m[3]}/${m[2]}/${m[1]}`;
+  m = s.match(/^(\d{4})-(\d{1,2})$/);
+  if(m) return `${m[2].padStart(2,"0")}/${m[1]}`;
+  return s;
+}
+const isPast = v => { const m = String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], m[2]-1, +m[3]) < new Date(new Date().toDateString()) : false; };
+const pick = (r, re) => { const k = Object.keys(r).find(k => re.test(k)); return k ? r[k] : undefined; };
+
+const ICON_WHEEL = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="27" cy="10" r="5" fill="currentColor" stroke="none"/><path d="M27 18v18h16l8 14"/><path d="M27 26h14"/><path d="M21 30a15 15 0 1 0 20 18"/></svg>';
+const ICON_NO = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="24"/><path d="M22 32h20"/></svg>';
+
+function tagHTML(tag, err){
+  if(err) return `<div class="tag unk">${ICON_NO}<div><h2>לא הצלחנו לבדוק את תו הנכה</h2><p>מאגר תו הנכה לא ענה כרגע. נסו שוב בעוד רגע.</p></div></div>`;
+  if(!tag) return `<div class="tag no">${ICON_NO}<div><h2>אין תו נכה רשום לרכב הזה</h2><p>הרכב לא מופיע במאגר הרכבים עם תו נכה של משרד התחבורה.</p></div></div>`;
+  const date = fmtDate(pick(tag, /TAARICH|taarich/));
+  const sug = Number(pick(tag, /SUG|sug/));
+  const kind = sug === 2 ? "תו נכה — כיסא גלגלים" : sug === 1 ? "תו נכה רגיל" : "";
+  const bits = [kind, date && "הונפק בתאריך " + date].filter(Boolean).join(" · ");
+  return `<div class="tag yes">${ICON_WHEEL}<div><h2>לרכב יש תו חניה לנכה</h2><p>${esc(bits || "הרכב מופיע במאגר תו הנכה של משרד התחבורה.")}</p></div></div>`;
+}
+
+function vehHTML(v, plate){
+  if(!v) return `<div class="msg soft"><b>לא נמצאו פרטי רכב למספר ${esc(fmtPlate(plate))}</b>בדקו שהמספר הוקלד נכון. ייתכן גם שמדובר ברכב שאינו כלול במאגרים הפתוחים (למשל רכב ביטחוני או נגרר).</div>`;
+  const r = v.rec;
+  const title = [r.tozeret_nm, r.kinuy_mishari].filter(Boolean).join(" ") || r.degem_nm || "רכב";
+  const sub = [r.shnat_yitzur, r.tzeva_rechev, r.sug_delek_nm].filter(Boolean).join(" · ");
+  const rows = [
+    ["מספר רישוי", fmtPlate(plate), "ltr"],
+    ["יצרן", r.tozeret_nm], ["דגם מסחרי", r.kinuy_mishari, "ltr"], ["קוד דגם", r.degem_nm, "ltr"],
+    ["רמת גימור", r.ramat_gimur, "ltr"], ["שנת ייצור", r.shnat_yitzur], ["צבע", r.tzeva_rechev],
+    ["סוג דלק", r.sug_delek_nm], ["בעלות", r.baalut], ["סוג רכב", r.sug_rechev_nm],
+    ["עלייה לכביש", fmtDate(r.moed_aliya_lakvish)], ["טסט אחרון", fmtDate(r.mivchan_acharon_dt)],
+    ["תוקף רישיון רכב", fmtDate(r.tokef_dt), isPast(r.tokef_dt) ? "exp" : ""],
+    ["נפח מנוע (סמ״ק)", r.nefach_manoa], ["משקל כולל (ק״ג)", r.mishkal_kolel],
+    ["רמת אבזור בטיחותי", r.ramat_eivzur_betihuty], ["קבוצת זיהום", r.kvutzat_zihum],
+    ["צמיג קדמי", r.zmig_kidmi, "ltr"], ["צמיג אחורי", r.zmig_ahori, "ltr"],
+    ["מספר שלדה", r.misgeret, "ltr"], ["דגם מנוע", r.degem_manoa, "ltr"],
+    ["תאריך ביטול", fmtDate(r.bitul_dt)]
+  ].filter(x => x[1] !== undefined && x[1] !== null && String(x[1]).trim() !== "");
+  const expired = isPast(r.tokef_dt);
+  return `<article class="card veh">
+    ${v.src.label ? `<span class="badge ${v.src.warn ? "warn" : ""}">${esc(v.src.label)}</span>` : ""}
+    <h2>${esc(title)}</h2><p class="sub">${esc(sub)}</p>
+    <dl>${rows.map(([k,val,c]) => `<div><dt>${esc(k)}</dt><dd class="${c||""}">${esc(val)}${c==="exp" ? " — פג תוקף" : ""}</dd></div>`).join("")}</dl>
+    ${expired ? "" : ""}
+  </article>`;
+}
+
+/* חיפושים אחרונים — נשמרים רק במכשיר הזה */
+const KEY = "bodek-rechev-recent";
+const getRecent = () => { try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch(e){ return []; } };
+function saveRecent(p){ try{ localStorage.setItem(KEY, JSON.stringify([p, ...getRecent().filter(x => x !== p)].slice(0,5))); }catch(e){} drawRecent(); }
+function drawRecent(){
+  const box = $("#recent"), list = getRecent();
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `<span>חיפושים אחרונים:</span>` + list.map(p => `<button type="button" class="chip" data-p="${esc(p)}">${esc(fmtPlate(p))}</button>`).join("") + `<button type="button" class="link" id="clr">נקה</button>` : "";
+}
+$("#recent").addEventListener("click", e => {
+  if(e.target.id === "clr"){ try{ localStorage.removeItem(KEY); }catch(_){} drawRecent(); return; }
+  const p = e.target.dataset && e.target.dataset.p;
+  if(p){ inp.value = fmtPlate(p); run(p); }
+});
+
+async function run(plate){
+  go.disabled = true; go.textContent = "בודק…";
+  out.innerHTML = `<div class="sk"></div><div class="sk tall"></div>`;
+  const n = Number(plate);
+  const [tag, veh] = await Promise.allSettled([findTag(n), findVehicle(n)]);
+  go.disabled = false; go.textContent = "בדוק רכב";
+  if(tag.status === "rejected" && veh.status === "rejected"){
+    out.innerHTML = `<div class="msg"><b>אין חיבור למאגר משרד התחבורה</b>בדקו את החיבור לאינטרנט ונסו שוב. לפעמים אתר data.gov.il עמוס או חוסם זמנית — במקרה כזה נסו שוב בעוד כמה דקות.</div>`;
+    return;
+  }
+  out.innerHTML = tagHTML(tag.value, tag.status === "rejected") +
+    (veh.status === "rejected" ? `<div class="msg"><b>לא הצלחנו להביא את פרטי הרכב</b>מאגר פרטי הרכב לא ענה כרגע. נסו שוב בעוד רגע.</div>` : vehHTML(veh.value, plate));
+  saveRecent(plate);
+}
+
+$("#f").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = inp.value.replace(/\D/g,"");
+  if(d.length < 5 || d.length > 8){
+    hint.className = "hint bad"; hint.textContent = "מספר רישוי צריך להכיל 7 או 8 ספרות. בדקו את המספר ונסו שוב.";
+    inp.focus(); return;
+  }
+  inp.blur(); run(d);
+});
+drawRecent();
+</script>
+</body>
+</html>
