@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kassawmar.app",
+      "sha256_cert_fingerprints": ["B5:D4:FD:22:50:BC:11:75:09:4F:8B:51:58:4B:F7:59:36:C3:0D:CA:A7:54:B5:29:43:80:CF:EC:4D:D5:4E:ED"]
+    }
+  }
+]
