@@ -669,6 +669,7 @@ function getBlob(m){return fileData(m.id).then(function(d){if(!d)throw new Error
 
 /* צפייה, שיתוף והורדה */
 var vCur=null,vFile=null;
+function shareFile(){var b=vFile;if(!b)return null;if(!/[^\x20-\x7E]/.test(b.name))return b;var ext=(b.name.match(/\.[A-Za-z0-9]{1,6}$/)||[""])[0];return new File([b],"mismach-"+new Date().toISOString().slice(0,10)+ext.toLowerCase(),{type:b.type})}
 function vReady(on){$("#viewShare").disabled=!on;$("#viewDl").disabled=!on;$("#viewShare").textContent=on?"שתף או פתח":"מכין…"}
 function vPrepare(m){vFile=null;vReady(false);getBlob(m).then(function(b){if(vCur!==m)return;vFile=new File([b],fname(m),{type:m.kind==="scan"?"application/pdf":(m.type||"application/octet-stream")});vReady(true)},function(){if(vCur===m){$("#viewShare").textContent="שתף או פתח";toast("לא הצלחתי להכין את הקובץ לשיתוף.")}})}
 function closeViewer(){vUrls.forEach(function(u){URL.revokeObjectURL(u)});vUrls=[];$("#viewBody").replaceChildren();$("#viewer").hidden=true;vCur=null;vFile=null}
@@ -687,9 +688,9 @@ $("#viewName").addEventListener("change",function(){var m=vCur,v=this.value.trim
 $("#viewDl").addEventListener("click",function(){var m=vCur,b=vFile;if(!m||!b)return;
  if(downloads){downloads.save({filename:b.name,data:b}).catch(function(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rejected_extension"?"סוג הקובץ הזה לא ניתן להורדה מתוך Claude. פתח את המחברת מהקישור של גיטהאב.":"ההורדה נכשלה במכשיר הזה.")});return}
  if(HOSTED){toast("הורדת קבצים לא זמינה בתצוגה הזאת.");return}
- if(!$("#viewShare").hidden&&/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.share({files:[b]}).catch(function(e){if(!e||e.name!=="AbortError")toast("השמירה לא הצליחה. נסה שוב.")});return}
+ if(!$("#viewShare").hidden&&/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.share({files:[shareFile()]}).catch(function(e){if(!e||e.name!=="AbortError")toast("השמירה לא הצליחה. נסה שוב.")});return}
  var a=h("a",{href:blobUrl(b),download:b.name});document.body.appendChild(a);a.click();a.remove()});
-$("#viewShare").addEventListener("click",function(){var b=vFile;if(!b)return;var pr;try{pr=navigator.share({files:[b]})}catch(e){pr=Promise.reject(e)}pr.catch(function(e){if(e&&e.name==="AbortError")return;toast("השיתוף לא הצליח. סגור את המסמך, פתח אותו שוב ונסה פעם נוספת.")})});
+$("#viewShare").addEventListener("click",function(){var b=shareFile();if(!b)return;var pr;try{pr=navigator.share({files:[b]})}catch(e){pr=Promise.reject(e)}pr.catch(function(e){if(e&&e.name==="AbortError")return;toast("השיתוף לא הצליח. סגור את המסמך, פתח אותו שוב ונסה פעם נוספת.")})});
 
 /* סורק: צילום, סימון ארבע פינות, יישור וחיתוך */
 var SC={pages:[],src:null,q:[],drag:-1,geo:null};
