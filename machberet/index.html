@@ -664,15 +664,17 @@ function makePdf(pages){var parts=[],offs=[],pos=0;
   offs[po+2]=pos;put((po+2)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.bytes.length+" >>\nstream\n");put(p.bytes);put("\nendstream\nendobj\n")});
  var total=2+n*3,xr=pos,s="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";for(var k=1;k<=total;k++)s+=("0000000000"+offs[k]).slice(-10)+" 00000 n \n";
  put(s+"trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");return new Blob(parts,{type:"application/pdf"})}
-function fname(m){var n=(m.name||"mismach").replace(/[\\\/:*?"<>|\n\r]/g," ").trim()||"mismach";return m.kind==="scan"&&!/\.pdf$/i.test(n)?n+".pdf":n}
+function fname(m){var n=(m.name||"mismach").replace(/[\\\/:*?"<>|\n\r]/g," ").trim()||"mismach";if(m.kind==="scan")n=n.replace(/\.pdf$/i,"").replace(/\./g,"-");return m.kind==="scan"&&!/\.pdf$/i.test(n)?n+".pdf":n}
 function getBlob(m){return fileData(m.id).then(function(d){if(!d)throw new Error("missing");if(m.kind!=="scan")return d;return Promise.all(d.map(function(b){return b.arrayBuffer()})).then(function(bufs){return makePdf(bufs.map(function(b,i){return{bytes:new Uint8Array(b),w:m.pages[i].w,h:m.pages[i].h}}))})})}
 
 /* צפייה, שיתוף והורדה */
-var vCur=null;
-function closeViewer(){vUrls.forEach(function(u){URL.revokeObjectURL(u)});vUrls=[];$("#viewBody").replaceChildren();$("#viewer").hidden=true;vCur=null}
+var vCur=null,vFile=null;
+function vReady(on){$("#viewShare").disabled=!on;$("#viewDl").disabled=!on;$("#viewShare").textContent=on?"שתף או פתח":"מכין…"}
+function vPrepare(m){vFile=null;vReady(false);getBlob(m).then(function(b){if(vCur!==m)return;vFile=new File([b],fname(m),{type:m.kind==="scan"?"application/pdf":(m.type||"application/octet-stream")});vReady(true)},function(){if(vCur===m){$("#viewShare").textContent="שתף או פתח";toast("לא הצלחתי להכין את הקובץ לשיתוף.")}})}
+function closeViewer(){vUrls.forEach(function(u){URL.revokeObjectURL(u)});vUrls=[];$("#viewBody").replaceChildren();$("#viewer").hidden=true;vCur=null;vFile=null}
 function blobUrl(b){var u=URL.createObjectURL(b);vUrls.push(u);return u}
 function openFile(m){vCur=m;var body=$("#viewBody");body.replaceChildren(h("p",{text:"פותח…"}));$("#viewName").value=m.name||"";$("#viewer").hidden=false;
- var canShare=false;try{canShare=!HOSTED&&!!navigator.canShare&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){}$("#viewShare").hidden=!canShare;
+ var canShare=false;try{canShare=!HOSTED&&!!navigator.canShare&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){}$("#viewShare").hidden=!canShare;vPrepare(m);
  fileData(m.id).then(function(d){if(vCur!==m)return;if(!d){body.replaceChildren(h("p",{text:"הקובץ לא נמצא בזיכרון המכשיר."}));return}body.replaceChildren();
   var isPdf=m.type==="application/pdf"||/\.pdf$/i.test(m.name||"");
   if(m.kind==="scan")d.forEach(function(b,i){body.appendChild(h("img",{src:blobUrl(b),alt:"עמוד "+(i+1)}))});
@@ -681,16 +683,18 @@ function openFile(m){vCur=m;var body=$("#viewBody");body.replaceChildren(h("p",{
   else if(/^text\//.test(m.type)||/\.(txt|md|csv|json)$/i.test(m.name||""))d.slice(0,400000).text().then(function(t){if(vCur===m)body.appendChild(h("pre",{dir:"auto",text:t}))});
   else body.appendChild(h("p",{text:"אין כאן תצוגה לסוג הקובץ הזה. לחץ על ״שתף או פתח״ או על ״הורד״ כדי לפתוח אותו באפליקציה מתאימה."}))},function(){body.replaceChildren(h("p",{text:"לא הצלחתי לקרוא את הקובץ מזיכרון המכשיר."}))})}
 $("#viewClose").addEventListener("click",closeViewer);
-$("#viewName").addEventListener("change",function(){var m=vCur,v=this.value.trim();if(!m||!v)return;m.name=v.slice(0,150);fileMeta(m).then(function(){if(S.pane==="docs")renderDocs()},function(){toast("השם לא נשמר. נסה שוב.")})});
-$("#viewDl").addEventListener("click",function(){var m=vCur;if(!m)return;getBlob(m).then(function(b){var name=fname(m);
- if(downloads)return downloads.save({filename:name,data:b}).catch(function(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rejected_extension"?"סוג הקובץ הזה לא ניתן להורדה מתוך Claude. פתח את המחברת מהקישור של גיטהאב.":"ההורדה נכשלה במכשיר הזה.")});
- if(HOSTED){toast("הורדת קבצים לא זמינה בתצוגה הזאת.");return}var a=h("a",{href:blobUrl(b),download:name});document.body.appendChild(a);a.click();a.remove()}).catch(function(){toast("לא הצלחתי להכין את הקובץ להורדה.")})});
-$("#viewShare").addEventListener("click",function(){var m=vCur;if(!m)return;getBlob(m).then(function(b){var f=new File([b],fname(m),{type:m.kind==="scan"?"application/pdf":(m.type||"application/octet-stream")});return navigator.share({files:[f]})}).catch(function(e){if(e&&e.name==="AbortError")return;toast("השיתוף לא הצליח. נסה את ״הורד״.")})});
+$("#viewName").addEventListener("change",function(){var m=vCur,v=this.value.trim();if(!m||!v)return;m.name=v.slice(0,150);if(vFile)vFile=new File([vFile],fname(m),{type:vFile.type});fileMeta(m).then(function(){if(S.pane==="docs")renderDocs()},function(){toast("השם לא נשמר. נסה שוב.")})});
+$("#viewDl").addEventListener("click",function(){var m=vCur,b=vFile;if(!m||!b)return;
+ if(downloads){downloads.save({filename:b.name,data:b}).catch(function(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rejected_extension"?"סוג הקובץ הזה לא ניתן להורדה מתוך Claude. פתח את המחברת מהקישור של גיטהאב.":"ההורדה נכשלה במכשיר הזה.")});return}
+ if(HOSTED){toast("הורדת קבצים לא זמינה בתצוגה הזאת.");return}
+ if(!$("#viewShare").hidden&&/iPhone|iPad|iPod/.test(navigator.userAgent)){navigator.share({files:[b]}).catch(function(e){if(!e||e.name!=="AbortError")toast("השמירה לא הצליחה. נסה שוב.")});return}
+ var a=h("a",{href:blobUrl(b),download:b.name});document.body.appendChild(a);a.click();a.remove()});
+$("#viewShare").addEventListener("click",function(){var b=vFile;if(!b)return;var pr;try{pr=navigator.share({files:[b]})}catch(e){pr=Promise.reject(e)}pr.catch(function(e){if(e&&e.name==="AbortError")return;toast("השיתוף לא הצליח. סגור את המסמך, פתח אותו שוב ונסה פעם נוספת.")})});
 
 /* סורק: צילום, סימון ארבע פינות, יישור וחיתוך */
 var SC={pages:[],src:null,q:[],drag:-1,geo:null};
 function scanState(crop){$("#scanA").hidden=crop;$("#scanB").hidden=!crop}
-function openScan(){SC.pages.forEach(function(p){URL.revokeObjectURL(p.url)});SC.pages=[];SC.src=null;$("#scanName").value="סריקה "+new Date().toLocaleDateString("he-IL");topicOptions($("#scanTopic"),S.topics.has(F.filter)?F.filter:"",false);renderThumbs();scanState(false);$("#scan").hidden=false}
+function openScan(){SC.pages.forEach(function(p){URL.revokeObjectURL(p.url)});SC.pages=[];SC.src=null;$("#scanName").value="סריקה "+new Date().toLocaleDateString("he-IL").replace(/[.\/]/g,"-");topicOptions($("#scanTopic"),S.topics.has(F.filter)?F.filter:"",false);renderThumbs();scanState(false);$("#scan").hidden=false}
 function closeScan(){SC.pages.forEach(function(p){URL.revokeObjectURL(p.url)});SC.pages=[];SC.src=null;$("#scan").hidden=true}
 function renderThumbs(){var box=$("#scanThumbs");box.replaceChildren();SC.pages.forEach(function(p,i){box.appendChild(h("div",{cls:"thumb"},h("img",{src:p.url,alt:"עמוד "+(i+1)}),h("button",{type:"button","aria-label":"הסר את עמוד "+(i+1),text:"×",on:{click:function(){URL.revokeObjectURL(p.url);SC.pages.splice(i,1);renderThumbs()}}})))});$("#scanSave").disabled=!SC.pages.length;$("#scanCamBtn").textContent=SC.pages.length?"צלם דף נוסף":"צלם דף"}
 function fullQuad(inset){var w=SC.src.width,hh=SC.src.height,mx=w*inset,my=hh*inset;SC.q=[{x:mx,y:my},{x:w-mx,y:my},{x:w-mx,y:hh-my},{x:mx,y:hh-my}]}
