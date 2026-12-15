@@ -355,10 +355,11 @@ dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);
 #viewer.book .booknav{flex-wrap:nowrap;gap:5px;padding:0 4px}
 #viewer.book .booknav button{min-height:40px;padding:4px 9px;font-size:14px;flex:none}
 #viewer.book .booknav #bkPos{flex:1;text-align:center;font-size:14px;white-space:nowrap}
-.zoomlayer{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--desk);touch-action:pan-x pan-y;direction:ltr;z-index:2}
+.flipwrap.wmode{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.zoomlayer{position:absolute;left:0;right:0;top:0;height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--desk);touch-action:pan-x pan-y;direction:ltr;z-index:2}
 #viewBody .zoomlayer img{display:block;max-width:none;margin:0 auto;background:#fff;border:0;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .booknav .zb{min-width:48px;font-size:22px;font-weight:700;padding:0 10px}
-.fullexit{display:none;position:absolute;top:8px;inset-inline-start:8px;z-index:3;min-height:40px;padding:4px 12px;font-size:14px;background:rgba(20,25,35,.72);color:#fff;border-color:transparent}
+.fullexit{display:none;position:fixed;top:8px;inset-inline-start:8px;z-index:23;opacity:.8;min-height:40px;padding:4px 12px;font-size:14px;background:rgba(20,25,35,.72);color:#fff;border-color:transparent}
 #viewer.full .bar,#viewer.full .booknav{display:none}
 #viewer.full .body.bookmode{padding:0}
 #viewer.full .fullexit{display:block}
@@ -742,10 +743,10 @@ function bbox(url){return new Promise(function(res){var im=new Image();im.onload
   var x0=0,x1=w-1,y0=0,y1=hh-1;while(x0<w&&cols[x0]<2)x0++;while(x1>x0&&cols[x1]<2)x1--;while(y0<hh&&rows[y0]<2)y0++;while(y1>y0&&rows[y1]<2)y1--;if(x0>=w||y0>=hh){res(null);return}
   var pad=.02,bx=Math.max(0,x0/w-pad),by=Math.max(0,y0/hh-pad),bw=Math.min(1,(x1+1)/w+pad)-bx,bh=Math.min(1,(y1+1)/hh+pad)-by;res(bw*bh<.12||(bw>.95&&bh>.95)?null:{x:bx,y:by,w:bw,h:bh})}catch(e){res(null)}};im.onerror=function(){res(null)};im.src=url})}
 var FULLBOX={x:0,y:0,w:1,h:1};
-function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},cur=0,busy=false,drag=null,ltr=!!m.ltr,red=false,zoom=1,hiU=null,hiI=-1,pz=null,lastTap=0,tapT=null,W0=0,H0=0;try{red=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
+function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},wm=null,cur=0,busy=false,drag=null,ltr=!!m.ltr,red=false,zoom=1,hiU=null,hiI=-1,pz=null,lastTap=0,tapT=null,W0=0,H0=0;try{red=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
  body.className="body bookmode";$("#viewer").classList.add("book");
  var uImg=h("img",{alt:""}),fImg=h("img",{alt:""}),zImg=h("img",{alt:""}),leaf=h("div",{cls:"leaf"},h("div",{cls:"front"},fImg),h("div",{cls:"backf"})),stage=h("div",{cls:"stage"},h("div",{cls:"under"},uImg),leaf),zl=h("div",{cls:"zoomlayer",hidden:""},zImg),
-  exitB=h("button",{type:"button",cls:"fullexit",text:"יציאה ממסך מלא",on:{click:function(e){e.stopPropagation();setFull(false)}}}),wrap=h("div",{cls:"flipwrap"+(ltr?" ltr":""),tabindex:"0","aria-label":"דפי המסמך. גרור דף או לחץ על צד הדף כדי להפוך אותו. לחיצה כפולה מגדילה"},stage,zl,exitB),pos=h("span",{id:"bkPos",role:"status",text:"טוען את הדף…"});
+  exitB=h("button",{type:"button",cls:"fullexit",text:"יציאה ממסך מלא",on:{click:function(e){e.stopPropagation();setFull(false)}}}),wrap=h("div",{cls:"flipwrap"+(ltr?" ltr":""),tabindex:"0","aria-label":"דפי המסמך. גרור דף או לחץ על צד הדף כדי להפוך אותו. לחיצה כפולה מגדילה"},stage,zl),pos=h("span",{id:"bkPos",role:"status",text:"טוען את הדף…"});
  var prev=h("button",{type:"button","aria-label":"הדף הקודם",text:"הקודם",on:{click:function(){turn(-1)}}}),next=h("button",{type:"button","aria-label":"הדף הבא",text:"הבא",on:{click:function(){turn(1)}}}),
   zOut=h("button",{type:"button","aria-label":"הקטן",text:"−",cls:"zb",on:{click:function(){setZoom(zoom<=1.6?1:zoom/1.5)}}}),zIn=h("button",{type:"button","aria-label":"הגדל",text:"+",cls:"zb",on:{click:function(){setZoom(zoom*1.5)}}}),
   fullB=h("button",{type:"button",text:"מסך מלא",on:{click:function(){setFull(true)}}}),
@@ -757,14 +758,16 @@ function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},cur=0,busy=fa
  function dim(i){return src.dims[i]||src.dims[cur]||src.dims[0]||{w:3,h:4}}
  function place(img){var i=img._i;if(i==null||!W0)return;var b=boxes[i]||FULLBOX,p=dim(i),ar=(p.w*b.w)/(p.h*b.h),cw=Math.min(W0,H0*ar),ch=cw/ar,iw=cw/b.w,ih=ch/b.h;img.style.width=iw+"px";img.style.height=ih+"px";img.style.left=((W0-cw)/2-b.x*iw)+"px";img.style.top=((H0-ch)/2-b.y*ih)+"px"}
  function put(img,i){img._i=i;img.src=urls[i];place(img)}
- function fit(){var W=wrap.clientWidth-4,H=wrap.clientHeight-4,p=dim(cur),b=boxes[cur]||FULLBOX;if(W<=0||H<=0)return;var ew=p.w*b.w,eh=p.h*b.h,sc=Math.min(W/ew,H/eh);W0=ew*sc;H0=eh*sc;stage.style.width=W0+"px";stage.style.height=H0+"px";stage.style.left=(wrap.clientWidth-W0)/2+"px";stage.style.top=(wrap.clientHeight-H0)/2+"px";place(fImg);place(uImg);if(zoom>1)zImg.style.width=W0/b.w*zoom+"px"}
+ function land(){try{return matchMedia("(orientation:landscape) and (pointer:coarse)").matches}catch(e){return false}}
+ function fit(){var now=land();if(now!==wm){var first=wm===null;wm=now;wrap.classList.toggle("wmode",wm);if(!first||wm){if(zoom>1)setZoom(1);setFull(wm);return}}
+  var W=wrap.clientWidth-(wm?0:4),H=wrap.clientHeight-(wm?0:4),p=dim(cur),b=boxes[cur]||FULLBOX;if(W<=0||H<=0)return;var ew=p.w*b.w,eh=p.h*b.h,sc=wm?W/ew:Math.min(W/ew,H/eh);W0=ew*sc;H0=eh*sc;stage.style.width=W0+"px";stage.style.height=H0+"px";stage.style.left=(wrap.clientWidth-W0)/2+"px";stage.style.top=Math.max(0,(wrap.clientHeight-H0)/2)+"px";place(fImg);place(uImg);if(zoom>1)zImg.style.width=W0/b.w*zoom+"px"}
  function setA(a){leaf.style.transform="rotateY("+((ltr?-1:1)*a)+"deg)";stage.style.setProperty("--sh",String(.4*(1-a/180)));stage.style.setProperty("--cu",String(Math.sin(a*Math.PI/180)))}
  function sharpen(){if(!src.hi||zoom<1.5||hiI===cur)return;var c=cur;src.hi(c).then(function(u){if(dead()||c!==cur||zoom<=1){URL.revokeObjectURL(u);return}if(hiU)URL.revokeObjectURL(hiU);hiU=u;hiI=c;vUrls.push(u);zImg.src=u},function(){})}
- function setZoom(z,fx,fy){z=Math.max(1,Math.min(6,z));if(z<1.06)z=1;if(busy&&z>1)return;var was=zoom,b=boxes[cur]||FULLBOX;if(z===1){zoom=1;zl.hidden=true;label();return}
+ function setZoom(z,fx,fy){z=Math.max(1,Math.min(6,z));if(z<1.06)z=1;if(busy&&z>1)return;var was=zoom,b=boxes[cur]||FULLBOX;if(z===1){zoom=1;zl.hidden=true;wrap.style.overflowY="";label();return}
   if(was>1){fx=(zl.scrollLeft+zl.clientWidth/2)/Math.max(1,zl.scrollWidth);fy=(zl.scrollTop+zl.clientHeight/2)/Math.max(1,zl.scrollHeight)}else{fx=b.x+(fx==null?.5:fx)*b.w;fy=b.y+(fy==null?.25:fy)*b.h;zImg.src=hiI===cur&&hiU?hiU:urls[cur]}
-  zoom=z;zl.hidden=false;var nw=W0/b.w*z,nh=H0/b.h*z;zImg.style.width=nw+"px";zl.scrollLeft=fx*Math.max(nw,zl.clientWidth)-zl.clientWidth/2;zl.scrollTop=fy*nh-zl.clientHeight/2;label();sharpen()}
- function setFull(on){$("#viewer").classList.toggle("full",on);if(on&&!bookView.told){bookView.told=true;toast("לחיצה במרכז הדף מחזירה את הכפתורים. לחיצה כפולה מגדילה.")}requestAnimationFrame(function(){fit()})}
- function showCur(){fImg.alt="עמוד "+(cur+1);fImg._i=uImg._i=cur;fit();put(fImg,cur);put(uImg,cur);setA(0);label();if(zoom>1){var b=boxes[cur]||FULLBOX,nw=W0/b.w*zoom,nh=H0/b.h*zoom;zImg.src=urls[cur];zl.scrollTop=b.y*nh;zl.scrollLeft=ltr?b.x*nw:(b.x+b.w)*nw-zl.clientWidth;sharpen()}}
+  zoom=z;if(was<=1){zl.style.top=wrap.scrollTop+"px";zl.style.height=wrap.clientHeight+"px";wrap.style.overflowY="hidden"}zl.hidden=false;var nw=W0/b.w*z,nh=H0/b.h*z;zImg.style.width=nw+"px";zl.scrollLeft=fx*Math.max(nw,zl.clientWidth)-zl.clientWidth/2;zl.scrollTop=fy*nh-zl.clientHeight/2;label();sharpen()}
+ function setFull(on){$("#viewer").classList.toggle("full",on);if(on&&!bookView.told){bookView.told=true;toast(wm?"הדף מותאם לרוחב המסך. גלול למטה לקריאה, והחלק הצידה או לחץ בצד המסך כדי להפוך דף.":"לחיצה במרכז הדף מחזירה את הכפתורים. לחיצה כפולה מגדילה.")}requestAnimationFrame(function(){fit()})}
+ function showCur(){fImg.alt="עמוד "+(cur+1);fImg._i=uImg._i=cur;fit();put(fImg,cur);put(uImg,cur);setA(0);label();if(zoom<=1)wrap.scrollTop=0;if(zoom>1){var b=boxes[cur]||FULLBOX,nw=W0/b.w*zoom,nh=H0/b.h*zoom;zImg.src=urls[cur];zl.scrollTop=b.y*nh;zl.scrollLeft=ltr?b.x*nw:(b.x+b.w)*nw-zl.clientWidth;sharpen()}}
  function rest(){var c=cur;if(urls[c])showCur();else{pos.textContent="טוען את הדף…";need(c).then(function(u){if(dead()||c!==cur)return;if(u)showCur();else pos.textContent="לא הצלחתי להציג את הדף הזה."})}need(c+1).then(function(){need(c+2)});need(c-1)}
  function begin(d){var t=cur+d;if(t<0||t>=n)return false;if(!urls[t]||!urls[cur]){need(t);return false}if(d>0)put(uImg,t);else{put(uImg,cur);put(fImg,t);setA(180)}return true}
  function anim(from,to,done){if(red||from===to){setA(to);done();return}var t0=performance.now(),dur=Math.max(140,420*Math.abs(to-from)/180);(function step(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);setA(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else done()})(t0)}
@@ -774,7 +777,7 @@ function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},cur=0,busy=fa
  function tap(x,y){var r=wrap.getBoundingClientRect(),rel=(x-r.left)/r.width,edge=zoom>1?.16:.28;if(rel<edge){turn(ltr?-1:1);return}if(rel>1-edge){turn(ltr?1:-1);return}
   var now=Date.now();if(now-lastTap<320){clearTimeout(tapT);lastTap=0;if(zoom>1)setZoom(1);else{var s=stage.getBoundingClientRect();setZoom(2.4,Math.max(0,Math.min(1,(x-s.left)/s.width)),Math.max(0,Math.min(1,(y-s.top)/s.height)))}return}
   lastTap=now;tapT=setTimeout(function(){if(!dead())setFull(!$("#viewer").classList.contains("full"))},330)}
- wrap.addEventListener("pointerdown",function(e){if(e.target===exitB||busy||zoom>1||pz)return;drag={x:e.clientX,d:0,A:0,p:0};try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
+ wrap.addEventListener("pointerdown",function(e){if(busy||zoom>1||pz)return;drag={x:e.clientX,d:0,A:0,p:0};try{wrap.setPointerCapture(e.pointerId)}catch(_){}});
  wrap.addEventListener("pointermove",function(e){if(!drag||pz)return;var dx=e.clientX-drag.x,fw=ltr?-dx:dx;if(!drag.d){if(Math.abs(dx)<8||n<2)return;var d=fw>0?1:-1;if(!begin(d)){drag=null;return}drag.d=d;busy=true}
   var pr=Math.max(0,Math.min(1,(drag.d>0?fw:-fw)/Math.max(60,stage.clientWidth*.85)));drag.p=pr;drag.A=drag.d>0?pr*180:180-pr*180;setA(drag.A)});
  function up(e){var g=drag;drag=null;if(!g)return;if(g.d){finish(g.d,g.A,g.p>.28);return}if(e.type!=="pointerup"||Math.abs(e.clientX-g.x)>8)return;tap(e.clientX,e.clientY)}
@@ -785,7 +788,7 @@ function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},cur=0,busy=fa
  wrap.addEventListener("touchmove",function(e){if(!pz||e.touches.length!==2)return;e.preventDefault();var s=stage.getBoundingClientRect(),cx=(e.touches[0].clientX+e.touches[1].clientX)/2,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;setZoom(pz.z*dist(e.touches)/Math.max(1,pz.d),Math.max(0,Math.min(1,(cx-s.left)/s.width)),Math.max(0,Math.min(1,(cy-s.top)/s.height)))},{passive:false});
  wrap.addEventListener("touchend",function(e){if(pz&&e.touches.length<2)setTimeout(function(){pz=null},60)},{passive:true});
  wrap.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){e.preventDefault();turn(ltr?-1:1)}else if(e.key==="ArrowRight"){e.preventDefault();turn(ltr?1:-1)}else if(e.key==="+"||e.key==="="){setZoom(zoom*1.5)}else if(e.key==="-"){setZoom(zoom<=1.6?1:zoom/1.5)}});
- body.appendChild(wrap);body.appendChild(nav);if(n<2){prev.hidden=next.hidden=dirB.hidden=true}dirLabel();vFit=fit;fit();rest()}
+ body.appendChild(wrap);body.appendChild(nav);body.appendChild(exitB);if(n<2){prev.hidden=next.hidden=dirB.hidden=true}dirLabel();vFit=fit;fit();rest()}
 $("#viewAdd").addEventListener("click",function(){var m=vCur;if(!m||m.kind!=="scan")return;closeViewer();openScan(m)});
 $("#viewClose").addEventListener("click",closeViewer);
 $("#viewName").addEventListener("change",function(){var m=vCur,v=this.value.trim();if(!m||!v)return;m.name=v.slice(0,150);if(vFile)vFile=new File([vFile],fname(m),{type:vFile.type});fileMeta(m).then(function(){if(S.pane==="docs")renderDocs()},function(){toast("השם לא נשמר. נסה שוב.")})});
