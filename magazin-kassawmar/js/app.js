@@ -108,6 +108,15 @@
         '<circle cx="332" cy="150" r="26" ' + S + ' stroke-width="5"/><circle cx="332" cy="150" r="42" ' + S + ' stroke-width="3" opacity=".45"/>' +
         '<circle cx="323" cy="141" r="6" ' + W + ' opacity=".8"/>';
     },
+    jelly: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<path d="M110 150 C110 40 290 40 290 150 C270 138 250 138 230 150 C210 138 190 138 170 150 C150 138 130 138 110 150 Z" ' + W + '/>';
+      [130, 165, 200, 235, 270].forEach(function (x, i) {
+        h += '<path d="M' + x + ' 156 C' + (x - 12) + ' 185 ' + (x + 12) + ' 205 ' + x + ' ' + (236 + (i % 2) * 22) + '" ' + S + ' stroke-width="5" opacity=".75"/>';
+      });
+      return h + '<ellipse cx="200" cy="182" rx="118" ry="16" ' + S + ' stroke-width="4" stroke-dasharray="4 12" opacity=".7"/>' +
+        '<circle cx="338" cy="78" r="10" ' + S + ' stroke-width="4" opacity=".7"/><circle cx="60" cy="56" r="6" ' + S + ' stroke-width="3" opacity=".6"/>';
+    },
     shell: function () {
       var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
         '<path d="M0 300 L0 240 C70 215 130 232 200 228 C280 224 340 210 400 236 L400 300 Z" ' + W + ' opacity=".25"/>' +
