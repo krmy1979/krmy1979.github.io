@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת המחקר</title>
+<meta name="claude:search" content="מחברת אלקטרונית אישית בעברית לשמירת מחקרים ורשימות לפי נושאים. כותבים רשומות עם עיצוב טקסט, תגיות, מקורות וקישורים בין רשומות, מחפשים בכל המחברת ומגבים לקובץ. שלוש עמודות: נושאים, רשימת רשומות ועורך. Research notebook, note-taking app, digital notebook.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מחברת המחקר">
+<meta name="theme-color" content="#2449c9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
+<style>
+/* פריסה: שלוש עמודות (נושאים | רשומות | עורך); בטלפון מסך אחד בכל פעם */
+:root{--bg:#eef1f5;--surface:#ffffff;--ink:#16202b;--muted:#566373;--line:#d3dae3;--accent:#2449c9;--accent-ink:#ffffff;--soft:#e3e9fb;--mark:#ffe169;--danger:#b3261e;--display:"Frank Ruhl Libre","Times New Roman",serif;--body:"Assistant","Heebo",Arial,sans-serif;--r:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--surface:#1a2029;--ink:#e8ecf2;--muted:#9aa6b6;--line:#2e3743;--accent:#8fa8ff;--accent-ink:#0d1320;--soft:#232d47;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151b;--surface:#1a2029;--ink:#e8ecf2;--muted:#9aa6b6;--line:#2e3743;--accent:#8fa8ff;--accent-ink:#0d1320;--soft:#232d47;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);min-height:44px;padding:8px 14px}
+button:hover{border-color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.ghost{border-color:transparent;background:transparent}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="list">
+
+<style>
+.app{display:grid;grid-template-columns:240px 330px minmax(0,1fr);height:100%}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.side{border-inline-end:1px solid var(--line);padding:16px 12px;gap:12px;overflow:auto}
+.brand{font:700 22px/1.2 var(--display);padding:4px 8px 8px}
+.brand small{display:block;font:400 13px/1.4 var(--body);color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;text-align:start;border-color:transparent;background:transparent;padding:8px 10px;width:100%}
+.nav button[aria-current="true"]{background:var(--soft);font-weight:700}
+.nav .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.nav .ct{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
+.sec{font-size:13px;color:var(--muted);padding:8px 10px 2px;display:flex;justify-content:space-between;align-items:center}
+.sec button{min-height:32px;padding:2px 10px;font-size:14px}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.mode{font-size:13px;color:var(--muted);padding:0 10px}
+.only-m{display:none}
+@media (max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .pane{display:none}
+ body[data-view="topics"] .side,body[data-view="list"] .listp,body[data-view="editor"] .edp{display:flex}
+ .side{border:0}
+ .only-m{display:inline-flex}
+}
+</style>
+<div class="app">
+<aside class="pane side" aria-label="נושאים">
+  <div class="brand">מחברת המחקר<small>מחקרים ורשימות, מסודרים לפי נושא</small></div>
+  <div class="nav" id="navMain"></div>
+  <div class="sec"><span>הנושאים שלי</span><button id="addTopic" type="button">+ נושא</button></div>
+  <div class="nav" id="navTopics"></div>
+  <div class="foot">
+    <div class="nav" id="navTrash"></div>
+    <button id="btnExport" type="button">גיבוי לקובץ</button>
+    <button id="btnImport" type="button">שחזור מגיבוי</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    <div class="mode" id="modeNote">טוען את המחברת…</div>
+  </div>
+</aside>
+
+<style>
+.listp{border-inline-end:1px solid var(--line);background:var(--surface)}
+.lhead{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.lrow{display:flex;gap:8px;align-items:center}
+.lrow h2{flex:1;min-width:0;margin:0;font:700 20px/1.25 var(--display);overflow-wrap:anywhere}
+#q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--bg)}
+.tagf{font-size:14px;display:flex;gap:6px;align-items:center}
+.items{overflow:auto;flex:1;padding:6px}
+.it{display:block;width:100%;text-align:start;border:1px solid transparent;border-radius:var(--r);background:transparent;padding:10px 12px;min-height:0}
+.it[aria-current="true"]{background:var(--soft);border-color:var(--soft)}
+.it .t{font-weight:700;overflow-wrap:anywhere;display:flex;gap:6px;align-items:baseline}
+.it .s{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.it .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:1px 10px;font-size:13px}
+.pin{color:var(--accent);font-size:13px;flex:none}
+.empty{padding:28px 16px;color:var(--muted);text-align:center}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.skel{height:64px;margin:8px;border-radius:var(--r);background:var(--bg)}
+</style>
+<section class="pane listp" aria-label="רשומות">
+  <div class="lhead">
+    <div class="lrow">
+      <button class="ghost only-m" id="toTopics" type="button" aria-label="לרשימת הנושאים">נושאים ›</button>
+      <h2 id="listTitle">כל הרשומות</h2>
+      <button class="ghost" id="editTopic" type="button" hidden>עריכה</button>
+      <button class="primary" id="newNote" type="button">+ רשומה</button>
+    </div>
+    <input id="q" type="search" dir="auto" placeholder="חיפוש בכל המחברת" aria-label="חיפוש בכל המחברת">
+    <div class="tagf" id="tagFilter" hidden><span>מסונן לפי תגית</span><span class="chip" id="tagFilterName"></span><button class="ghost" id="tagClear" type="button" style="min-height:32px;padding:2px 8px">בטל סינון</button></div>
+  </div>
+  <div class="items" id="items"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</section>
+
+<style>
+.edp{background:var(--surface)}
+.ehead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ehead select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 10px;max-width:100%}
+.ehead .sp{flex:1}
+#saveState{font-size:14px;color:var(--muted)}
+#saveState.err{color:var(--danger);font-weight:700}
+.ebody{overflow:auto;flex:1;padding:20px 16px 48px}
+.sheet{max-width:68ch;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
+#title{width:100%;border:0;background:transparent;font:700 30px/1.25 var(--display);padding:4px 0}
+#title::placeholder{color:var(--muted)}
+.meta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tags input{border:0;border-bottom:1px dashed var(--line);background:transparent;min-height:36px;min-width:120px;flex:1}
+.chip button{min-height:24px;padding:0 4px;border:0;background:transparent;font-size:15px;line-height:1}
+.tb{display:flex;gap:6px;overflow-x:auto;padding:6px 0;position:sticky;top:-20px;background:var(--surface);border-bottom:1px solid var(--line);z-index:2}
+.tb button{flex:none;min-height:40px;padding:4px 12px;font-size:15px}
+#ed{min-height:260px;font-size:18px;line-height:1.7;outline:none;overflow-wrap:anywhere}
+#ed:empty::before{content:"כתוב כאן…";color:var(--muted)}
+#ed h2{font:700 24px/1.3 var(--display);margin:18px 0 6px}
+#ed h3{font:700 19px/1.35 var(--body);margin:14px 0 4px}
+#ed blockquote{margin:8px 0;padding:4px 14px;border-inline-start:3px solid var(--accent);color:var(--muted)}
+#ed mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+#ed ul.todo{list-style:none;padding-inline-start:0}
+#ed ul.todo li{position:relative;padding-inline-start:32px}
+#ed ul.todo li::before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:18px;height:18px;border:2px solid var(--muted);border-radius:5px;cursor:pointer}
+#ed ul.todo li.done{color:var(--muted);text-decoration:line-through}
+#ed ul.todo li.done::before{background:var(--accent);border-color:var(--accent)}
+.block{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.block h3{margin:0;font-size:16px}
+.block p{margin:0;color:var(--muted);font-size:14px}
+.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.src input{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;background:var(--bg);min-width:0}
+.src a{padding:0 6px}
+a{color:var(--accent)}
+.rel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rel .chip{cursor:pointer;padding:6px 12px}
+.rel select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 10px;max-width:100%}
+.welcome{max-width:60ch;margin:6vh auto 0;padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.welcome h2{font:700 28px/1.25 var(--display);margin:0;text-wrap:balance}
+.welcome p{margin:0;color:var(--muted)}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tpl button{text-align:start;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tpl button span{color:var(--muted);font-size:14px}
+@media (max-width:560px){.src{grid-template-columns:minmax(0,1fr) auto auto}.src .u{grid-column:1/-1;grid-row:2}}
+</style>
+<main class="pane edp" aria-label="עורך">
+  <div id="welcome" class="ebody">
+    <div class="welcome">
+      <h2>כל מחקר ורעיון במקום אחד, לפי נושא</h2>
+      <p>פתח רשומה חדשה באחת התבניות. הרשומה נשמרת מעצמה בזמן הכתיבה, ואפשר לחזור אליה ולהוסיף בכל רגע.</p>
+      <div class="tpl" id="tplHome"></div>
+      <p id="loadNote" hidden>החיבור לנתונים עדיין לא נענה. ייתכן שהרשת איטית, אני ממשיך לנסות.</p>
+    </div>
+  </div>
+  <div id="editor" hidden style="display:flex;flex-direction:column;min-height:0;flex:1">
+    <div class="ehead">
+      <button class="ghost only-m" id="toList" type="button" aria-label="חזרה לרשימה">› לרשימה</button>
+      <select id="selTopic" aria-label="הנושא של הרשומה"></select>
+      <button id="btnPin" type="button" aria-pressed="false">הצמד</button>
+      <span class="sp"></span>
+      <span id="saveState" role="status"></span>
+      <button class="ghost" id="btnTxt" type="button">ייצוא</button>
+      <button class="ghost" id="btnDel" type="button">מחק</button>
+    </div>
+    <div class="ebody">
+      <div class="sheet">
+        <input id="title" type="text" dir="auto" placeholder="כותרת הרשומה" aria-label="כותרת הרשומה" maxlength="200">
+        <div class="meta" id="meta"></div>
+        <div class="tags" id="tags"></div>
+        <div class="tb" id="tb" role="toolbar" aria-label="עיצוב טקסט"></div>
+        <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="תוכן הרשומה"></div>
+        <div class="block">
+          <h3>מקורות</h3>
+          <p>ספר, מאמר, סרטון או קישור שעליהם הרשומה נשענת.</p>
+          <div id="sources" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div><button id="addSrc" type="button">+ מקור</button></div>
+        </div>
+        <div class="block">
+          <h3>רשומות קשורות</h3>
+          <div class="rel" id="rel"></div>
+          <p id="backT" hidden>רשומות שמפנות לכאן</p>
+          <div class="rel" id="back"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(10,15,25,.5)}
+dialog h3{margin:0 0 10px;font:700 20px/1.3 var(--display)}
+dialog .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin-top:16px}
+dialog label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--bg)}
+.sw{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}
+.sw button[aria-pressed="true"]{border-color:var(--ink)}
+.danger{color:var(--danger)}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:6px}
+#toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r);z-index:9}
+</style>
+<dialog id="dlgTopic" aria-labelledby="dtT">
+  <h3 id="dtT">נושא חדש</h3>
+  <label for="topicName">שם הנושא</label>
+  <input type="text" id="topicName" dir="auto" maxlength="60">
+  <div class="sw" id="swatches" role="group" aria-label="צבע הנושא"></div>
+  <div class="err" id="topicErr"></div>
+  <div class="row"><button class="primary" id="topicSave" type="button">שמור נושא</button><button id="topicCancel" type="button">ביטול</button><button class="ghost danger" id="topicDel" type="button" hidden>מחק נושא</button></div>
+</dialog>
+<dialog id="dlgTpl" aria-labelledby="dpT">
+  <h3 id="dpT">איזו רשומה לפתוח?</h3>
+  <div class="tpl" id="tplDlg" style="grid-template-columns:1fr"></div>
+  <div class="row"><button id="tplCancel" type="button">ביטול</button></div>
+</dialog>
+<dialog id="dlgAsk" aria-labelledby="daT">
+  <h3 id="daT"></h3>
+  <div id="daB" style="color:var(--muted)"></div>
+  <div class="row"><button class="primary" id="askOk" type="button"></button><button id="askNo" type="button">ביטול</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function h(tag,props){var e=document.createElement(tag),i,k;if(props)for(k in props){if(k==="text")e.textContent=props[k];else if(k==="on"){for(i in props.on)e.addEventListener(i,props.on[i])}else if(k==="cls")e.className=props[k];else e.setAttribute(k,props[k])}for(i=2;i<arguments.length;i++){var c=arguments[i];if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
+var COLORS=["#2449c9","#0f8a6c","#c2410c","#a21caf","#b7791f","#475569"];
+var TPLS=[
+ {k:"blank",n:"דף ריק",d:"לכל דבר שעולה בראש",b:""},
+ {k:"research",n:"מחקר",d:"שאלה, ממצאים ומסקנות",b:"<h2>שאלת המחקר</h2><p><br></p><h2>רקע ומה כבר ידוע</h2><p><br></p><h2>ממצאים</h2><ul><li><br></li></ul><h2>מסקנות</h2><p><br></p><h2>שאלות שנשארו פתוחות</h2><ul><li><br></li></ul>"},
+ {k:"reading",n:"סיכום קריאה או צפייה",d:"ספר, מאמר, הרצאה או סרטון",b:"<h2>מה קראתי או ראיתי</h2><p><br></p><h2>הרעיונות המרכזיים</h2><ul><li><br></li></ul><h2>ציטוטים ששווה לזכור</h2><blockquote><br></blockquote><h2>מה אני לוקח מזה</h2><p><br></p>"},
+ {k:"idea",n:"רעיון",d:"הרעיון, למה הוא חשוב והצעד הבא",b:"<h2>הרעיון</h2><p><br></p><h2>למה זה חשוב</h2><p><br></p><h2>הצעד הבא</h2><ul class=\"todo\"><li><br></li></ul>"}
+];
+var S={topics:new Map(),notes:new Map(),dirty:new Set(),ready:false,cloud:false,cur:null,f:{topic:"all",q:"",tag:""}};
+var col={topics:null,notes:null},pend=new Map(),downloads=null,LS="machberet-mechkar-v1";
+var fmt=new Intl.DateTimeFormat("he-IL",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+/* ---------- אחסון ---------- */
+function strip(o){var r={},k;for(k in o)if(k.charAt(0)!=="_")r[k]=o[k];return JSON.parse(JSON.stringify(r))}
+function saveLocal(){try{var d={topics:{},notes:{}};S.topics.forEach(function(v,k){d.topics[k]=strip(v)});S.notes.forEach(function(v,k){d.notes[k]=strip(v)});localStorage.setItem(LS,JSON.stringify(d));return true}catch(e){return false}}
+function persist(kind,id,obj){if(S.cloud)return col[kind].doc(id).set(strip(obj));return saveLocal()?Promise.resolve():Promise.reject(new Error("local"))}
+function remove(kind,id){if(S.cloud)return col[kind].doc(id).delete();return saveLocal()?Promise.resolve():Promise.reject(new Error("local"))}
+function setState(t,err){var e=$("#saveState");e.textContent=t;e.className=err?"err":""}
+function touch(id,now){S.dirty.add(id);setState("שומר…");var p=pend.get(id);if(!p){p={};pend.set(id,p)}clearTimeout(p.t);p.t=setTimeout(function(){flush(id)},now?0:900)}
+function flush(id){var p=pend.get(id);if(!p)return;clearTimeout(p.t);p.t=null;if(p.w){p.again=true;return}var n=S.notes.get(id);if(!n){S.dirty.delete(id);return}p.w=true;
+ if((n.body||"").length>180000)toast("הרשומה ארוכה מאוד. כדאי לפצל אותה לשתי רשומות כדי שהשמירה לא תיכשל.");
+ persist("notes",id,n).then(function(){if(!p.again&&!p.t)S.dirty.delete(id);if(S.cur===id)setState("נשמר")},function(){if(S.cur===id)setState("השמירה נכשלה. בדוק את החיבור, אנסה שוב בהקלדה הבאה.",true)}).then(function(){p.w=false;if(p.again){p.again=false;flush(id)}})}
+function flushAll(){pend.forEach(function(p,id){if(p.t)flush(id)})}
+addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",function(){if(document.hidden)flushAll()});
+
+function ready(){if(S.ready)return;S.ready=true;$("#loadNote").hidden=true;$("#modeNote").textContent=S.cloud?"נשמר בחשבון שלך ומסתנכרן בין הטלפון למחשב":"נשמר במכשיר הזה בלבד. כדאי לגבות לקובץ מדי פעם.";renderAll()}
+function applySnap(kind,snap){var m=new Map();snap.docs.forEach(function(d){var v=d.data();if(v)m.set(d.id,JSON.parse(JSON.stringify(v)))});
+ if(kind==="notes"){S.dirty.forEach(function(id){var loc=S.notes.get(id);if(loc)m.set(id,loc)});var before=S.cur&&S.notes.get(S.cur);S.notes=m;
+  if(S.cur){var now=m.get(S.cur);if(!now||now.deleted){if(!S.dirty.has(S.cur))closeEditor()}else if(before&&!S.dirty.has(S.cur)&&now.updated!==before.updated&&!$("#editor").contains(document.activeElement))fillEditor()}}
+ else S.topics=m;
+ if(S.ready)renderAll()}
+function boot(){
+ var timer=setTimeout(function(){if(!S.ready)$("#loadNote").hidden=false},10000);
+ var p=(window.claude&&typeof claude.use==="function")?Promise.all([claude.use("db"),claude.use("user"),claude.use("downloads")]):Promise.resolve([null,null,null]);
+ p.then(function(r){downloads=r[2];if(!r[0]||!r[1])return null;return r[1].id().then(function(uid){return uid?{db:r[0],uid:uid}:null})}).catch(function(){return null}).then(function(c){
+  if(!c){clearTimeout(timer);try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d){Object.keys(d.topics||{}).forEach(function(k){S.topics.set(k,d.topics[k])});Object.keys(d.notes||{}).forEach(function(k){S.notes.set(k,d.notes[k])})}}catch(e){}ready();return}
+  S.cloud=true;var base=c.db.doc("data/users/"+c.uid+"/notebook");col.topics=base.collection("topics");col.notes=base.collection("notes");var got={t:false,n:false};
+  function dead(){clearTimeout(timer);$("#modeNote").textContent="החיבור לנתונים נותק. סגור ופתח את המחברת מחדש.";setState("החיבור נותק",true)}
+  col.topics.onSnapshot(function(s){got.t=true;applySnap("topics",s);if(got.n){clearTimeout(timer);ready()}},dead);
+  col.notes.onSnapshot(function(s){got.n=true;applySnap("notes",s);if(got.t){clearTimeout(timer);ready()}},dead);
+ })}
+
+/* ---------- עזרים ---------- */
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function clean(html){if(window.DOMPurify)return DOMPurify.sanitize(html||"",{ALLOWED_TAGS:["p","br","div","h2","h3","b","strong","i","em","u","ul","ol","li","blockquote","mark","span"],ALLOWED_ATTR:["class"]});return null}
+function textOf(html){try{return(new DOMParser().parseFromString((html||"").replace(/<(\/?)(p|div|h2|h3|li|br|blockquote)/gi," <$1$2"),"text/html").body.textContent||"").replace(/\s+/g," ").trim()}catch(e){return""}}
+function ntext(n){if(n._b!==n.body){n._b=n.body;n._t=textOf(n.body)}return n._t}
+function live(){var a=[];S.notes.forEach(function(n,id){if(!n.deleted)a.push([id,n])});return a}
+function toast(t){var e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},5000)}
+function ask(title,body,ok){return new Promise(function(res){var d=$("#dlgAsk");$("#daT").textContent=title;$("#daB").textContent=body||"";$("#askOk").textContent=ok;function done(v){$("#askOk").onclick=$("#askNo").onclick=null;d.onclose=null;if(d.open)d.close();res(v)}$("#askOk").onclick=function(){done(true)};$("#askNo").onclick=function(){done(false)};d.onclose=function(){done(false)};d.showModal()})}
+function view(v){document.body.dataset.view=v}
+
+/* ---------- סרגל נושאים ---------- */
+function navBtn(key,name,count,color){var b=h("button",{type:"button","aria-current":S.f.topic===key?"true":"false",on:{click:function(){S.f.topic=key;S.f.tag="";renderAll();view("list")}}},color?h("span",{cls:"dot",style:"background:"+color}):null,h("span",{cls:"nm",text:name}),h("span",{cls:"ct",text:String(count)}));return b}
+function renderSide(){var all=live(),none=0,per={},trash=0;S.notes.forEach(function(n){if(n.deleted)trash++});all.forEach(function(x){var t=x[1].topicId;if(t&&S.topics.has(t))per[t]=(per[t]||0)+1;else none++});
+ var m=$("#navMain");m.replaceChildren(navBtn("all","כל הרשומות",all.length));
+ var nt=$("#navTopics");nt.replaceChildren();var ts=[];S.topics.forEach(function(t,id){ts.push([id,t])});ts.sort(function(a,b){return(a[1].name||"").localeCompare(b[1].name||"","he")});
+ ts.forEach(function(x){nt.appendChild(navBtn(x[0],x[1].name||"נושא",per[x[0]]||0,x[1].color||COLORS[0]))});
+ if(!ts.length)nt.appendChild(h("div",{cls:"mode",text:"עדיין אין נושאים. לחץ על ״+ נושא״ כדי לפתוח את הראשון."}));
+ if(none&&ts.length)nt.appendChild(navBtn("none","ללא נושא",none));
+ $("#navTrash").replaceChildren(navBtn("trash","סל מיחזור",trash))}
+
+/* ---------- רשימת רשומות ---------- */
+function matches(n){var f=S.f;if(f.topic==="trash"){if(!n.deleted)return false}else{if(n.deleted)return false;var q=f.q.trim().toLowerCase();if(!q){if(f.topic==="none"){if(n.topicId&&S.topics.has(n.topicId))return false}else if(f.topic!=="all"&&n.topicId!==f.topic)return false}}
+ if(f.tag&&(n.tags||[]).indexOf(f.tag)<0)return false;
+ var q2=f.q.trim().toLowerCase();if(q2){var hay=((n.title||"")+" "+ntext(n)+" "+(n.tags||[]).join(" ")+" "+(n.sources||[]).map(function(s){return s.t||""}).join(" ")).toLowerCase();if(hay.indexOf(q2)<0)return false}return true}
+function renderList(){var f=S.f,box=$("#items"),t=S.topics.get(f.topic);
+ $("#listTitle").textContent=f.q.trim()?"תוצאות חיפוש":f.topic==="all"?"כל הרשומות":f.topic==="none"?"ללא נושא":f.topic==="trash"?"סל מיחזור":(t?t.name:"כל הרשומות");
+ $("#editTopic").hidden=!t||!!f.q.trim();$("#newNote").hidden=f.topic==="trash";
+ $("#tagFilter").hidden=!f.tag;$("#tagFilterName").textContent=f.tag;
+ var arr=[];S.notes.forEach(function(n,id){if(matches(n))arr.push([id,n])});
+ arr.sort(function(a,b){return((b[1].pinned?1:0)-(a[1].pinned?1:0))||((b[1].updated||0)-(a[1].updated||0))});
+ box.replaceChildren();
+ if(!arr.length){var msg=f.q.trim()?["לא נמצאו רשומות","נסה מילה אחרת או בדוק את האיות."]:f.topic==="trash"?["הסל ריק","רשומות שתמחק יחכו כאן עד שתמחק אותן לצמיתות."]:["אין כאן רשומות עדיין","לחץ על ״+ רשומה״ כדי לכתוב את הראשונה."];box.appendChild(h("div",{cls:"empty"},h("b",{text:msg[0]}),msg[1]));return}
+ arr.forEach(function(x){var id=x[0],n=x[1],tp=S.topics.get(n.topicId);
+  var meta=h("div",{cls:"m"});if(tp)meta.appendChild(h("span",{cls:"chip"},h("span",{cls:"dot",style:"background:"+(tp.color||COLORS[0])}),tp.name||""));
+  (n.tags||[]).slice(0,3).forEach(function(g){meta.appendChild(h("span",{text:"#"+g}))});meta.appendChild(h("span",{text:fmt.format(new Date(n.updated||n.created||Date.now()))}));
+  box.appendChild(h("button",{type:"button",cls:"it","aria-current":S.cur===id?"true":"false",on:{click:function(){openNote(id)}}},
+   h("div",{cls:"t"},n.pinned?h("span",{cls:"pin",text:"מוצמד"}):null,h("span",{text:n.title||"ללא כותרת"})),h("div",{cls:"s",text:ntext(n).slice(0,140)}),meta))})}
+function renderAll(){renderSide();renderList();if(S.cur)renderRel()}
+
+/* ---------- עורך ---------- */
+function closeEditor(){S.cur=null;$("#editor").hidden=true;$("#welcome").hidden=false;if(document.body.dataset.view==="editor")view("list")}
+function openNote(id){flushAll();var n=S.notes.get(id);if(!n)return;S.cur=id;$("#welcome").hidden=true;$("#editor").hidden=false;fillEditor();renderList();view("editor")}
+function cur(){return S.cur?S.notes.get(S.cur):null}
+function fillEditor(){var n=cur();if(!n)return;var tr=!!n.deleted;
+ $("#title").value=n.title||"";$("#title").disabled=tr;
+ var c=clean(n.body),ed=$("#ed");if(c!==null)ed.innerHTML=c;else{ed.textContent=textOf(n.body);toast("עורך הטקסט לא נטען, ולכן התוכן מוצג לקריאה בלבד. סגור ופתח את המחברת מחדש.")}ed.contentEditable=(tr||c===null)?"false":"true";
+ var sel=$("#selTopic");sel.replaceChildren(h("option",{value:"",text:"ללא נושא"}));S.topics.forEach(function(t,id){sel.appendChild(h("option",{value:id,text:t.name||"נושא"}))});sel.value=S.topics.has(n.topicId)?n.topicId:"";sel.disabled=tr;
+ $("#btnPin").hidden=tr;$("#btnTxt").hidden=tr;$("#tb").hidden=tr;$("#addSrc").hidden=tr;$("#btnDel").textContent=tr?"מחק לצמיתות":"מחק";
+ var old=$("#btnRestore");if(old)old.remove();if(tr)$("#btnDel").before(h("button",{type:"button",id:"btnRestore",cls:"primary",text:"שחזר רשומה",on:{click:function(){var m=cur();if(!m)return;delete m.deleted;m.updated=Date.now();touch(S.cur,true);S.f.topic="all";fillEditor();renderAll()}}}));
+ setState(S.dirty.has(S.cur)?"שומר…":"נשמר");renderPin();renderMeta();renderTags();renderSources();renderRel()}
+function renderPin(){var n=cur();if(!n)return;$("#btnPin").setAttribute("aria-pressed",n.pinned?"true":"false");$("#btnPin").textContent=n.pinned?"בטל הצמדה":"הצמד"}
+function renderMeta(){var n=cur();if(!n)return;var t=ntext(n),w=t?t.split(" ").length:0;$("#meta").textContent="עודכן "+fmt.format(new Date(n.updated||Date.now()))+" · "+w+" מילים"}
+function changed(){var n=cur();if(!n||n.deleted)return;n.updated=Date.now();touch(S.cur);renderMeta();clearTimeout(changed.t);changed.t=setTimeout(function(){renderSide();renderList()},600)}
+$("#title").addEventListener("input",function(){var n=cur();if(n){n.title=this.value;changed()}});
+$("#ed").addEventListener("input",function(){var n=cur();if(n){n.body=this.innerHTML;changed()}});
+$("#ed").addEventListener("paste",function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,t)});
+$("#ed").addEventListener("click",function(e){var li=e.target.closest&&e.target.closest("ul.todo>li");if(!li||cur().deleted)return;var r=li.getBoundingClientRect();if(r.right-e.clientX<30){li.classList.toggle("done");var n=cur();n.body=this.innerHTML;changed()}});
+$("#selTopic").addEventListener("change",function(){var n=cur();if(n){n.topicId=this.value;n.updated=Date.now();touch(S.cur,true);renderAll()}});
+$("#btnPin").addEventListener("click",function(){var n=cur();if(n){n.pinned=!n.pinned;touch(S.cur,true);renderPin();renderList()}});
+$("#toList").addEventListener("click",function(){flushAll();view("list")});
+$("#toTopics").addEventListener("click",function(){view("topics")});
+$("#btnDel").addEventListener("click",function(){var n=cur(),id=S.cur;if(!n)return;
+ if(n.deleted){ask("למחוק לצמיתות?","אי אפשר לשחזר רשומה אחרי מחיקה לצמיתות.","מחק לצמיתות").then(function(ok){if(!ok)return;S.notes.delete(id);S.dirty.delete(id);pend.delete(id);closeEditor();renderAll();remove("notes",id).catch(function(){toast("המחיקה לא נשמרה. בדוק את החיבור ונסה שוב.")})})}
+ else{n.deleted=true;n.pinned=false;n.updated=Date.now();touch(id,true);closeEditor();renderAll();toast("הרשומה עברה לסל המיחזור. אפשר לשחזר אותה משם.")}});
+
+/* סרגל עיצוב */
+var TB=[["B","מודגש",function(){ex("bold")}],["I","נטוי",function(){ex("italic")}],["U","קו תחתון",function(){ex("underline")}],["כותרת","כותרת",function(){block("h2")}],["תת־כותרת","תת־כותרת",function(){block("h3")}],["• רשימה","רשימת תבליטים",function(){ex("insertUnorderedList")}],["1. רשימה","רשימה ממוספרת",function(){ex("insertOrderedList")}],["☑ משימות","רשימת משימות לסימון",todo],["ציטוט","ציטוט",function(){block("blockquote")}],["מרקר","הדגשה במרקר",marker]];
+function ex(c,v){document.execCommand(c,false,v||null)}
+function anchorEl(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;n=n&&n.nodeType===3?n.parentElement:n;return n&&$("#ed").contains(n)?n:null}
+function block(tag){var a=anchorEl();if(!a)return;ex("formatBlock",a.closest(tag)&&a.closest(tag)!==$("#ed")?"p":tag)}
+function todo(){var a=anchorEl();if(!a)return;var ul=a.closest("ul");if(!ul||!$("#ed").contains(ul)){ex("insertUnorderedList");a=anchorEl();ul=a&&a.closest("ul")}if(ul)ul.classList.toggle("todo")}
+function marker(){var s=getSelection(),a=anchorEl();if(!a||!s.rangeCount)return;var m=a.closest("mark");if(m){m.replaceWith.apply(m,Array.prototype.slice.call(m.childNodes));return}if(s.isCollapsed){toast("סמן קודם את המילים שתרצה להדגיש.");return}var r=s.getRangeAt(0),mk=document.createElement("mark");try{r.surroundContents(mk)}catch(e){mk.appendChild(r.extractContents());r.insertNode(mk)}s.removeAllRanges()}
+TB.forEach(function(t){var b=h("button",{type:"button","aria-label":t[1],title:t[1],text:t[0]});if(t[0]==="B")b.style.fontWeight="700";b.addEventListener("pointerdown",function(e){e.preventDefault()});b.addEventListener("click",function(){$("#ed").focus();t[2]();var n=cur();if(n){n.body=$("#ed").innerHTML;changed()}});$("#tb").appendChild(b)});
+
+/* תגיות */
+function renderTags(){var n=cur(),box=$("#tags");if(!n)return;box.replaceChildren();(n.tags||[]).forEach(function(g){var c=h("span",{cls:"chip"},h("button",{type:"button",text:"#"+g,title:"הצג את כל הרשומות עם התגית",on:{click:function(){S.f.tag=g;S.f.topic="all";renderAll();view("list")}}}));if(!n.deleted)c.appendChild(h("button",{type:"button","aria-label":"הסר את התגית "+g,text:"×",on:{click:function(){n.tags=n.tags.filter(function(x){return x!==g});n.updated=Date.now();touch(S.cur,true);renderTags();renderList()}}}));box.appendChild(c)});
+ if(n.deleted)return;var inp=h("input",{type:"text",id:"tagIn",dir:"auto",placeholder:"הוסף תגית ולחץ Enter","aria-label":"הוספת תגית",maxlength:"30"});
+ function add(){var v=inp.value.replace(/[#,]/g,"").trim();if(!v)return;n.tags=n.tags||[];if(n.tags.indexOf(v)<0&&n.tags.length<12){n.tags.push(v);n.updated=Date.now();touch(S.cur,true)}renderTags();renderList();var f=$("#tagIn");if(f)f.focus()}
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===","){e.preventDefault();add()}});inp.addEventListener("blur",function(){if(inp.value.trim())add()});box.appendChild(inp)}
+$("#tagClear").addEventListener("click",function(){S.f.tag="";renderList()});
+
+/* מקורות */
+function renderSources(){var n=cur(),box=$("#sources");if(!n)return;box.replaceChildren();(n.sources||[]).forEach(function(s,i){
+ var link=h("a",{target:"_blank",rel:"noopener",text:"פתח"});function setLink(){if(/^https:\/\//i.test(s.u||"")){link.href=s.u;link.hidden=false}else{link.removeAttribute("href");link.hidden=true}}setLink();
+ var t=h("input",{type:"text",id:"srcT"+i,dir:"auto",placeholder:"שם המקור","aria-label":"שם המקור",value:s.t||"",maxlength:"200"}),u=h("input",{type:"url",cls:"u",id:"srcU"+i,dir:"ltr",placeholder:"https://","aria-label":"קישור למקור",value:s.u||"",maxlength:"500"});
+ if(n.deleted){t.disabled=u.disabled=true}
+ t.addEventListener("input",function(){s.t=t.value;changed()});u.addEventListener("input",function(){s.u=u.value.trim();setLink();changed()});
+ box.appendChild(h("div",{cls:"src"},t,u,link,n.deleted?null:h("button",{type:"button",cls:"ghost","aria-label":"הסר מקור",text:"×",on:{click:function(){n.sources.splice(i,1);n.updated=Date.now();touch(S.cur,true);renderSources()}}})))})}
+$("#addSrc").addEventListener("click",function(){var n=cur();if(!n)return;n.sources=n.sources||[];if(n.sources.length>=40){toast("אפשר לשמור עד 40 מקורות ברשומה.");return}n.sources.push({t:"",u:""});renderSources();var f=$("#srcT"+(n.sources.length-1));if(f)f.focus()});
+
+/* רשומות קשורות */
+function renderRel(){var n=cur(),id=S.cur,box=$("#rel"),bk=$("#back");if(!n)return;box.replaceChildren();bk.replaceChildren();
+ n.links=(n.links||[]);n.links.forEach(function(l){var o=S.notes.get(l);if(!o||o.deleted)return;var c=h("span",{cls:"chip",role:"link",tabindex:"0",text:o.title||"ללא כותרת"});c.addEventListener("click",function(){openNote(l)});c.addEventListener("keydown",function(e){if(e.key==="Enter")openNote(l)});
+  if(!n.deleted)c.appendChild(h("button",{type:"button","aria-label":"הסר קישור",text:"×",on:{click:function(e){e.stopPropagation();n.links=n.links.filter(function(x){return x!==l});touch(id,true);renderRel()}}}));box.appendChild(c)});
+ if(!n.deleted){var sel=h("select",{id:"relAdd","aria-label":"קשר לרשומה אחרת"},h("option",{value:"",text:"+ קשר לרשומה אחרת"}));live().forEach(function(x){if(x[0]!==id&&n.links.indexOf(x[0])<0)sel.appendChild(h("option",{value:x[0],text:x[1].title||"ללא כותרת"}))});
+  sel.addEventListener("change",function(){if(sel.value){n.links.push(sel.value);touch(id,true);renderRel()}});if(sel.options.length>1)box.appendChild(sel);else if(!n.links.length)box.appendChild(h("span",{cls:"mode",text:"כשיהיו עוד רשומות אפשר יהיה לקשר ביניהן."}))}
+ var any=false;live().forEach(function(x){if(x[0]!==id&&(x[1].links||[]).indexOf(id)>=0){any=true;var c=h("span",{cls:"chip",role:"link",tabindex:"0",text:x[1].title||"ללא כותרת"});c.addEventListener("click",function(){openNote(x[0])});c.addEventListener("keydown",function(e){if(e.key==="Enter")openNote(x[0])});bk.appendChild(c)}});$("#backT").hidden=!any}
+
+/* ---------- רשומה חדשה ---------- */
+function newNote(tpl){if(!S.ready){toast("המחברת עדיין נטענת. נסה שוב בעוד רגע.");return}var id=uid("n"),now=Date.now(),tp=S.topics.has(S.f.topic)?S.f.topic:"";
+ S.notes.set(id,{title:"",body:tpl.b,topicId:tp,tags:[],sources:[],links:[],pinned:false,kind:tpl.k,created:now,updated:now});if(S.f.topic==="trash"||S.f.topic==="none"&&tp)S.f.topic="all";S.f.q="";$("#q").value="";S.f.tag="";
+ touch(id,true);renderAll();openNote(id);$("#title").focus()}
+function tplButtons(box,after){TPLS.forEach(function(t){box.appendChild(h("button",{type:"button",on:{click:function(){if(after)after();newNote(t)}}},h("b",{text:t.n}),h("span",{text:t.d})))})}
+tplButtons($("#tplHome"));tplButtons($("#tplDlg"),function(){$("#dlgTpl").close()});
+$("#newNote").addEventListener("click",function(){$("#dlgTpl").showModal()});$("#tplCancel").addEventListener("click",function(){$("#dlgTpl").close()});
+$("#q").addEventListener("input",function(){S.f.q=this.value;renderList()});
+
+/* ---------- נושאים ---------- */
+var editing=null,pick=COLORS[0];
+function swatches(){var b=$("#swatches");b.replaceChildren();COLORS.forEach(function(c,i){b.appendChild(h("button",{type:"button",style:"background:"+c,"aria-label":"צבע "+(i+1),"aria-pressed":c===pick?"true":"false",on:{click:function(){pick=c;swatches()}}}))})}
+function topicDlg(id){if(!S.ready){toast("המחברת עדיין נטענת. נסה שוב בעוד רגע.");return}editing=id||null;var t=id?S.topics.get(id):null;$("#dtT").textContent=t?"עריכת נושא":"נושא חדש";$("#topicName").value=t?t.name:"";pick=t&&t.color||COLORS[S.topics.size%COLORS.length];$("#topicErr").textContent="";$("#topicDel").hidden=!t;swatches();$("#dlgTopic").showModal();$("#topicName").focus()}
+$("#addTopic").addEventListener("click",function(){topicDlg()});$("#editTopic").addEventListener("click",function(){topicDlg(S.f.topic)});
+$("#topicCancel").addEventListener("click",function(){$("#dlgTopic").close()});
+$("#topicName").addEventListener("keydown",function(e){if(e.key==="Enter")$("#topicSave").click()});
+$("#topicSave").addEventListener("click",function(){var name=$("#topicName").value.trim();if(!name){$("#topicErr").textContent="כתוב שם לנושא, למשל ״כלכלה״ או ״אגדה״.";return}
+ var id=editing||uid("t"),t=Object.assign({},S.topics.get(id)||{created:Date.now()},{name:name,color:pick});S.topics.set(id,t);if(!editing)S.f.topic=id;$("#dlgTopic").close();renderAll();if(S.cur)fillEditor();
+ persist("topics",id,t).catch(function(){toast("הנושא לא נשמר. בדוק את החיבור ונסה שוב.")})});
+$("#topicDel").addEventListener("click",function(){var id=editing;$("#dlgTopic").close();ask("למחוק את הנושא?","הרשומות שבו לא יימחקו. הן יעברו ל״ללא נושא״.","מחק נושא").then(function(ok){if(!ok)return;S.topics.delete(id);S.f.topic="all";renderAll();if(S.cur)fillEditor();remove("topics",id).catch(function(){toast("המחיקה לא נשמרה. בדוק את החיבור ונסה שוב.")})})});
+
+/* ---------- גיבוי, שחזור וייצוא ---------- */
+function saveFile(name,text){if(downloads)return downloads.save({filename:name,data:text}).catch(function(e){if(!e||e.code!=="declined")toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.")});
+ try{var a=h("a",{href:URL.createObjectURL(new Blob([text],{type:"text/plain"})),download:name});document.body.appendChild(a);a.click();a.remove()}catch(e){toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.")}return Promise.resolve()}
+$("#btnExport").addEventListener("click",function(){if(!S.ready)return;flushAll();var d={app:"machberet-mechkar",version:1,exported:new Date().toISOString(),topics:[],notes:[]};S.topics.forEach(function(t,id){d.topics.push(Object.assign({id:id},strip(t)))});S.notes.forEach(function(n,id){d.notes.push(Object.assign({id:id},strip(n)))});
+ saveFile("machberet-gibuy-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(d,null,1))});
+$("#btnTxt").addEventListener("click",function(){var n=cur();if(!n)return;var tmp=h("div");var c=clean(n.body);if(c!==null)tmp.innerHTML=c;else tmp.textContent=textOf(n.body);tmp.querySelectorAll("p,div,h2,h3,li,blockquote,br").forEach(function(e){e.appendChild(document.createTextNode("\n"))});
+ var out=(n.title||"ללא כותרת")+"\n\n"+tmp.textContent.replace(/\n{3,}/g,"\n\n").trim();if((n.tags||[]).length)out+="\n\nתגיות: "+n.tags.join(", ");if((n.sources||[]).length)out+="\n\nמקורות:\n"+n.sources.map(function(s){return"- "+(s.t||"")+(s.u?" "+s.u:"")}).join("\n");
+ saveFile("reshuma-"+new Date().toISOString().slice(0,10)+".txt",out)});
+$("#btnImport").addEventListener("click",function(){if(S.ready)$("#fileImport").click()});
+function str(v,max){return typeof v==="string"?v.slice(0,max):""}
+$("#fileImport").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;f.text().then(function(txt){var d=JSON.parse(txt);if(!d||d.app!=="machberet-mechkar"||!Array.isArray(d.notes))throw new Error("bad");
+ var ts=(Array.isArray(d.topics)?d.topics:[]).slice(0,200),ns=d.notes.slice(0,5000),okId=/^[A-Za-z0-9_-]{3,40}$/;
+ return ask("לשחזר מהגיבוי?","יתווספו "+ns.length+" רשומות ו־"+ts.length+" נושאים. רשומה שקיימת כבר תוחלף בגרסה שבגיבוי.","שחזר").then(function(ok){if(!ok)return;var jobs=[];
+  ts.forEach(function(t){if(!t||!okId.test(t.id))return;var o={name:str(t.name,60)||"נושא",color:COLORS.indexOf(t.color)>=0?t.color:COLORS[0],created:+t.created||Date.now()};S.topics.set(t.id,o);jobs.push(["topics",t.id,o])});
+  ns.forEach(function(n){if(!n||!okId.test(n.id))return;var o={title:str(n.title,200),body:str(n.body,200000),topicId:str(n.topicId,40),tags:(Array.isArray(n.tags)?n.tags:[]).slice(0,12).map(function(x){return str(x,30)}).filter(Boolean),sources:(Array.isArray(n.sources)?n.sources:[]).slice(0,40).map(function(s){return{t:str(s&&s.t,200),u:str(s&&s.u,500)}}),links:(Array.isArray(n.links)?n.links:[]).filter(function(x){return okId.test(x)}).slice(0,100),pinned:!!n.pinned,kind:str(n.kind,20),created:+n.created||Date.now(),updated:+n.updated||Date.now()};if(n.deleted)o.deleted=true;S.notes.set(n.id,o);jobs.push(["notes",n.id,o])});
+  renderAll();toast("משחזר…");var chain=Promise.resolve(),fail=0;jobs.forEach(function(j){chain=chain.then(function(){return persist(j[0],j[1],j[2]).catch(function(){fail++})})});
+  return chain.then(function(){toast(fail?"השחזור הושלם חלקית: "+fail+" פריטים לא נשמרו. נסה שוב.":"השחזור הושלם.")})})}).catch(function(){toast("הקובץ הזה אינו גיבוי של המחברת. בחר קובץ שנוצר בכפתור ״גיבוי לקובץ״.")})});
+
+renderSide();boot();
+})();
+</script>
+</body>
+</html>
