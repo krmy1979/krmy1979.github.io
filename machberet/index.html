@@ -358,6 +358,11 @@ dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);
 .flipwrap.wmode{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .zoomlayer{position:absolute;left:0;right:0;top:0;height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--desk);touch-action:pan-x pan-y;direction:ltr;z-index:2}
 #viewBody .zoomlayer img{display:block;max-width:none;margin:0 auto;background:#fff;border:0;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.over .body.readmode{padding:0;gap:0}
+.readbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--paper2);position:sticky;top:0;z-index:2}
+.readbar button{min-width:52px;font-weight:700}
+.reader{background:var(--paper);padding:18px 18px 60px;max-width:70ch;width:100%;margin:0 auto;line-height:1.75;font-family:var(--display);overflow-wrap:anywhere}
+.reader p{margin:0 0 .7em}.reader h1{font-size:1.7em;line-height:1.25;margin:.8em 0 .5em;text-align:center}.reader h2{font-size:1.4em;line-height:1.3;margin:.9em 0 .4em}.reader h3{font-size:1.18em;margin:.8em 0 .3em}.reader hr{border:0;border-top:1px solid var(--line);margin:1.4em 0}
 .booknav .zb{min-width:48px;font-size:22px;font-weight:700;padding:0 10px}
 .fullexit{display:none;position:fixed;top:8px;inset-inline-start:8px;z-index:23;opacity:.8;min-height:40px;padding:4px 12px;font-size:14px;background:rgba(20,25,35,.72);color:#fff;border-color:transparent}
 #viewer.full .bar,#viewer.full .booknav{display:none}
@@ -398,7 +403,7 @@ dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);
   </div>
 </div>
 <div id="viewer" class="over" hidden role="dialog" aria-label="צפייה במסמך">
-  <div class="bar"><input type="text" id="viewName" dir="auto" maxlength="150" aria-label="שם המסמך"><button id="viewAdd" type="button">הוסף דפים</button><button id="viewShare" type="button">שתף</button><button id="viewDl" type="button">הורד</button><button id="viewClose" type="button">סגור</button></div>
+  <div class="bar"><input type="text" id="viewName" dir="auto" maxlength="150" aria-label="שם המסמך"><button id="viewAdd" type="button">הוסף דפים</button><button id="viewConv" type="button">המר ל־PDF</button><button id="viewShare" type="button">שתף</button><button id="viewDl" type="button">הורד</button><button id="viewClose" type="button">סגור</button></div>
   <div class="body" id="viewBody"></div>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -722,13 +727,15 @@ function vPrepare(m){vFile=null;vReady(false);getBlob(m).then(function(b){if(vCu
 function closeViewer(){vUrls.forEach(function(u){URL.revokeObjectURL(u)});vUrls=[];$("#viewBody").replaceChildren();$("#viewer").hidden=true;$("#viewer").classList.remove("full","book");vCur=null;vFile=null;vFit=null;if(vPdf){try{vPdf.destroy()}catch(e){}vPdf=null}}
 function blobUrl(b){var u=URL.createObjectURL(b);vUrls.push(u);return u}
 function openFile(m){vCur=m;var body=$("#viewBody");body.className="body";$("#viewer").classList.remove("full","book");body.replaceChildren(h("p",{text:"פותח…"}));$("#viewName").value=m.name||"";$("#viewer").hidden=false;
- var canShare=false;try{canShare=!HOSTED&&!!navigator.canShare&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){}$("#viewShare").hidden=!canShare;$("#viewAdd").hidden=m.kind!=="scan";vPrepare(m);
+ var canShare=false;try{canShare=!HOSTED&&!!navigator.canShare&&navigator.canShare({files:[new File(["a"],"a.pdf",{type:"application/pdf"})]})}catch(e){}$("#viewShare").hidden=!canShare;$("#viewAdd").hidden=m.kind!=="scan";vBlocks=null;$("#viewConv").hidden=["docx","txt","html","img"].indexOf(docKind(m))<0;vPrepare(m);
  fileData(m.id).then(function(d){if(vCur!==m)return;if(!d){body.replaceChildren(h("p",{text:"הקובץ לא נמצא בזיכרון המכשיר."}));return}body.replaceChildren();
   var isPdf=m.type==="application/pdf"||/\.pdf$/i.test(m.name||"");
   if(m.kind==="scan")bookView(body,{n:d.length,dims:m.pages||[],get:function(i){return Promise.resolve(URL.createObjectURL(d[i]))}},m);
   else if(/^image\/(jpeg|png|gif|webp)$/.test(m.type))body.appendChild(h("img",{src:blobUrl(d),alt:m.name||""}));
   else if(isPdf)pdfBook(body,d,m).catch(function(){if(vCur!==m)return;body.replaceChildren(h("p",{text:"לא הצלחתי לפתוח את ה־PDF לדפדוף. ייתכן שהוא מוגן בסיסמה או שאין חיבור לאינטרנט בפתיחה הראשונה. אפשר לפתוח אותו דרך ״שתף״."}));if(!HOSTED)body.appendChild(h("iframe",{src:blobUrl(d.slice(0,d.size,"application/pdf")),title:m.name||"מסמך"}))});
-  else if(/^text\//.test(m.type)||/\.(txt|md|csv|json)$/i.test(m.name||""))d.slice(0,400000).text().then(function(t){if(vCur===m)body.appendChild(h("pre",{dir:"auto",text:t}))});
+  else if(["docx","txt","html"].indexOf(docKind(m))>=0)fileBlocks(m,d).then(function(bl){if(vCur===m)readerView(body,bl,m)},function(){if(vCur===m)body.replaceChildren(h("p",{text:docKind(m)==="docx"?"לא הצלחתי לקרוא את קובץ ה־Word הזה. ייתכן שהוא מוגן או פגום. אפשר לפתוח אותו דרך ״שתף״.":"הקובץ ריק או שלא הצלחתי לקרוא אותו."}))});
+  else if(docKind(m)==="olddoc")body.appendChild(h("p",{text:"קובץ מהסוג הזה (DOC ישן, RTF, ODT או Pages) המחברת עדיין לא יודעת לקרוא. שמור אותו כ־DOCX או כ־PDF באפליקציה שיצרה אותו, והוסף אותו שוב."}));
+  else if(/^text\//.test(m.type)||/\.(csv|json)$/i.test(m.name||""))d.slice(0,400000).text().then(function(t){if(vCur===m)body.appendChild(h("pre",{dir:"auto",text:t}))});
   else body.appendChild(h("p",{text:"אין כאן תצוגה לסוג הקובץ הזה. לחץ על ״שתף״ או על ״הורד״ כדי לפתוח אותו באפליקציה מתאימה."}))},function(){body.replaceChildren(h("p",{text:"לא הצלחתי לקרוא את הקובץ מזיכרון המכשיר."}))})}
 var vFit=null,vPdf=null,pdfLib=null;
 function loadScript(u){return new Promise(function(res,rej){var s=document.createElement("script");s.src=u;s.onload=res;s.onerror=function(){rej(new Error("script"))};document.head.appendChild(s)})}
@@ -789,6 +796,51 @@ function bookView(body,src,m){var n=src.n,urls=[],boxes=[],wait={},wm=null,cur=0
  wrap.addEventListener("touchend",function(e){if(pz&&e.touches.length<2)setTimeout(function(){pz=null},60)},{passive:true});
  wrap.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){e.preventDefault();turn(ltr?-1:1)}else if(e.key==="ArrowRight"){e.preventDefault();turn(ltr?1:-1)}else if(e.key==="+"||e.key==="="){setZoom(zoom*1.5)}else if(e.key==="-"){setZoom(zoom<=1.6?1:zoom/1.5)}});
  body.appendChild(wrap);body.appendChild(nav);body.appendChild(exitB);if(n<2){prev.hidden=next.hidden=dirB.hidden=true}dirLabel();vFit=fit;fit();rest()}
+/* ---------- קריאה והמרה של קובצי טקסט (Word, טקסט, HTML) ותמונות ל-PDF ---------- */
+var vBlocks=null,RTLRE=/[֐-ࣿיִ-﷿ﹰ-﻿]/,LTRRE=/[A-Za-zÀ-ɏЀ-ӿሀ-፿]/;
+function docKind(m){var n=(m.name||"").toLowerCase(),t=m.type||"";if(m.kind==="scan")return"scan";if(/\.docx$/.test(n))return"docx";if(/\.(txt|md|text)$/.test(n)||t==="text/plain"||t==="text/markdown")return"txt";if(/\.html?$/.test(n)||t==="text/html")return"html";if(/^image\/(jpeg|png|gif|webp)$/.test(t)||/\.(jpe?g|png|gif|webp)$/.test(n))return"img";if(t==="application/pdf"||/\.pdf$/.test(n))return"pdf";if(/\.(doc|rtf|odt|pages)$/.test(n))return"olddoc";return"other"}
+function unzipEntry(buf,name){return new Promise(function(res,rej){var dv=new DataView(buf),i=buf.byteLength-22;while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;if(i<0){rej(new Error("zip"));return}
+ var cnt=dv.getUint16(i+10,true),off=dv.getUint32(i+16,true),dec=new TextDecoder();
+ for(var k=0;k<cnt&&off+46<=buf.byteLength;k++){if(dv.getUint32(off,true)!==0x02014b50)break;var method=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),nl=dv.getUint16(off+28,true),el=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+  if(dec.decode(new Uint8Array(buf,off+46,nl))===name){var st=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=new Uint8Array(buf,st,cs);if(method===0){res(data);return}if(method!==8||!window.DecompressionStream){rej(new Error("inflate"));return}
+   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function(b){res(new Uint8Array(b))},rej);return}
+  off+=46+nl+el+cl}res(null)})}
+function docxBlocks(buf){return unzipEntry(buf,"word/document.xml").then(function(u){if(!u)throw new Error("docx");var xml=new DOMParser().parseFromString(new TextDecoder().decode(u),"application/xml"),body=xml.getElementsByTagName("w:body")[0];if(!body)throw new Error("docx");var out=[];
+ function ptext(p){var s="",all=p.getElementsByTagName("*");for(var i=0;i<all.length;i++){var e=all[i],n=e.localName;if(n==="t")s+=e.textContent;else if(n==="tab")s+=" ";else if(n==="br"||n==="cr"){if(e.getAttribute("w:type")==="page")s+="\f";else s+="\n"}}return s}
+ function para(p){var st=p.getElementsByTagName("w:pStyle")[0],sv=st?(st.getAttribute("w:val")||""):"",jc=p.getElementsByTagName("w:jc")[0],t="p";if(/title/i.test(sv)||/^(heading|כותרת)\s*1$/i.test(sv))t="h1";else if(/^(heading|כותרת)\s*2$/i.test(sv)||/subtitle/i.test(sv))t="h2";else if(/^(heading|כותרת)\s*[3-9]$/i.test(sv))t="h3";else if(p.getElementsByTagName("w:numPr").length||/list/i.test(sv))t="li";
+  if(p.getElementsByTagName("w:pageBreakBefore").length)out.push({t:"pb"});var parts=ptext(p).split("\f");parts.forEach(function(tx,i){if(i)out.push({t:"pb"});tx=tx.replace(/[ \t]+/g," ").trim();if(tx)out.push({t:t,text:tx,c:!!jc&&jc.getAttribute("w:val")==="center"})})}
+ for(var c=body.firstElementChild;c;c=c.nextElementSibling){if(c.localName==="p")para(c);else if(c.localName==="tbl"){var rows=c.getElementsByTagName("w:tr");for(var r=0;r<rows.length;r++){var cells=rows[r].getElementsByTagName("w:tc"),a=[];for(var j=0;j<cells.length;j++){var tx=ptext(cells[j]).replace(/\s+/g," ").trim();if(tx)a.push(tx)}if(a.length)out.push({t:"p",text:a.join("  |  ")})}}}
+ return out})}
+function textBlocks(s){var out=[];s.replace(/\r\n?/g,"\n").split("\n").forEach(function(l){l=l.replace(/\s+$/,"");if(!l.trim())return;var mm;if((mm=/^(#{1,6})\s+(.*)$/.exec(l)))out.push({t:mm[1].length===1?"h1":mm[1].length===2?"h2":"h3",text:mm[2]});else if((mm=/^\s*[-*•]\s+(.*)$/.exec(l)))out.push({t:"li",text:mm[1]});else out.push({t:"p",text:l.trim()})});return out}
+function htmlBlocks(s){var d=new DOMParser().parseFromString(s,"text/html"),out=[];d.querySelectorAll("script,style,noscript,template").forEach(function(e){e.remove()});
+ d.body.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,tr,dt,dd").forEach(function(e){if(e.querySelector("h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,tr"))return;var tx=(e.textContent||"").replace(/\s+/g," ").trim();if(!tx)return;var n=e.tagName.toLowerCase();out.push({t:n==="h1"?"h1":n==="h2"?"h2":/^h[3-6]$/.test(n)?"h3":n==="li"?"li":"p",text:tx})});
+ if(!out.length)out=textBlocks(d.body.innerText||d.body.textContent||"");return out}
+function decodeText(buf){try{return new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){try{return new TextDecoder("windows-1255").decode(buf)}catch(e2){return new TextDecoder().decode(buf)}}}
+function fileBlocks(m,blob){var k=docKind(m);return blob.arrayBuffer().then(function(buf){if(k==="docx")return docxBlocks(buf);var s=decodeText(buf);return k==="html"?htmlBlocks(s):textBlocks(s)}).then(function(b){if(!b.length)throw new Error("empty");return b.slice(0,40000)})}
+function bdir(t){for(var i=0;i<t.length&&i<200;i++){var ch=t.charAt(i);if(RTLRE.test(ch))return"rtl";if(LTRRE.test(ch))return"ltr"}return"rtl"}
+function readerView(body,blocks,m){vBlocks=blocks;body.className="body readmode";var size=19;try{size=+localStorage.getItem("machberet-font")||19}catch(e){}var box=h("div",{cls:"reader"});
+ blocks.forEach(function(b){if(b.t==="pb"){box.appendChild(h("hr"));return}var e=h(b.t==="li"?"p":b.t,{dir:bdir(b.text),text:(b.t==="li"?"• ":"")+b.text});if(b.c)e.style.textAlign="center";box.appendChild(e)});
+ function setSize(s){size=Math.max(14,Math.min(34,s));box.style.fontSize=size+"px";try{localStorage.setItem("machberet-font",String(size))}catch(e){}}
+ body.replaceChildren(h("div",{cls:"readbar"},h("button",{type:"button","aria-label":"הקטן את האותיות",text:"A−",on:{click:function(){setSize(size-2)}}}),h("button",{type:"button","aria-label":"הגדל את האותיות",text:"A+",on:{click:function(){setSize(size+2)}}}),h("span",{cls:"meta",text:"מוצג לקריאה. כדי לדפדף כמו בספר ולשתף, המר ל־PDF."})),box);setSize(size)}
+
+/* המרת טקסט ל-PDF בפורמט שנוח לטלפון: עמודים מצוירים עם שבירת שורות משלנו */
+function textToPages(blocks,title,onProg){var PW=1080,PH=1800,MX=76,MT=96,MB=120,W=PW-2*MX,pages=[],cv=null,x=null,y=0,chain=Promise.resolve(),FB='"Frank Ruhl Libre","Times New Roman",serif',
+  ST={h1:{f:"700 64px "+FB,lh:88,sp:44,c:true},h2:{f:"700 54px "+FB,lh:76,sp:36},h3:{f:"700 47px "+FB,lh:68,sp:28},p:{f:"400 43px "+FB,lh:70,sp:22},li:{f:"400 43px "+FB,lh:70,sp:10}};
+ function newPage(){cv=document.createElement("canvas");cv.width=PW;cv.height=PH;x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,PW,PH);x.fillStyle="#111";x.textBaseline="alphabetic";y=MT}
+ function flush(){if(!cv)return;var c=cv,num=pages.length+1;cv=null;c.getContext("2d").font="400 30px "+FB;var g=c.getContext("2d");g.fillStyle="#666";g.textAlign="center";g.direction="ltr";g.fillText(String(num),PW/2,PH-52);pages.push(null);var idx=pages.length-1;chain=chain.then(function(){return toBlob(c,.86)}).then(function(b){pages[idx]={blob:b,w:PW,h:PH};c.width=c.height=1;if(onProg)onProg(idx+1)})}
+ function lines(text,font){x.font=font;var out=[];text.split("\n").forEach(function(par){var words=par.split(" "),cur="";words.forEach(function(w){if(!w)return;var t=cur?cur+" "+w:w;if(x.measureText(t).width<=W){cur=t;return}if(cur){out.push(cur);cur=""}while(x.measureText(w).width>W){var k=w.length-1;while(k>1&&x.measureText(w.slice(0,k)).width>W)k--;out.push(w.slice(0,k));w=w.slice(k)}cur=w});if(cur)out.push(cur)});return out}
+ function draw(b){var s=ST[b.t]||ST.p,txt=(b.t==="li"?"• ":"")+b.text,dir=bdir(b.text),ls=lines(txt,s.f),center=s.c||b.c;if(/^h/.test(b.t)&&y>MT){y+=s.sp;if(y+s.lh*Math.min(ls.length,2)+ST.p.lh*2>PH-MB){flush();newPage()}}
+  ls.forEach(function(l){if(y+s.lh>PH-MB){flush();newPage()}x.font=s.f;x.fillStyle="#111";x.direction=dir;x.textAlign=center?"center":(dir==="rtl"?"right":"left");x.fillText(l,center?PW/2:(dir==="rtl"?PW-MX:MX),y+s.lh*.72);y+=s.lh});y+=s.sp}
+ var fonts=Promise.resolve();try{if(document.fonts&&document.fonts.load)fonts=Promise.all([document.fonts.load('400 43px "Frank Ruhl Libre"',"אבג"),document.fonts.load('700 54px "Frank Ruhl Libre"',"אבג")]).catch(function(){})}catch(e){}
+ return fonts.then(function(){newPage();var i=0;return new Promise(function(res,rej){(function step(){try{var t0=Date.now();while(i<blocks.length&&Date.now()-t0<30){var b=blocks[i++];if(b.t==="pb"){if(y>MT){flush();newPage()}}else draw(b);if(pages.length>800){rej(new Error("long"));return}}if(i<blocks.length){setTimeout(step,0);return}flush();chain.then(function(){res(pages)},rej)}catch(e){rej(e)}})()})})}
+function convertCurrent(){var m=vCur;if(!m)return;var k=docKind(m),btn=$("#viewConv");btn.disabled=true;var base=(m.name||"מסמך").replace(/\.[A-Za-z0-9]{1,6}$/,"");
+ function save(pages){var nm={id:uid("f"),name:(base+" PDF").slice(0,100),type:"application/pdf",kind:"scan",pages:pages.map(function(p){return{w:p.w,h:p.h}}),size:pages.reduce(function(a,p){return a+p.blob.size},0),topicId:m.topicId||"",created:Date.now(),ltr:m.ltr};
+  return filePut(nm,pages.map(function(p){return p.blob})).then(function(){return loadFiles()}).then(function(){toast("ההמרה הסתיימה. המסמך נשמר כ־PDF, "+pages.length+" עמודים.");openFile(nm)})}
+ var job;if(k==="img")job=fileData(m.id).then(function(d){return fileCanvas(d)}).then(function(c){var o=document.createElement("canvas"),s=Math.min(1,1800/Math.max(c.width,c.height));o.width=Math.round(c.width*s);o.height=Math.round(c.height*s);var g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0,o.width,o.height);return toBlob(o,.88).then(function(b){return save([{blob:b,w:o.width,h:o.height}])})});
+ else job=(vBlocks?Promise.resolve(vBlocks):fileData(m.id).then(function(d){return fileBlocks(m,d)})).then(function(bl){if(bdir(bl.map(function(b){return b.text||""}).join(" ").slice(0,400))==="ltr")m.ltr=true;toast("ממיר ל־PDF…");return textToPages(bl,base,function(nn){if(nn%5===0)toast("ממיר ל־PDF… עמוד "+nn)})}).then(save);
+ job.catch(function(e){toast(e&&e.message==="long"?"המסמך ארוך מדי להמרה בבת אחת (יותר מ־800 עמודים).":"ההמרה לא הצליחה. ייתכן שלא נשאר מספיק מקום פנוי במכשיר.")}).then(function(){btn.disabled=false})}
+$("#viewConv").addEventListener("click",convertCurrent);
+
 $("#viewAdd").addEventListener("click",function(){var m=vCur;if(!m||m.kind!=="scan")return;closeViewer();openScan(m)});
 $("#viewClose").addEventListener("click",closeViewer);
 $("#viewName").addEventListener("change",function(){var m=vCur,v=this.value.trim();if(!m||!v)return;m.name=v.slice(0,150);if(vFile)vFile=new File([vFile],fname(m),{type:vFile.type});fileMeta(m).then(function(){if(S.pane==="docs")renderDocs()},function(){toast("השם לא נשמר. נסה שוב.")})});
