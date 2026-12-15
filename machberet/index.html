@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>מחברת המחקר</title>
-<meta name="claude:search" content="מחברת אלקטרונית אישית בעברית לשמירת מחקרים ורשימות לפי נושאים. כותבים רשומות עם עיצוב טקסט, תגיות, מקורות וקישורים בין רשומות, מחפשים בכל המחברת ומגבים לקובץ. שלוש עמודות: נושאים, רשימת רשומות ועורך. Research notebook, note-taking app, digital notebook.">
+<meta name="claude:search" content="מחברת אלקטרונית אישית בעברית לשמירת מחקרים ורשימות לפי נושאים, בעיצוב של מחברת אמיתית עם כריכה, לשוניות ודפי שורות. כותבים רשומות עם עיצוב טקסט, תמונות, תגיות, מקורות וקישורים בין רשומות, רואים דף בית ומפת קשרים, קוראים במצב קריאה, מדפיסים ומגבים לקובץ. Research notebook, note-taking app, digital notebook.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="מחברת המחקר">
-<meta name="theme-color" content="#2449c9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
+<meta name="theme-color" content="#1f3352">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
 <style>
-/* פריסה: שלוש עמודות (נושאים | רשומות | עורך); בטלפון מסך אחד בכל פעם */
-:root{--bg:#eef1f5;--surface:#ffffff;--ink:#16202b;--muted:#566373;--line:#d3dae3;--accent:#2449c9;--accent-ink:#ffffff;--soft:#e3e9fb;--mark:#ffe169;--danger:#b3261e;--display:"Frank Ruhl Libre","Times New Roman",serif;--body:"Assistant","Heebo",Arial,sans-serif;--r:10px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--surface:#1a2029;--ink:#e8ecf2;--muted:#9aa6b6;--line:#2e3743;--accent:#8fa8ff;--accent-ink:#0d1320;--soft:#232d47;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11151b;--surface:#1a2029;--ink:#e8ecf2;--muted:#9aa6b6;--line:#2e3743;--accent:#8fa8ff;--accent-ink:#0d1320;--soft:#232d47;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}
+/* פריסה: כריכה עם לשוניות | ספירלה | דף מפריד עם רשימת רשומות | דף שורות לכתיבה. בטלפון מסך אחד בכל פעם */
+:root{--cover:#1f3352;--cover-ink:#f4efe2;--label:#f7f1dc;--label-ink:#1b2430;--desk:#d8d3c6;--paper:#fcfbf6;--paper2:#f0ede2;--rule:#c9d8ea;--margin:#e08585;--ink:#1b2430;--muted:#566170;--line:#d6d0bf;--accent:#1f3fae;--accent-ink:#ffffff;--soft:#e2e8f8;--mark:#ffe169;--danger:#b3261e;--hand:"Amatic SC","Frank Ruhl Libre",serif;--display:"Frank Ruhl Libre","Times New Roman",serif;--body:"Assistant","Heebo",Arial,sans-serif;--r:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cover:#0f1a2c;--cover-ink:#e9e4d6;--label:#e6dfc4;--label-ink:#1b2430;--desk:#121519;--paper:#1e2229;--paper2:#191c22;--rule:#2c3646;--margin:#7d3e3e;--ink:#e7e9ee;--muted:#9ba4b3;--line:#343b47;--accent:#9db4ff;--accent-ink:#0d1320;--soft:#27314b;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--cover:#0f1a2c;--cover-ink:#e9e4d6;--label:#e6dfc4;--label-ink:#1b2430;--desk:#121519;--paper:#1e2229;--paper2:#191c22;--rule:#2c3646;--margin:#7d3e3e;--ink:#e7e9ee;--muted:#9ba4b3;--line:#343b47;--accent:#9db4ff;--accent-ink:#0d1320;--soft:#27314b;--mark:#6b5a00;--danger:#ff8a80;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+body{background:var(--desk);color:var(--ink);font:16px/1.55 var(--body)}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);min-height:44px;padding:8px 14px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);min-height:44px;padding:8px 14px}
 button:hover{border-color:var(--accent)}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -31,38 +31,47 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-view="list">
+<body data-view="editor">
 
 <style>
-.app{display:grid;grid-template-columns:240px 330px minmax(0,1fr);height:100%}
+.app{display:grid;grid-template-columns:250px 26px 330px minmax(0,1fr);height:100%}
 .pane{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.side{border-inline-end:1px solid var(--line);padding:16px 12px;gap:12px;overflow:auto}
-.brand{font:700 22px/1.2 var(--display);padding:4px 8px 8px}
-.brand small{display:block;font:400 13px/1.4 var(--body);color:var(--muted)}
-.nav{display:flex;flex-direction:column;gap:2px}
+.side{background:var(--cover);color:var(--cover-ink);padding:18px 14px;gap:12px;overflow:auto;outline:1px dashed rgba(255,255,255,.28);outline-offset:-7px}
+.side button{color:var(--cover-ink)}
+.side :focus-visible{outline-color:var(--cover-ink)}
+.label{background:var(--label);color:var(--label-ink);border-radius:6px;padding:10px 14px 12px;border:1px solid rgba(0,0,0,.25);box-shadow:inset 0 0 0 3px var(--label),inset 0 0 0 4px rgba(27,36,48,.45);text-align:center;margin:6px 4px 4px}
+.label b{display:block;font:700 38px/1 var(--hand);letter-spacing:.5px}
+.label small{display:block;font-size:13px;border-top:1px solid rgba(27,36,48,.35);margin-top:8px;padding-top:6px}
+.nav{display:flex;flex-direction:column;gap:3px}
 .nav button{display:flex;align-items:center;gap:10px;text-align:start;border-color:transparent;background:transparent;padding:8px 10px;width:100%}
-.nav button[aria-current="true"]{background:var(--soft);font-weight:700}
+.nav button:hover{background:rgba(255,255,255,.08)}
+.nav button[aria-current="true"]{background:rgba(255,255,255,.16);font-weight:700}
 .nav .nm{flex:1;min-width:0;overflow-wrap:anywhere}
-.nav .ct{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.nav .ct{opacity:.75;font-size:14px;font-variant-numeric:tabular-nums}
+.tabc{width:16px;height:26px;border-radius:0 5px 5px 0;flex:none;margin-inline-start:-10px;background:var(--muted)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--muted)}
-.sec{font-size:13px;color:var(--muted);padding:8px 10px 2px;display:flex;justify-content:space-between;align-items:center}
-.sec button{min-height:32px;padding:2px 10px;font-size:14px}
+.sec{font-size:13px;opacity:.8;padding:8px 10px 2px;display:flex;justify-content:space-between;align-items:center}
+.sec button{min-height:34px;padding:2px 10px;font-size:14px;background:transparent;border-color:rgba(255,255,255,.35)}
 .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
-.mode{font-size:13px;color:var(--muted);padding:0 10px}
+.side .foot>button{background:transparent;border-color:rgba(255,255,255,.3)}
+.mode{font-size:13px;opacity:.8;padding:0 10px}
+.spiral{background:var(--desk) radial-gradient(circle at 50% 50%,transparent 0 5px,var(--muted) 5px 7px,transparent 7px) 0 0/26px 30px repeat-y}
 .only-m{display:none}
 @media (max-width:860px){
  .app{grid-template-columns:minmax(0,1fr)}
- .pane{display:none}
+ .pane,.spiral{display:none}
  body[data-view="topics"] .side,body[data-view="list"] .listp,body[data-view="editor"] .edp{display:flex}
- .side{border:0}
  .only-m{display:inline-flex}
 }
+body.reading .app{grid-template-columns:minmax(0,1fr)}
+body.reading .side,body.reading .spiral,body.reading .listp{display:none}
+body.reading .edp{display:flex}
 </style>
 <div class="app">
-<aside class="pane side" aria-label="נושאים">
-  <div class="brand">מחברת המחקר<small>מחקרים ורשימות, מסודרים לפי נושא</small></div>
+<aside class="pane side" aria-label="כריכה ונושאים">
+  <div class="label"><b>מחברת המחקר</b><small>מחקרים ורשימות לפי נושא</small></div>
   <div class="nav" id="navMain"></div>
-  <div class="sec"><span>הנושאים שלי</span><button id="addTopic" type="button">+ נושא</button></div>
+  <div class="sec"><span>לשוניות הנושאים</span><button id="addTopic" type="button">+ נושא</button></div>
   <div class="nav" id="navTopics"></div>
   <div class="foot">
     <div class="nav" id="navTrash"></div>
@@ -72,17 +81,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="mode" id="modeNote">טוען את המחברת…</div>
   </div>
 </aside>
+<div class="spiral" aria-hidden="true"></div>
 
 <style>
-.listp{border-inline-end:1px solid var(--line);background:var(--surface)}
+.listp{background:var(--paper2);border-inline-end:1px solid var(--line)}
 .lhead{padding:12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
-.lrow{display:flex;gap:8px;align-items:center}
-.lrow h2{flex:1;min-width:0;margin:0;font:700 20px/1.25 var(--display);overflow-wrap:anywhere}
-#q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--bg)}
-.tagf{font-size:14px;display:flex;gap:6px;align-items:center}
-.items{overflow:auto;flex:1;padding:6px}
-.it{display:block;width:100%;text-align:start;border:1px solid transparent;border-radius:var(--r);background:transparent;padding:10px 12px;min-height:0}
-.it[aria-current="true"]{background:var(--soft);border-color:var(--soft)}
+.lrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lrow h2{flex:1;min-width:0;margin:0;font:700 21px/1.25 var(--display);overflow-wrap:anywhere}
+#q{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--paper)}
+.tagf{font-size:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.items{overflow:auto;flex:1;padding:10px;display:flex;flex-direction:column;gap:8px}
+.it{display:block;width:100%;text-align:start;border:1px solid var(--line);border-inline-start:6px solid var(--muted);border-radius:4px var(--r) var(--r) 4px;background:var(--paper);padding:10px 12px;min-height:0;flex:none;box-shadow:0 1px 0 var(--line)}
+.it[aria-current="true"]{box-shadow:0 0 0 2px var(--accent)}
 .it .t{font-weight:700;overflow-wrap:anywhere;display:flex;gap:6px;align-items:baseline}
 .it .s{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .it .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:4px}
@@ -90,12 +100,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pin{color:var(--accent);font-size:13px;flex:none}
 .empty{padding:28px 16px;color:var(--muted);text-align:center}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-.skel{height:64px;margin:8px;border-radius:var(--r);background:var(--bg)}
+.skel{height:64px;border-radius:var(--r);background:var(--paper)}
 </style>
 <section class="pane listp" aria-label="רשומות">
   <div class="lhead">
     <div class="lrow">
-      <button class="ghost only-m" id="toTopics" type="button" aria-label="לרשימת הנושאים">נושאים ›</button>
+      <button class="ghost only-m" id="toHome" type="button">בית</button>
+      <button class="ghost only-m" id="toTopics" type="button">נושאים</button>
       <h2 id="listTitle">כל הרשומות</h2>
       <button class="ghost" id="editTopic" type="button" hidden>עריכה</button>
       <button class="primary" id="newNote" type="button">+ רשומה</button>
@@ -107,76 +118,129 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 
 <style>
-.edp{background:var(--surface)}
-.ehead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
-.ehead select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 10px;max-width:100%}
+.edp{background:var(--desk)}
+.scroll{overflow:auto;flex:1;padding:20px 16px 48px}
+.page{position:relative;max-width:780px;margin-inline:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 0 var(--line),0 10px 24px rgba(0,0,0,.12);padding:26px 28px 44px;padding-inline-start:74px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.page::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:58px;width:2px;background:var(--margin)}
+.page::after{content:"";position:absolute;top:0;bottom:0;inset-inline-start:18px;width:22px;background:radial-gradient(circle at 50% 50%,var(--desk) 0 9px,transparent 10px) 0 40px/22px 150px repeat-y}
+.page.flip{animation:flip .28s ease-out}
+@keyframes flip{from{transform:translateX(-14px) rotate(-.5deg);opacity:.55}to{transform:none;opacity:1}}
+@media (max-width:560px){.scroll{padding:10px 8px 40px}.page{padding:18px 14px 36px;padding-inline-start:36px}.page::before{inset-inline-start:24px}.page::after{display:none}}
+
+/* דף הבית */
+.home h1{font:700 52px/1 var(--hand);margin:0;text-wrap:balance}
+.home h2{font:700 19px/1.3 var(--body);margin:10px 0 0}
+.home p{margin:0;color:var(--muted)}
+#homeBody{display:flex;flex-direction:column;gap:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;font-variant-numeric:tabular-nums}
+.stats b{font:700 26px/1 var(--display);margin-inline-end:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cards .it .s{-webkit-line-clamp:3}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tpl button{text-align:start;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tpl button span{color:var(--muted);font-size:14px}
+.hrow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* מפת הקשרים */
+#map{display:block;width:100%;height:min(62vh,540px);border:1px solid var(--line);border-radius:var(--r);background:var(--paper2);touch-action:manipulation;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+</style>
+<main class="pane edp" aria-label="דף">
+  <div id="home" class="scroll">
+    <div class="page home" id="homePage">
+      <h1>המחברת שלי</h1>
+      <p id="loadNote" hidden>החיבור לנתונים עדיין לא נענה. ייתכן שהרשת איטית, אני ממשיך לנסות.</p>
+      <div id="homeBody"><p>פותח את המחברת…</p></div>
+    </div>
+  </div>
+  <div id="mapView" class="scroll" hidden>
+    <div class="page home">
+      <div class="hrow" style="align-items:center"><h1 style="flex:1">מפת הקשרים</h1><button id="mapBack" type="button">חזרה לדף הבית</button></div>
+      <p id="mapHint">כל עיגול הוא רשומה בצבע הנושא שלה, וקו מחבר רשומות שקישרת ביניהן. לחיצה על עיגול פותחת את הרשומה.</p>
+      <div><canvas id="map" role="img" aria-label="תרשים של הרשומות והקשרים ביניהן"></canvas></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+
+<style>
+#editor{display:flex;flex-direction:column;min-height:0;flex:1}
+.ehead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--paper2)}
+.ehead select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:6px 10px;max-width:100%}
 .ehead .sp{flex:1}
 #saveState{font-size:14px;color:var(--muted)}
 #saveState.err{color:var(--danger);font-weight:700}
-.ebody{overflow:auto;flex:1;padding:20px 16px 48px}
-.sheet{max-width:68ch;margin-inline:auto;display:flex;flex-direction:column;gap:14px}
-#title{width:100%;border:0;background:transparent;font:700 30px/1.25 var(--display);padding:4px 0}
+.menuwrap{position:relative}
+#menu{position:absolute;inset-inline-end:0;top:48px;z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 24px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:210px}
+#menu button{text-align:start;border-color:transparent;background:transparent}
+#menu button:hover{background:var(--soft)}
+#title{display:block;width:100%;border:0;background:transparent;color:inherit;font:700 30px/1.25 var(--display);padding:4px 0;resize:none;overflow:hidden}
 #title::placeholder{color:var(--muted)}
 .meta{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tags input{border:0;border-bottom:1px dashed var(--line);background:transparent;min-height:36px;min-width:120px;flex:1}
 .chip button{min-height:24px;padding:0 4px;border:0;background:transparent;font-size:15px;line-height:1}
-.tb{display:flex;gap:6px;overflow-x:auto;padding:6px 0;position:sticky;top:-20px;background:var(--surface);border-bottom:1px solid var(--line);z-index:2}
+.tb{display:flex;gap:6px;overflow-x:auto;padding:6px 0;position:sticky;top:-20px;background:var(--paper);border-bottom:1px solid var(--line);z-index:2}
 .tb button{flex:none;min-height:40px;padding:4px 12px;font-size:15px}
-#ed{min-height:260px;font-size:18px;line-height:1.7;outline:none;overflow-wrap:anywhere}
+#ed{min-height:320px;font-size:18px;line-height:32px;outline:none;overflow-wrap:anywhere;background:linear-gradient(to bottom,transparent 31px,var(--rule) 31px) 0 0/100% 32px}
 #ed:empty::before{content:"כתוב כאן…";color:var(--muted)}
-#ed h2{font:700 24px/1.3 var(--display);margin:18px 0 6px}
-#ed h3{font:700 19px/1.35 var(--body);margin:14px 0 4px}
-#ed blockquote{margin:8px 0;padding:4px 14px;border-inline-start:3px solid var(--accent);color:var(--muted)}
+#ed p,#ed div,#ed ul,#ed ol,#ed blockquote{margin:0}
+#ed h2{font:700 24px/32px var(--display);margin:32px 0 0}
+#ed h2:first-child{margin-top:0}
+#ed h3{font:700 19px/32px var(--body);margin:0}
+#ed blockquote{padding:0 14px;border-inline-start:3px solid var(--accent);color:var(--muted)}
 #ed mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:3px}
+#ed img.im{display:block;max-width:100%;border-radius:6px;border:1px solid var(--line);background:var(--paper2);min-height:64px;object-fit:cover}
 #ed ul.todo{list-style:none;padding-inline-start:0}
 #ed ul.todo li{position:relative;padding-inline-start:32px}
-#ed ul.todo li::before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:18px;height:18px;border:2px solid var(--muted);border-radius:5px;cursor:pointer}
+#ed ul.todo li::before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:18px;height:18px;border:2px solid var(--muted);border-radius:5px;cursor:pointer;background:var(--paper)}
 #ed ul.todo li.done{color:var(--muted);text-decoration:line-through}
 #ed ul.todo li.done::before{background:var(--accent);border-color:var(--accent)}
 .block{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .block h3{margin:0;font-size:16px}
 .block p{margin:0;color:var(--muted);font-size:14px}
 .src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px;align-items:center}
-.src input{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;background:var(--bg);min-width:0}
+.src input{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;background:var(--paper2);min-width:0}
 .src a{padding:0 6px}
 a{color:var(--accent)}
 .rel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rel .chip{cursor:pointer;padding:6px 12px}
-.rel select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:6px 10px;max-width:100%}
-.welcome{max-width:60ch;margin:6vh auto 0;padding:0 16px;display:flex;flex-direction:column;gap:14px}
-.welcome h2{font:700 28px/1.25 var(--display);margin:0;text-wrap:balance}
-.welcome p{margin:0;color:var(--muted)}
-.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.tpl button{text-align:start;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.tpl button span{color:var(--muted);font-size:14px}
+.rel select{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:6px 10px;max-width:100%}
 @media (max-width:560px){.src{grid-template-columns:minmax(0,1fr) auto auto}.src .u{grid-column:1/-1;grid-row:2}}
+body.reading .tb,body.reading #tagIn,body.reading #addSrc,body.reading .chip button+button,body.reading #selTopic,body.reading #toList,body.reading .src button,body.reading #relAdd{display:none}
+body.reading #ed{font-size:20px}
+@media print{
+ html,body,.app,.pane,.scroll,#editor{height:auto!important;display:block!important;overflow:visible!important;background:#fff!important}
+ .side,.spiral,.listp,.ehead,.tb,#tagIn,#addSrc,#home,#mapView,#toast,.src button,#relAdd{display:none!important}
+ .page{border:0;box-shadow:none;padding:0;max-width:none}.page::before,.page::after{display:none}
+ #ed{background:none}
+}
 </style>
-<main class="pane edp" aria-label="עורך">
-  <div id="welcome" class="ebody">
-    <div class="welcome">
-      <h2>כל מחקר ורעיון במקום אחד, לפי נושא</h2>
-      <p>פתח רשומה חדשה באחת התבניות. הרשומה נשמרת מעצמה בזמן הכתיבה, ואפשר לחזור אליה ולהוסיף בכל רגע.</p>
-      <div class="tpl" id="tplHome"></div>
-      <p id="loadNote" hidden>החיבור לנתונים עדיין לא נענה. ייתכן שהרשת איטית, אני ממשיך לנסות.</p>
-    </div>
-  </div>
-  <div id="editor" hidden style="display:flex;flex-direction:column;min-height:0;flex:1">
+  <div id="editor" hidden>
     <div class="ehead">
       <button class="ghost only-m" id="toList" type="button" aria-label="חזרה לרשימה">› לרשימה</button>
       <select id="selTopic" aria-label="הנושא של הרשומה"></select>
-      <button id="btnPin" type="button" aria-pressed="false">הצמד</button>
       <span class="sp"></span>
       <span id="saveState" role="status"></span>
-      <button class="ghost" id="btnTxt" type="button">ייצוא</button>
-      <button class="ghost" id="btnDel" type="button">מחק</button>
+      <button id="btnRead" type="button" aria-pressed="false">קריאה</button>
+      <div class="menuwrap">
+        <button id="btnMore" type="button" aria-haspopup="true" aria-expanded="false">עוד</button>
+        <div id="menu" hidden>
+          <button id="btnPin" type="button">הצמד למעלה</button>
+          <button id="btnPrint" type="button">הדפסה או PDF</button>
+          <button id="btnTxt" type="button">ייצוא לקובץ טקסט</button>
+          <button id="btnRestore" type="button">שחזר רשומה</button>
+          <button id="btnDel" type="button" class="danger">מחק</button>
+        </div>
+      </div>
     </div>
-    <div class="ebody">
-      <div class="sheet">
-        <input id="title" type="text" dir="auto" placeholder="כותרת הרשומה" aria-label="כותרת הרשומה" maxlength="200">
+    <div class="scroll">
+      <div class="page" id="sheet">
+        <textarea id="title" rows="1" dir="auto" placeholder="כותרת הרשומה" aria-label="כותרת הרשומה" maxlength="200"></textarea>
         <div class="meta" id="meta"></div>
         <div class="tags" id="tags"></div>
         <div class="tb" id="tb" role="toolbar" aria-label="עיצוב טקסט"></div>
+        <input type="file" id="fileImg" accept="image/*" hidden>
         <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="תוכן הרשומה"></div>
         <div class="block">
           <h3>מקורות</h3>
@@ -197,24 +261,24 @@ a{color:var(--accent)}
 </div>
 
 <style>
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(440px,calc(100% - 32px))}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:20px;width:min(440px,calc(100% - 32px))}
 dialog::backdrop{background:rgba(10,15,25,.5)}
 dialog h3{margin:0 0 10px;font:700 20px/1.3 var(--display)}
 dialog .row{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin-top:16px}
 dialog label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
-dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--bg)}
+dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--paper2)}
 .sw{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .sw button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid transparent}
 .sw button[aria-pressed="true"]{border-color:var(--ink)}
 .danger{color:var(--danger)}
 .err{color:var(--danger);font-size:14px;min-height:20px;margin-top:6px}
-#toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:var(--r);z-index:9}
+#toast{position:fixed;inset-inline:16px;bottom:16px;margin-inline:auto;max-width:440px;background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:var(--r);z-index:9}
 </style>
 <dialog id="dlgTopic" aria-labelledby="dtT">
   <h3 id="dtT">נושא חדש</h3>
   <label for="topicName">שם הנושא</label>
   <input type="text" id="topicName" dir="auto" maxlength="60">
-  <div class="sw" id="swatches" role="group" aria-label="צבע הנושא"></div>
+  <div class="sw" id="swatches" role="group" aria-label="צבע הלשונית"></div>
   <div class="err" id="topicErr"></div>
   <div class="row"><button class="primary" id="topicSave" type="button">שמור נושא</button><button id="topicCancel" type="button">ביטול</button><button class="ghost danger" id="topicDel" type="button" hidden>מחק נושא</button></div>
 </dialog>
@@ -236,6 +300,7 @@ dialog input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);
 "use strict";
 var $=function(s){return document.querySelector(s)};
 function h(tag,props){var e=document.createElement(tag),i,k;if(props)for(k in props){if(k==="text")e.textContent=props[k];else if(k==="on"){for(i in props.on)e.addEventListener(i,props.on[i])}else if(k==="cls")e.className=props[k];else e.setAttribute(k,props[k])}for(i=2;i<arguments.length;i++){var c=arguments[i];if(c!=null)e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var COLORS=["#2449c9","#0f8a6c","#c2410c","#a21caf","#b7791f","#475569"];
 var TPLS=[
  {k:"blank",n:"דף ריק",d:"לכל דבר שעולה בראש",b:""},
@@ -243,9 +308,10 @@ var TPLS=[
  {k:"reading",n:"סיכום קריאה או צפייה",d:"ספר, מאמר, הרצאה או סרטון",b:"<h2>מה קראתי או ראיתי</h2><p><br></p><h2>הרעיונות המרכזיים</h2><ul><li><br></li></ul><h2>ציטוטים ששווה לזכור</h2><blockquote><br></blockquote><h2>מה אני לוקח מזה</h2><p><br></p>"},
  {k:"idea",n:"רעיון",d:"הרעיון, למה הוא חשוב והצעד הבא",b:"<h2>הרעיון</h2><p><br></p><h2>למה זה חשוב</h2><p><br></p><h2>הצעד הבא</h2><ul class=\"todo\"><li><br></li></ul>"}
 ];
-var S={topics:new Map(),notes:new Map(),dirty:new Set(),ready:false,cloud:false,cur:null,f:{topic:"all",q:"",tag:""}};
-var col={topics:null,notes:null},pend=new Map(),downloads=null,LS="machberet-mechkar-v1";
+var S={topics:new Map(),notes:new Map(),dirty:new Set(),ready:false,cloud:false,cur:null,pane:"home",nav:"home",f:{topic:"all",q:"",tag:""}};
+var col={topics:null,notes:null,images:null},pend=new Map(),downloads=null,LS="machberet-mechkar-v1",HOSTED=!!(window.claude&&typeof claude.use==="function");
 var fmt=new Intl.DateTimeFormat("he-IL",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+var IMG_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 
 /* ---------- אחסון ---------- */
 function strip(o){var r={},k;for(k in o)if(k.charAt(0)!=="_")r[k]=o[k];return JSON.parse(JSON.stringify(r))}
@@ -260,6 +326,17 @@ function flush(id){var p=pend.get(id);if(!p)return;clearTimeout(p.t);p.t=null;if
 function flushAll(){pend.forEach(function(p,id){if(p.t)flush(id)})}
 addEventListener("pagehide",flushAll);document.addEventListener("visibilitychange",function(){if(document.hidden)flushAll()});
 
+/* תמונות: בענן מסמך לכל תמונה, במכשיר IndexedDB */
+var imgCache=new Map(),idb=null;
+function idbDo(mode,fn){if(!idb)idb=new Promise(function(res,rej){var r=indexedDB.open("machberet-mechkar",1);r.onupgradeneeded=function(){r.result.createObjectStore("images")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});
+ return idb.then(function(d){return new Promise(function(res,rej){var tx=d.transaction("images",mode),rq=fn(tx.objectStore("images"));tx.oncomplete=function(){res(rq&&rq.result)};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}
+function imgGet(id){if(imgCache.has(id))return Promise.resolve(imgCache.get(id));var p;try{p=S.cloud?col.images.doc(id).get().then(function(s){var v=s.exists&&s.data();return v&&v.d}):idbDo("readonly",function(st){return st.get(id)})}catch(e){p=Promise.resolve(null)}
+ return p.then(function(d){d=typeof d==="string"&&IMG_OK.test(d)?d:null;if(d)imgCache.set(id,d);return d}).catch(function(){return null})}
+function imgPut(id,d){var p;try{p=S.cloud?col.images.doc(id).set({d:d,created:Date.now()}):idbDo("readwrite",function(st){return st.put(d,id)})}catch(e){p=Promise.reject(e)}return p.then(function(){imgCache.set(id,d)})}
+function imgDel(id){imgCache.delete(id);var p;try{p=S.cloud?col.images.doc(id).delete():idbDo("readwrite",function(st){return st.delete(id)})}catch(e){p=Promise.resolve()}return p.catch(function(){})}
+function imgIds(html){var a=[],m,re=/data-im="([A-Za-z0-9_-]{3,40})"/g;while((m=re.exec(html||"")))a.push(m[1]);return a}
+function hydrate(root){root.querySelectorAll("img[data-im]").forEach(function(im){if(im.getAttribute("src"))return;imgGet(im.getAttribute("data-im")).then(function(d){if(!d){im.alt="התמונה לא נמצאה במכשיר הזה";return}im.onload=function(){var w=im.clientWidth||im.naturalWidth;if(w&&im.naturalWidth)im.style.height=Math.max(64,Math.round(w*im.naturalHeight/im.naturalWidth/32)*32)+"px"};im.src=d})})}
+
 function ready(){if(S.ready)return;S.ready=true;$("#loadNote").hidden=true;$("#modeNote").textContent=S.cloud?"נשמר בחשבון שלך ומסתנכרן בין הטלפון למחשב":"נשמר במכשיר הזה בלבד. כדאי לגבות לקובץ מדי פעם.";renderAll()}
 function applySnap(kind,snap){var m=new Map();snap.docs.forEach(function(d){var v=d.data();if(v)m.set(d.id,JSON.parse(JSON.stringify(v)))});
  if(kind==="notes"){S.dirty.forEach(function(id){var loc=S.notes.get(id);if(loc)m.set(id,loc)});var before=S.cur&&S.notes.get(S.cur);S.notes=m;
@@ -268,10 +345,10 @@ function applySnap(kind,snap){var m=new Map();snap.docs.forEach(function(d){var 
  if(S.ready)renderAll()}
 function boot(){
  var timer=setTimeout(function(){if(!S.ready)$("#loadNote").hidden=false},10000);
- var p=(window.claude&&typeof claude.use==="function")?Promise.all([claude.use("db"),claude.use("user"),claude.use("downloads")]):Promise.resolve([null,null,null]);
+ var p=HOSTED?Promise.all([claude.use("db"),claude.use("user"),claude.use("downloads")]):Promise.resolve([null,null,null]);
  p.then(function(r){downloads=r[2];if(!r[0]||!r[1])return null;return r[1].id().then(function(uid){return uid?{db:r[0],uid:uid}:null})}).catch(function(){return null}).then(function(c){
   if(!c){clearTimeout(timer);try{var d=JSON.parse(localStorage.getItem(LS)||"null");if(d){Object.keys(d.topics||{}).forEach(function(k){S.topics.set(k,d.topics[k])});Object.keys(d.notes||{}).forEach(function(k){S.notes.set(k,d.notes[k])})}}catch(e){}ready();return}
-  S.cloud=true;var base=c.db.doc("data/users/"+c.uid+"/notebook");col.topics=base.collection("topics");col.notes=base.collection("notes");var got={t:false,n:false};
+  S.cloud=true;var base=c.db.doc("data/users/"+c.uid+"/notebook");col.topics=base.collection("topics");col.notes=base.collection("notes");col.images=base.collection("images");var got={t:false,n:false};
   function dead(){clearTimeout(timer);$("#modeNote").textContent="החיבור לנתונים נותק. סגור ופתח את המחברת מחדש.";setState("החיבור נותק",true)}
   col.topics.onSnapshot(function(s){got.t=true;applySnap("topics",s);if(got.n){clearTimeout(timer);ready()}},dead);
   col.notes.onSnapshot(function(s){got.n=true;applySnap("notes",s);if(got.t){clearTimeout(timer);ready()}},dead);
@@ -279,77 +356,147 @@ function boot(){
 
 /* ---------- עזרים ---------- */
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function clean(html){if(window.DOMPurify)return DOMPurify.sanitize(html||"",{ALLOWED_TAGS:["p","br","div","h2","h3","b","strong","i","em","u","ul","ol","li","blockquote","mark","span"],ALLOWED_ATTR:["class"]});return null}
-function textOf(html){try{return(new DOMParser().parseFromString((html||"").replace(/<(\/?)(p|div|h2|h3|li|br|blockquote)/gi," <$1$2"),"text/html").body.textContent||"").replace(/\s+/g," ").trim()}catch(e){return""}}
+function clean(html){if(window.DOMPurify)return DOMPurify.sanitize(html||"",{ALLOWED_TAGS:["p","br","div","h2","h3","b","strong","i","em","u","ul","ol","li","blockquote","mark","span","img"],ALLOWED_ATTR:["class","data-im","alt"]});return null}
+function textOf(html){try{return(new DOMParser().parseFromString((html||"").replace(/<(\/?)(p|div|h2|h3|li|br|blockquote|img)/gi," <$1$2"),"text/html").body.textContent||"").replace(/\s+/g," ").trim()}catch(e){return""}}
 function ntext(n){if(n._b!==n.body){n._b=n.body;n._t=textOf(n.body)}return n._t}
 function live(){var a=[];S.notes.forEach(function(n,id){if(!n.deleted)a.push([id,n])});return a}
-function toast(t){var e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},5000)}
+function tcolor(n){var t=S.topics.get(n.topicId);return t?(t.color||COLORS[0]):"#8a94a3"}
+function toast(t){var e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},5500)}
 function ask(title,body,ok){return new Promise(function(res){var d=$("#dlgAsk");$("#daT").textContent=title;$("#daB").textContent=body||"";$("#askOk").textContent=ok;function done(v){$("#askOk").onclick=$("#askNo").onclick=null;d.onclose=null;if(d.open)d.close();res(v)}$("#askOk").onclick=function(){done(true)};$("#askNo").onclick=function(){done(false)};d.onclose=function(){done(false)};d.showModal()})}
 function view(v){document.body.dataset.view=v}
+function show(p){S.pane=p;$("#home").hidden=p!=="home";$("#mapView").hidden=p!=="map";$("#editor").hidden=p!=="editor";if(p!=="editor")setReading(false)}
+function goHome(){flushAll();S.cur=null;S.nav="home";show("home");renderAll();view("editor")}
 
-/* ---------- סרגל נושאים ---------- */
-function navBtn(key,name,count,color){var b=h("button",{type:"button","aria-current":S.f.topic===key?"true":"false",on:{click:function(){S.f.topic=key;S.f.tag="";renderAll();view("list")}}},color?h("span",{cls:"dot",style:"background:"+color}):null,h("span",{cls:"nm",text:name}),h("span",{cls:"ct",text:String(count)}));return b}
+/* ---------- כריכה ולשוניות ---------- */
+function navBtn(key,name,count,color,fn){var on=key==="home"?S.nav==="home":(S.nav==="list"&&S.f.topic===key);return h("button",{type:"button","aria-current":on?"true":"false",on:{click:fn||function(){S.f.topic=key;S.f.tag="";S.nav="list";renderAll();view("list")}}},color?h("span",{cls:"tabc",style:"background:"+color}):null,h("span",{cls:"nm",text:name}),count==null?null:h("span",{cls:"ct",text:String(count)}))}
 function renderSide(){var all=live(),none=0,per={},trash=0;S.notes.forEach(function(n){if(n.deleted)trash++});all.forEach(function(x){var t=x[1].topicId;if(t&&S.topics.has(t))per[t]=(per[t]||0)+1;else none++});
- var m=$("#navMain");m.replaceChildren(navBtn("all","כל הרשומות",all.length));
+ $("#navMain").replaceChildren(navBtn("home","דף הבית",null,null,goHome),navBtn("all","כל הרשומות",all.length));
  var nt=$("#navTopics");nt.replaceChildren();var ts=[];S.topics.forEach(function(t,id){ts.push([id,t])});ts.sort(function(a,b){return(a[1].name||"").localeCompare(b[1].name||"","he")});
  ts.forEach(function(x){nt.appendChild(navBtn(x[0],x[1].name||"נושא",per[x[0]]||0,x[1].color||COLORS[0]))});
- if(!ts.length)nt.appendChild(h("div",{cls:"mode",text:"עדיין אין נושאים. לחץ על ״+ נושא״ כדי לפתוח את הראשון."}));
- if(none&&ts.length)nt.appendChild(navBtn("none","ללא נושא",none));
+ if(!ts.length)nt.appendChild(h("div",{cls:"mode",text:"עדיין אין נושאים. לחץ על ״+ נושא״ כדי לפתוח את הלשונית הראשונה."}));
+ if(none&&ts.length)nt.appendChild(navBtn("none","ללא נושא",none,"#8a94a3"));
  $("#navTrash").replaceChildren(navBtn("trash","סל מיחזור",trash))}
 
 /* ---------- רשימת רשומות ---------- */
-function matches(n){var f=S.f;if(f.topic==="trash"){if(!n.deleted)return false}else{if(n.deleted)return false;var q=f.q.trim().toLowerCase();if(!q){if(f.topic==="none"){if(n.topicId&&S.topics.has(n.topicId))return false}else if(f.topic!=="all"&&n.topicId!==f.topic)return false}}
+function matches(n){var f=S.f,q=f.q.trim().toLowerCase();if(f.topic==="trash"){if(!n.deleted)return false}else{if(n.deleted)return false;if(!q){if(f.topic==="none"){if(n.topicId&&S.topics.has(n.topicId))return false}else if(f.topic!=="all"&&n.topicId!==f.topic)return false}}
  if(f.tag&&(n.tags||[]).indexOf(f.tag)<0)return false;
- var q2=f.q.trim().toLowerCase();if(q2){var hay=((n.title||"")+" "+ntext(n)+" "+(n.tags||[]).join(" ")+" "+(n.sources||[]).map(function(s){return s.t||""}).join(" ")).toLowerCase();if(hay.indexOf(q2)<0)return false}return true}
+ if(q){var hay=((n.title||"")+" "+ntext(n)+" "+(n.tags||[]).join(" ")+" "+(n.sources||[]).map(function(s){return s.t||""}).join(" ")).toLowerCase();if(hay.indexOf(q)<0)return false}return true}
+function card(id,n,len){var tp=S.topics.get(n.topicId),meta=h("div",{cls:"m"});if(tp)meta.appendChild(h("span",{cls:"chip"},h("span",{cls:"dot",style:"background:"+(tp.color||COLORS[0])}),tp.name||""));
+ (n.tags||[]).slice(0,3).forEach(function(g){meta.appendChild(h("span",{text:"#"+g}))});if(imgIds(n.body).length)meta.appendChild(h("span",{text:"עם תמונה"}));meta.appendChild(h("span",{text:fmt.format(new Date(n.updated||n.created||Date.now()))}));
+ return h("button",{type:"button",cls:"it",style:"border-inline-start-color:"+tcolor(n),"aria-current":S.cur===id?"true":"false",on:{click:function(){openNote(id)}}},
+  h("div",{cls:"t"},n.pinned?h("span",{cls:"pin",text:"מוצמד"}):null,h("span",{text:n.title||"ללא כותרת"})),h("div",{cls:"s",text:ntext(n).slice(0,len||140)}),meta)}
 function renderList(){var f=S.f,box=$("#items"),t=S.topics.get(f.topic);
  $("#listTitle").textContent=f.q.trim()?"תוצאות חיפוש":f.topic==="all"?"כל הרשומות":f.topic==="none"?"ללא נושא":f.topic==="trash"?"סל מיחזור":(t?t.name:"כל הרשומות");
  $("#editTopic").hidden=!t||!!f.q.trim();$("#newNote").hidden=f.topic==="trash";
  $("#tagFilter").hidden=!f.tag;$("#tagFilterName").textContent=f.tag;
+ if(!S.ready)return;
  var arr=[];S.notes.forEach(function(n,id){if(matches(n))arr.push([id,n])});
  arr.sort(function(a,b){return((b[1].pinned?1:0)-(a[1].pinned?1:0))||((b[1].updated||0)-(a[1].updated||0))});
  box.replaceChildren();
  if(!arr.length){var msg=f.q.trim()?["לא נמצאו רשומות","נסה מילה אחרת או בדוק את האיות."]:f.topic==="trash"?["הסל ריק","רשומות שתמחק יחכו כאן עד שתמחק אותן לצמיתות."]:["אין כאן רשומות עדיין","לחץ על ״+ רשומה״ כדי לכתוב את הראשונה."];box.appendChild(h("div",{cls:"empty"},h("b",{text:msg[0]}),msg[1]));return}
- arr.forEach(function(x){var id=x[0],n=x[1],tp=S.topics.get(n.topicId);
-  var meta=h("div",{cls:"m"});if(tp)meta.appendChild(h("span",{cls:"chip"},h("span",{cls:"dot",style:"background:"+(tp.color||COLORS[0])}),tp.name||""));
-  (n.tags||[]).slice(0,3).forEach(function(g){meta.appendChild(h("span",{text:"#"+g}))});meta.appendChild(h("span",{text:fmt.format(new Date(n.updated||n.created||Date.now()))}));
-  box.appendChild(h("button",{type:"button",cls:"it","aria-current":S.cur===id?"true":"false",on:{click:function(){openNote(id)}}},
-   h("div",{cls:"t"},n.pinned?h("span",{cls:"pin",text:"מוצמד"}):null,h("span",{text:n.title||"ללא כותרת"})),h("div",{cls:"s",text:ntext(n).slice(0,140)}),meta))})}
-function renderAll(){renderSide();renderList();if(S.cur)renderRel()}
+ arr.forEach(function(x){box.appendChild(card(x[0],x[1]))})}
+
+/* ---------- דף הבית ---------- */
+function tplButtons(box,after){TPLS.forEach(function(t){box.appendChild(h("button",{type:"button",on:{click:function(){if(after)after();newNote(t)}}},h("b",{text:t.n}),h("span",{text:t.d})))})}
+function renderHome(){if(!S.ready)return;var box=$("#homeBody"),all=live(),words=0;all.forEach(function(x){var t=ntext(x[1]);if(t)words+=t.split(" ").length});
+ var kids=[h("div",{cls:"stats"},h("span",null,h("b",{text:String(all.length)}),"רשומות"),h("span",null,h("b",{text:String(S.topics.size)}),"נושאים"),h("span",null,h("b",{text:words.toLocaleString("he-IL")}),"מילים שכתבת"))];
+ kids.push(h("div",{cls:"hrow"},h("button",{type:"button",cls:"only-m",text:"כל הרשומות",on:{click:function(){S.f.topic="all";renderAll();view("list")}}}),h("button",{type:"button",cls:"only-m",text:"נושאים",on:{click:function(){view("topics")}}}),h("button",{type:"button",text:"מפת הקשרים",on:{click:openMap}})));
+ if(!all.length)kids.push(h("p",{text:"המחברת עוד ריקה. בחר תבנית למטה וכתוב את הרשומה הראשונה. היא נשמרת מעצמה בזמן הכתיבה."}));
+ var pins=all.filter(function(x){return x[1].pinned}),rec=all.slice().sort(function(a,b){return(b[1].updated||0)-(a[1].updated||0)}).slice(0,4);
+ function grid(title,arr){if(!arr.length)return;var g=h("div",{cls:"cards"});arr.forEach(function(x){g.appendChild(card(x[0],x[1],110))});kids.push(h("h2",{text:title}),g)}
+ grid("המשך מאיפה שהפסקת",rec);grid("מוצמדות",pins.slice(0,6));
+ var tp=h("div",{cls:"tpl"});tplButtons(tp);kids.push(h("h2",{text:"רשומה חדשה"}),tp);
+ box.replaceChildren.apply(box,kids)}
+function renderAll(){renderSide();renderList();if(S.pane==="home")renderHome();if(S.pane==="map")drawMap();if(S.cur)renderRel()}
+
+/* ---------- מפת הקשרים ---------- */
+var G={nodes:[]};
+function openMap(){flushAll();S.cur=null;show("map");view("editor");renderSide();renderList();requestAnimationFrame(drawMap)}
+function drawMap(){var cv=$("#map"),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+ var cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--ink").trim(),mut=cs.getPropertyValue("--muted").trim();
+ var arr=live().sort(function(a,b){return(b[1].updated||0)-(a[1].updated||0)}).slice(0,120),idx={},tids=[],nodes=arr.map(function(e,i){idx[e[0]]=i;var t=S.topics.has(e[1].topicId)?e[1].topicId:"";if(tids.indexOf(t)<0)tids.push(t);return{id:e[0],n:e[1],t:t,deg:0}});
+ $("#legend").replaceChildren();tids.forEach(function(t){var tp=S.topics.get(t);$("#legend").appendChild(h("span",null,h("span",{cls:"dot",style:"background:"+(tp?(tp.color||COLORS[0]):"#8a94a3")}),tp?tp.name:"ללא נושא"))});
+ x.font="13px Assistant,Arial";x.textAlign="center";x.direction="rtl";
+ if(!nodes.length){x.fillStyle=mut;x.font="16px Assistant,Arial";x.fillText("כשתכתוב רשומות הן יופיעו כאן.",W/2,H/2);G.nodes=[];return}
+ var edges=[];nodes.forEach(function(a,i){(a.n.links||[]).forEach(function(l){var j=idx[l];if(j!=null&&j!==i){edges.push([i,j]);a.deg++;nodes[j].deg++}})});
+ nodes.forEach(function(a,i){var k=tids.indexOf(a.t),ang=2*Math.PI*k/Math.max(1,tids.length),r=tids.length>1?.55:0;a.cx=Math.cos(ang)*r;a.cy=Math.sin(ang)*r;var s=i*2.399963,rr=.25*Math.sqrt((i%9+1)/9);a.x=a.cx+Math.cos(s)*rr;a.y=a.cy+Math.sin(s)*rr});
+ for(var it=0;it<220;it++){var i,j,a,b,dx,dy,d2,f;for(i=0;i<nodes.length;i++){a=nodes[i];a.fx=(a.cx-a.x)*.06;a.fy=(a.cy-a.y)*.06}
+  for(i=0;i<nodes.length;i++)for(j=i+1;j<nodes.length;j++){a=nodes[i];b=nodes[j];dx=a.x-b.x;dy=a.y-b.y;d2=dx*dx+dy*dy+.0004;f=.0022/d2;a.fx+=dx*f;a.fy+=dy*f;b.fx-=dx*f;b.fy-=dy*f}
+  for(i=0;i<edges.length;i++){a=nodes[edges[i][0]];b=nodes[edges[i][1]];dx=b.x-a.x;dy=b.y-a.y;a.fx+=dx*.05;a.fy+=dy*.05;b.fx-=dx*.05;b.fy-=dy*.05}
+  for(i=0;i<nodes.length;i++){a=nodes[i];a.x+=Math.max(-.05,Math.min(.05,a.fx));a.y+=Math.max(-.05,Math.min(.05,a.fy))}}
+ var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;nodes.forEach(function(a){minx=Math.min(minx,a.x);maxx=Math.max(maxx,a.x);miny=Math.min(miny,a.y);maxy=Math.max(maxy,a.y)});
+ var px=Math.min(80,W*.18),py=44,sx=(W-2*px)/Math.max(.001,maxx-minx),sy=(H-2*py)/Math.max(.001,maxy-miny);
+ nodes.forEach(function(a){a.X=nodes.length===1?W/2:px+(a.x-minx)*sx;a.Y=nodes.length===1?H/2:py+(a.y-miny)*sy;a.R=7+Math.min(9,a.deg*2.5)});
+ x.strokeStyle=mut;x.lineWidth=1.5;x.globalAlpha=.7;edges.forEach(function(e){x.beginPath();x.moveTo(nodes[e[0]].X,nodes[e[0]].Y);x.lineTo(nodes[e[1]].X,nodes[e[1]].Y);x.stroke()});x.globalAlpha=1;
+ nodes.forEach(function(a){x.beginPath();x.arc(a.X,a.Y,a.R,0,6.2832);x.fillStyle=tcolor(a.n);x.fill();if(nodes.length<=45||a.deg){var t=a.n.title||"ללא כותרת";if(t.length>20)t=t.slice(0,19)+"…";x.fillStyle=ink;x.fillText(t,a.X,a.Y+a.R+15)}});
+ G.nodes=nodes;$("#mapHint").textContent=edges.length?"כל עיגול הוא רשומה בצבע הנושא שלה, וקו מחבר רשומות שקישרת ביניהן. לחיצה על עיגול פותחת את הרשומה.":"עדיין אין קשרים בין רשומות. פתח רשומה והוסף קשר בחלק ״רשומות קשורות״, והקו יופיע כאן."}
+$("#map").addEventListener("click",function(e){var r=this.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=26*26;G.nodes.forEach(function(a){var d=(a.X-mx)*(a.X-mx)+(a.Y-my)*(a.Y-my);if(d<bd){bd=d;best=a}});if(best)openNote(best.id)});
+$("#mapBack").addEventListener("click",goHome);
+addEventListener("resize",function(){if(S.pane==="map")drawMap();if(S.cur)fitTitle()});
 
 /* ---------- עורך ---------- */
-function closeEditor(){S.cur=null;$("#editor").hidden=true;$("#welcome").hidden=false;if(document.body.dataset.view==="editor")view("list")}
-function openNote(id){flushAll();var n=S.notes.get(id);if(!n)return;S.cur=id;$("#welcome").hidden=true;$("#editor").hidden=false;fillEditor();renderList();view("editor")}
+function closeEditor(){S.cur=null;show("home");renderHome()}
+function openNote(id){flushAll();var n=S.notes.get(id);if(!n)return;S.cur=id;S.nav="list";show("editor");fillEditor();renderSide();renderList();view("editor");var sh=$("#sheet");sh.classList.remove("flip");void sh.offsetWidth;sh.classList.add("flip");sh.parentNode.scrollTop=0}
 function cur(){return S.cur?S.notes.get(S.cur):null}
+function bodyHTML(){var c=$("#ed").cloneNode(true);c.querySelectorAll("img").forEach(function(im){if(!im.getAttribute("data-im")){im.remove();return}im.removeAttribute("src");im.removeAttribute("style")});return c.innerHTML}
+var locked=false;
 function fillEditor(){var n=cur();if(!n)return;var tr=!!n.deleted;
  $("#title").value=n.title||"";$("#title").disabled=tr;
- var c=clean(n.body),ed=$("#ed");if(c!==null)ed.innerHTML=c;else{ed.textContent=textOf(n.body);toast("עורך הטקסט לא נטען, ולכן התוכן מוצג לקריאה בלבד. סגור ופתח את המחברת מחדש.")}ed.contentEditable=(tr||c===null)?"false":"true";
+ var c=clean(n.body),ed=$("#ed");locked=tr||c===null;if(c!==null){ed.innerHTML=c;hydrate(ed)}else{ed.textContent=textOf(n.body);toast("עורך הטקסט לא נטען, ולכן התוכן מוצג לקריאה בלבד. סגור ופתח את המחברת מחדש.")}ed.contentEditable=(locked||document.body.classList.contains("reading"))?"false":"true";
  var sel=$("#selTopic");sel.replaceChildren(h("option",{value:"",text:"ללא נושא"}));S.topics.forEach(function(t,id){sel.appendChild(h("option",{value:id,text:t.name||"נושא"}))});sel.value=S.topics.has(n.topicId)?n.topicId:"";sel.disabled=tr;
- $("#btnPin").hidden=tr;$("#btnTxt").hidden=tr;$("#tb").hidden=tr;$("#addSrc").hidden=tr;$("#btnDel").textContent=tr?"מחק לצמיתות":"מחק";
- var old=$("#btnRestore");if(old)old.remove();if(tr)$("#btnDel").before(h("button",{type:"button",id:"btnRestore",cls:"primary",text:"שחזר רשומה",on:{click:function(){var m=cur();if(!m)return;delete m.deleted;m.updated=Date.now();touch(S.cur,true);S.f.topic="all";fillEditor();renderAll()}}}));
- setState(S.dirty.has(S.cur)?"שומר…":"נשמר");renderPin();renderMeta();renderTags();renderSources();renderRel()}
-function renderPin(){var n=cur();if(!n)return;$("#btnPin").setAttribute("aria-pressed",n.pinned?"true":"false");$("#btnPin").textContent=n.pinned?"בטל הצמדה":"הצמד"}
+ $("#btnPin").hidden=tr;$("#btnRestore").hidden=!tr;$("#tb").hidden=locked;$("#addSrc").hidden=tr;$("#btnDel").textContent=tr?"מחק לצמיתות":"העבר לסל המיחזור";
+ setState(S.dirty.has(S.cur)?"שומר…":"נשמר");renderPin();renderMeta();renderTags();renderSources();renderRel();fitTitle()}
+function fitTitle(){var t=$("#title");t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+$("#title").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("#ed").focus()}});
+function renderPin(){var n=cur();if(n)$("#btnPin").textContent=n.pinned?"בטל הצמדה":"הצמד למעלה"}
 function renderMeta(){var n=cur();if(!n)return;var t=ntext(n),w=t?t.split(" ").length:0;$("#meta").textContent="עודכן "+fmt.format(new Date(n.updated||Date.now()))+" · "+w+" מילים"}
 function changed(){var n=cur();if(!n||n.deleted)return;n.updated=Date.now();touch(S.cur);renderMeta();clearTimeout(changed.t);changed.t=setTimeout(function(){renderSide();renderList()},600)}
-$("#title").addEventListener("input",function(){var n=cur();if(n){n.title=this.value;changed()}});
-$("#ed").addEventListener("input",function(){var n=cur();if(n){n.body=this.innerHTML;changed()}});
-$("#ed").addEventListener("paste",function(e){e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData("text/plain");document.execCommand("insertText",false,t)});
-$("#ed").addEventListener("click",function(e){var li=e.target.closest&&e.target.closest("ul.todo>li");if(!li||cur().deleted)return;var r=li.getBoundingClientRect();if(r.right-e.clientX<30){li.classList.toggle("done");var n=cur();n.body=this.innerHTML;changed()}});
+function bodyChanged(){var n=cur();if(n&&!locked){n.body=bodyHTML();changed()}}
+$("#title").addEventListener("input",function(){var n=cur();if(n){n.title=this.value.replace(/\n/g," ");fitTitle();changed()}});
+$("#ed").addEventListener("input",bodyChanged);
+$("#ed").addEventListener("paste",function(e){e.preventDefault();var cd=e.clipboardData||window.clipboardData,f=cd.files&&cd.files[0];if(f&&/^image\//.test(f.type)){addImage(f);return}document.execCommand("insertText",false,cd.getData("text/plain"))});
+$("#ed").addEventListener("click",function(e){var li=e.target.closest&&e.target.closest("ul.todo>li");if(!li||locked||document.body.classList.contains("reading"))return;var r=li.getBoundingClientRect();if(r.right-e.clientX<30){li.classList.toggle("done");bodyChanged()}});
 $("#selTopic").addEventListener("change",function(){var n=cur();if(n){n.topicId=this.value;n.updated=Date.now();touch(S.cur,true);renderAll()}});
-$("#btnPin").addEventListener("click",function(){var n=cur();if(n){n.pinned=!n.pinned;touch(S.cur,true);renderPin();renderList()}});
 $("#toList").addEventListener("click",function(){flushAll();view("list")});
 $("#toTopics").addEventListener("click",function(){view("topics")});
+$("#toHome").addEventListener("click",goHome);
+
+/* תפריט עוד, מצב קריאה, הדפסה */
+function menu(open){$("#menu").hidden=!open;$("#btnMore").setAttribute("aria-expanded",open?"true":"false")}
+$("#btnMore").addEventListener("click",function(e){e.stopPropagation();menu($("#menu").hidden)});
+document.addEventListener("click",function(){menu(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")menu(false)});
+function setReading(on){document.body.classList.toggle("reading",on);$("#btnRead").textContent=on?"חזרה לעריכה":"קריאה";$("#btnRead").setAttribute("aria-pressed",on?"true":"false");if(S.cur)requestAnimationFrame(fitTitle);$("#ed").contentEditable=(on||locked)?"false":"true"}
+$("#btnRead").addEventListener("click",function(){flushAll();setReading(!document.body.classList.contains("reading"))});
+$("#btnPin").addEventListener("click",function(){var n=cur();if(n){n.pinned=!n.pinned;touch(S.cur,true);renderPin();renderList()}});
+$("#btnRestore").addEventListener("click",function(){var m=cur();if(!m)return;delete m.deleted;m.updated=Date.now();touch(S.cur,true);S.f.topic="all";fillEditor();renderAll()});
 $("#btnDel").addEventListener("click",function(){var n=cur(),id=S.cur;if(!n)return;
- if(n.deleted){ask("למחוק לצמיתות?","אי אפשר לשחזר רשומה אחרי מחיקה לצמיתות.","מחק לצמיתות").then(function(ok){if(!ok)return;S.notes.delete(id);S.dirty.delete(id);pend.delete(id);closeEditor();renderAll();remove("notes",id).catch(function(){toast("המחיקה לא נשמרה. בדוק את החיבור ונסה שוב.")})})}
- else{n.deleted=true;n.pinned=false;n.updated=Date.now();touch(id,true);closeEditor();renderAll();toast("הרשומה עברה לסל המיחזור. אפשר לשחזר אותה משם.")}});
+ if(n.deleted){ask("למחוק לצמיתות?","אי אפשר לשחזר רשומה אחרי מחיקה לצמיתות.","מחק לצמיתות").then(function(ok){if(!ok)return;imgIds(n.body).forEach(imgDel);S.notes.delete(id);S.dirty.delete(id);pend.delete(id);closeEditor();view("list");renderAll();remove("notes",id).catch(function(){toast("המחיקה לא נשמרה. בדוק את החיבור ונסה שוב.")})})}
+ else{n.deleted=true;n.pinned=false;n.updated=Date.now();touch(id,true);closeEditor();view("list");renderAll();toast("הרשומה עברה לסל המיחזור. אפשר לשחזר אותה משם.")}});
+function withImages(html){var tmp=h("div"),c=clean(html);if(c===null){tmp.textContent=textOf(html);return Promise.resolve(tmp)}tmp.innerHTML=c;var ims=Array.prototype.slice.call(tmp.querySelectorAll("img[data-im]"));return Promise.all(ims.map(function(im){return imgGet(im.getAttribute("data-im")).then(function(d){if(d)im.setAttribute("src",d);else im.remove()})})).then(function(){return tmp})}
+$("#btnPrint").addEventListener("click",function(){var n=cur();if(!n)return;flushAll();if(!HOSTED){setReading(true);setTimeout(function(){window.print()},150);return}
+ withImages(n.body).then(function(tmp){tmp.querySelectorAll("img").forEach(function(im){im.removeAttribute("data-im");im.removeAttribute("class")});var tp=S.topics.get(n.topicId),src=(n.sources||[]).filter(function(s){return s.t||s.u}).map(function(s){return"<li>"+esc(s.t||"")+(/^https:\/\//i.test(s.u||"")?' <a href="'+esc(s.u)+'">'+esc(s.u)+"</a>":"")+"</li>"}).join("");
+  var doc='<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(n.title||"רשומה")+'</title><style>body{font:18px/1.75 Arial,sans-serif;max-width:70ch;margin:40px auto;padding:0 20px;color:#111}h1{font-size:30px;line-height:1.25}img{max-width:100%;border-radius:6px}mark{background:#ffe169}blockquote{border-right:3px solid #1f3fae;margin:8px 0;padding:4px 14px;color:#555}.m{color:#666;font-size:14px}ul.todo{list-style:none;padding:0}ul.todo li:before{content:"☐ "}ul.todo li.done:before{content:"☑ "}</style></head><body><h1>'+esc(n.title||"ללא כותרת")+'</h1><p class="m">'+esc((tp?tp.name+" · ":"")+fmt.format(new Date(n.updated||Date.now()))+((n.tags||[]).length?" · "+n.tags.map(function(g){return"#"+g}).join(" "):""))+"</p>"+tmp.innerHTML+(src?"<h2>מקורות</h2><ul>"+src+"</ul>":"")+"</body></html>";
+  return saveFile("reshuma-"+new Date().toISOString().slice(0,10)+".html",doc).then(function(ok){if(ok)toast("נשמר קובץ לקריאה. פתח אותו בדפדפן ובחר ״הדפסה״ או ״שמירה כ־PDF״.")})})});
 
 /* סרגל עיצוב */
-var TB=[["B","מודגש",function(){ex("bold")}],["I","נטוי",function(){ex("italic")}],["U","קו תחתון",function(){ex("underline")}],["כותרת","כותרת",function(){block("h2")}],["תת־כותרת","תת־כותרת",function(){block("h3")}],["• רשימה","רשימת תבליטים",function(){ex("insertUnorderedList")}],["1. רשימה","רשימה ממוספרת",function(){ex("insertOrderedList")}],["☑ משימות","רשימת משימות לסימון",todo],["ציטוט","ציטוט",function(){block("blockquote")}],["מרקר","הדגשה במרקר",marker]];
+var TB=[["B","מודגש",function(){ex("bold")}],["I","נטוי",function(){ex("italic")}],["U","קו תחתון",function(){ex("underline")}],["כותרת","כותרת",function(){block("h2")}],["תת־כותרת","תת־כותרת",function(){block("h3")}],["• רשימה","רשימת תבליטים",function(){ex("insertUnorderedList")}],["1. רשימה","רשימה ממוספרת",function(){ex("insertOrderedList")}],["☑ משימות","רשימת משימות לסימון",todo],["ציטוט","ציטוט",function(){block("blockquote")}],["מרקר","הדגשה במרקר",marker],["תמונה","הוספת תמונה",function(){$("#fileImg").click()}]];
 function ex(c,v){document.execCommand(c,false,v||null)}
 function anchorEl(){var s=getSelection();if(!s.rangeCount)return null;var n=s.anchorNode;n=n&&n.nodeType===3?n.parentElement:n;return n&&$("#ed").contains(n)?n:null}
 function block(tag){var a=anchorEl();if(!a)return;ex("formatBlock",a.closest(tag)&&a.closest(tag)!==$("#ed")?"p":tag)}
 function todo(){var a=anchorEl();if(!a)return;var ul=a.closest("ul");if(!ul||!$("#ed").contains(ul)){ex("insertUnorderedList");a=anchorEl();ul=a&&a.closest("ul")}if(ul)ul.classList.toggle("todo")}
 function marker(){var s=getSelection(),a=anchorEl();if(!a||!s.rangeCount)return;var m=a.closest("mark");if(m){m.replaceWith.apply(m,Array.prototype.slice.call(m.childNodes));return}if(s.isCollapsed){toast("סמן קודם את המילים שתרצה להדגיש.");return}var r=s.getRangeAt(0),mk=document.createElement("mark");try{r.surroundContents(mk)}catch(e){mk.appendChild(r.extractContents());r.insertNode(mk)}s.removeAllRanges()}
-TB.forEach(function(t){var b=h("button",{type:"button","aria-label":t[1],title:t[1],text:t[0]});if(t[0]==="B")b.style.fontWeight="700";b.addEventListener("pointerdown",function(e){e.preventDefault()});b.addEventListener("click",function(){$("#ed").focus();t[2]();var n=cur();if(n){n.body=$("#ed").innerHTML;changed()}});$("#tb").appendChild(b)});
+TB.forEach(function(t){var b=h("button",{type:"button","aria-label":t[1],title:t[1],text:t[0]});if(t[0]==="B")b.style.fontWeight="700";b.addEventListener("pointerdown",function(e){e.preventDefault()});b.addEventListener("click",function(){if(locked)return;$("#ed").focus();t[2]();bodyChanged()});$("#tb").appendChild(b)});
+
+/* תמונות ברשומה */
+var lastRange=null;
+document.addEventListener("selectionchange",function(){var s=getSelection();if(s.rangeCount&&$("#ed").contains(s.anchorNode))lastRange=s.getRangeAt(0).cloneRange()});
+function shrink(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file),im=new Image();im.onload=function(){var w=im.naturalWidth,hh=im.naturalHeight,max=1200,q=.78,out="";for(var i=0;i<7;i++){var s=Math.min(1,max/Math.max(w,hh)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(hh*s));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<230000)break;max=Math.round(max*.8);q=Math.max(.5,q-.05)}URL.revokeObjectURL(url);if(out&&out.length<245000)res(out);else rej(new Error("big"))};im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("read"))};im.src=url})}
+function addImage(file){var n=cur(),nid=S.cur;if(!n||locked)return;if(imgIds(n.body).length>=30){toast("אפשר לשמור עד 30 תמונות ברשומה אחת.");return}toast("מוסיף את התמונה…");
+ shrink(file).then(function(d){var id=uid("i");return imgPut(id,d).then(function(){if(S.cur!==nid)return;var ed=$("#ed"),im=h("img",{cls:"im","data-im":id,alt:""}),r=lastRange&&ed.contains(lastRange.startContainer)?lastRange:null;
+  if(r){r.collapse(false);r.insertNode(im)}else ed.appendChild(im);var p=h("p",null,h("br"));im.after(p);var s=getSelection(),nr=document.createRange();nr.setStart(p,0);nr.collapse(true);s.removeAllRanges();s.addRange(nr);hydrate(ed);bodyChanged();$("#toast").hidden=true})})
+ .catch(function(e){toast(e&&e.message==="read"?"לא הצלחתי לקרוא את הקובץ. בחר תמונה בפורמט JPG או PNG.":"התמונה לא נשמרה. נסה שוב, או בחר תמונה קטנה יותר.")})}
+$("#fileImg").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(f)addImage(f)});
 
 /* תגיות */
 function renderTags(){var n=cur(),box=$("#tags");if(!n)return;box.replaceChildren();(n.tags||[]).forEach(function(g){var c=h("span",{cls:"chip"},h("button",{type:"button",text:"#"+g,title:"הצג את כל הרשומות עם התגית",on:{click:function(){S.f.tag=g;S.f.topic="all";renderAll();view("list")}}}));if(!n.deleted)c.appendChild(h("button",{type:"button","aria-label":"הסר את התגית "+g,text:"×",on:{click:function(){n.tags=n.tags.filter(function(x){return x!==g});n.updated=Date.now();touch(S.cur,true);renderTags();renderList()}}}));box.appendChild(c)});
@@ -368,19 +515,19 @@ function renderSources(){var n=cur(),box=$("#sources");if(!n)return;box.replaceC
 $("#addSrc").addEventListener("click",function(){var n=cur();if(!n)return;n.sources=n.sources||[];if(n.sources.length>=40){toast("אפשר לשמור עד 40 מקורות ברשומה.");return}n.sources.push({t:"",u:""});renderSources();var f=$("#srcT"+(n.sources.length-1));if(f)f.focus()});
 
 /* רשומות קשורות */
-function renderRel(){var n=cur(),id=S.cur,box=$("#rel"),bk=$("#back");if(!n)return;box.replaceChildren();bk.replaceChildren();
- n.links=(n.links||[]);n.links.forEach(function(l){var o=S.notes.get(l);if(!o||o.deleted)return;var c=h("span",{cls:"chip",role:"link",tabindex:"0",text:o.title||"ללא כותרת"});c.addEventListener("click",function(){openNote(l)});c.addEventListener("keydown",function(e){if(e.key==="Enter")openNote(l)});
+function relChip(id,title){var c=h("span",{cls:"chip",role:"link",tabindex:"0",text:title||"ללא כותרת"});c.addEventListener("click",function(){openNote(id)});c.addEventListener("keydown",function(e){if(e.key==="Enter")openNote(id)});return c}
+function renderRel(){var n=cur(),id=S.cur,box=$("#rel"),bk=$("#back");if(!n)return;if(box.contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;box.replaceChildren();bk.replaceChildren();
+ n.links=(n.links||[]);n.links.forEach(function(l){var o=S.notes.get(l);if(!o||o.deleted)return;var c=relChip(l,o.title);
   if(!n.deleted)c.appendChild(h("button",{type:"button","aria-label":"הסר קישור",text:"×",on:{click:function(e){e.stopPropagation();n.links=n.links.filter(function(x){return x!==l});touch(id,true);renderRel()}}}));box.appendChild(c)});
  if(!n.deleted){var sel=h("select",{id:"relAdd","aria-label":"קשר לרשומה אחרת"},h("option",{value:"",text:"+ קשר לרשומה אחרת"}));live().forEach(function(x){if(x[0]!==id&&n.links.indexOf(x[0])<0)sel.appendChild(h("option",{value:x[0],text:x[1].title||"ללא כותרת"}))});
-  sel.addEventListener("change",function(){if(sel.value){n.links.push(sel.value);touch(id,true);renderRel()}});if(sel.options.length>1)box.appendChild(sel);else if(!n.links.length)box.appendChild(h("span",{cls:"mode",text:"כשיהיו עוד רשומות אפשר יהיה לקשר ביניהן."}))}
- var any=false;live().forEach(function(x){if(x[0]!==id&&(x[1].links||[]).indexOf(id)>=0){any=true;var c=h("span",{cls:"chip",role:"link",tabindex:"0",text:x[1].title||"ללא כותרת"});c.addEventListener("click",function(){openNote(x[0])});c.addEventListener("keydown",function(e){if(e.key==="Enter")openNote(x[0])});bk.appendChild(c)}});$("#backT").hidden=!any}
+  sel.addEventListener("change",function(){if(sel.value){n.links.push(sel.value);touch(id,true);sel.blur();renderRel()}});if(sel.options.length>1)box.appendChild(sel);else if(!n.links.length)box.appendChild(h("span",{cls:"meta",text:"כשיהיו עוד רשומות אפשר יהיה לקשר ביניהן."}))}
+ var any=false;live().forEach(function(x){if(x[0]!==id&&(x[1].links||[]).indexOf(id)>=0){any=true;bk.appendChild(relChip(x[0],x[1].title))}});$("#backT").hidden=!any}
 
 /* ---------- רשומה חדשה ---------- */
 function newNote(tpl){if(!S.ready){toast("המחברת עדיין נטענת. נסה שוב בעוד רגע.");return}var id=uid("n"),now=Date.now(),tp=S.topics.has(S.f.topic)?S.f.topic:"";
- S.notes.set(id,{title:"",body:tpl.b,topicId:tp,tags:[],sources:[],links:[],pinned:false,kind:tpl.k,created:now,updated:now});if(S.f.topic==="trash"||S.f.topic==="none"&&tp)S.f.topic="all";S.f.q="";$("#q").value="";S.f.tag="";
- touch(id,true);renderAll();openNote(id);$("#title").focus()}
-function tplButtons(box,after){TPLS.forEach(function(t){box.appendChild(h("button",{type:"button",on:{click:function(){if(after)after();newNote(t)}}},h("b",{text:t.n}),h("span",{text:t.d})))})}
-tplButtons($("#tplHome"));tplButtons($("#tplDlg"),function(){$("#dlgTpl").close()});
+ S.notes.set(id,{title:"",body:tpl.b,topicId:tp,tags:[],sources:[],links:[],pinned:false,kind:tpl.k,created:now,updated:now});if(S.f.topic==="trash"||S.f.topic==="none")S.f.topic="all";S.f.q="";$("#q").value="";S.f.tag="";
+ touch(id,true);openNote(id);$("#title").focus()}
+tplButtons($("#tplDlg"),function(){$("#dlgTpl").close()});
 $("#newNote").addEventListener("click",function(){$("#dlgTpl").showModal()});$("#tplCancel").addEventListener("click",function(){$("#dlgTpl").close()});
 $("#q").addEventListener("input",function(){S.f.q=this.value;renderList()});
 
@@ -392,26 +539,28 @@ $("#addTopic").addEventListener("click",function(){topicDlg()});$("#editTopic").
 $("#topicCancel").addEventListener("click",function(){$("#dlgTopic").close()});
 $("#topicName").addEventListener("keydown",function(e){if(e.key==="Enter")$("#topicSave").click()});
 $("#topicSave").addEventListener("click",function(){var name=$("#topicName").value.trim();if(!name){$("#topicErr").textContent="כתוב שם לנושא, למשל ״כלכלה״ או ״אגדה״.";return}
- var id=editing||uid("t"),t=Object.assign({},S.topics.get(id)||{created:Date.now()},{name:name,color:pick});S.topics.set(id,t);if(!editing)S.f.topic=id;$("#dlgTopic").close();renderAll();if(S.cur)fillEditor();
+ var id=editing||uid("t"),t=Object.assign({},S.topics.get(id)||{created:Date.now()},{name:name,color:pick});S.topics.set(id,t);if(!editing){S.f.topic=id;S.nav="list";view("list")}$("#dlgTopic").close();renderAll();if(S.cur)fillEditor();
  persist("topics",id,t).catch(function(){toast("הנושא לא נשמר. בדוק את החיבור ונסה שוב.")})});
 $("#topicDel").addEventListener("click",function(){var id=editing;$("#dlgTopic").close();ask("למחוק את הנושא?","הרשומות שבו לא יימחקו. הן יעברו ל״ללא נושא״.","מחק נושא").then(function(ok){if(!ok)return;S.topics.delete(id);S.f.topic="all";renderAll();if(S.cur)fillEditor();remove("topics",id).catch(function(){toast("המחיקה לא נשמרה. בדוק את החיבור ונסה שוב.")})})});
 
 /* ---------- גיבוי, שחזור וייצוא ---------- */
-function saveFile(name,text){if(downloads)return downloads.save({filename:name,data:text}).catch(function(e){if(!e||e.code!=="declined")toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.")});
- try{var a=h("a",{href:URL.createObjectURL(new Blob([text],{type:"text/plain"})),download:name});document.body.appendChild(a);a.click();a.remove()}catch(e){toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.")}return Promise.resolve()}
-$("#btnExport").addEventListener("click",function(){if(!S.ready)return;flushAll();var d={app:"machberet-mechkar",version:1,exported:new Date().toISOString(),topics:[],notes:[]};S.topics.forEach(function(t,id){d.topics.push(Object.assign({id:id},strip(t)))});S.notes.forEach(function(n,id){d.notes.push(Object.assign({id:id},strip(n)))});
- saveFile("machberet-gibuy-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(d,null,1))});
+function saveFile(name,text){if(downloads)return downloads.save({filename:name,data:text}).then(function(){return true},function(e){if(!e||e.code!=="declined")toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.");return false});
+ if(HOSTED){toast("שמירת קבצים לא זמינה בתצוגה הזאת.");return Promise.resolve(false)}
+ try{var a=h("a",{href:URL.createObjectURL(new Blob([text],{type:"text/plain"})),download:name});document.body.appendChild(a);a.click();a.remove();return Promise.resolve(true)}catch(e){toast("לא הצלחתי לשמור את הקובץ במכשיר הזה.");return Promise.resolve(false)}}
+$("#btnExport").addEventListener("click",function(){if(!S.ready)return;flushAll();var d={app:"machberet-mechkar",version:2,exported:new Date().toISOString(),topics:[],notes:[],images:{}},ids=[];S.topics.forEach(function(t,id){d.topics.push(Object.assign({id:id},strip(t)))});S.notes.forEach(function(n,id){d.notes.push(Object.assign({id:id},strip(n)));imgIds(n.body).forEach(function(i){if(ids.indexOf(i)<0)ids.push(i)})});
+ toast("מכין את הגיבוי…");Promise.all(ids.map(function(i){return imgGet(i).then(function(v){if(v)d.images[i]=v})})).then(function(){$("#toast").hidden=true;saveFile("machberet-gibuy-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(d))})});
 $("#btnTxt").addEventListener("click",function(){var n=cur();if(!n)return;var tmp=h("div");var c=clean(n.body);if(c!==null)tmp.innerHTML=c;else tmp.textContent=textOf(n.body);tmp.querySelectorAll("p,div,h2,h3,li,blockquote,br").forEach(function(e){e.appendChild(document.createTextNode("\n"))});
  var out=(n.title||"ללא כותרת")+"\n\n"+tmp.textContent.replace(/\n{3,}/g,"\n\n").trim();if((n.tags||[]).length)out+="\n\nתגיות: "+n.tags.join(", ");if((n.sources||[]).length)out+="\n\nמקורות:\n"+n.sources.map(function(s){return"- "+(s.t||"")+(s.u?" "+s.u:"")}).join("\n");
  saveFile("reshuma-"+new Date().toISOString().slice(0,10)+".txt",out)});
 $("#btnImport").addEventListener("click",function(){if(S.ready)$("#fileImport").click()});
 function str(v,max){return typeof v==="string"?v.slice(0,max):""}
 $("#fileImport").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;f.text().then(function(txt){var d=JSON.parse(txt);if(!d||d.app!=="machberet-mechkar"||!Array.isArray(d.notes))throw new Error("bad");
- var ts=(Array.isArray(d.topics)?d.topics:[]).slice(0,200),ns=d.notes.slice(0,5000),okId=/^[A-Za-z0-9_-]{3,40}$/;
+ var ts=(Array.isArray(d.topics)?d.topics:[]).slice(0,200),ns=d.notes.slice(0,5000),okId=/^[A-Za-z0-9_-]{3,40}$/,ims=d.images&&typeof d.images==="object"?d.images:{};
  return ask("לשחזר מהגיבוי?","יתווספו "+ns.length+" רשומות ו־"+ts.length+" נושאים. רשומה שקיימת כבר תוחלף בגרסה שבגיבוי.","שחזר").then(function(ok){if(!ok)return;var jobs=[];
-  ts.forEach(function(t){if(!t||!okId.test(t.id))return;var o={name:str(t.name,60)||"נושא",color:COLORS.indexOf(t.color)>=0?t.color:COLORS[0],created:+t.created||Date.now()};S.topics.set(t.id,o);jobs.push(["topics",t.id,o])});
-  ns.forEach(function(n){if(!n||!okId.test(n.id))return;var o={title:str(n.title,200),body:str(n.body,200000),topicId:str(n.topicId,40),tags:(Array.isArray(n.tags)?n.tags:[]).slice(0,12).map(function(x){return str(x,30)}).filter(Boolean),sources:(Array.isArray(n.sources)?n.sources:[]).slice(0,40).map(function(s){return{t:str(s&&s.t,200),u:str(s&&s.u,500)}}),links:(Array.isArray(n.links)?n.links:[]).filter(function(x){return okId.test(x)}).slice(0,100),pinned:!!n.pinned,kind:str(n.kind,20),created:+n.created||Date.now(),updated:+n.updated||Date.now()};if(n.deleted)o.deleted=true;S.notes.set(n.id,o);jobs.push(["notes",n.id,o])});
-  renderAll();toast("משחזר…");var chain=Promise.resolve(),fail=0;jobs.forEach(function(j){chain=chain.then(function(){return persist(j[0],j[1],j[2]).catch(function(){fail++})})});
+  ts.forEach(function(t){if(!t||!okId.test(t.id))return;var o={name:str(t.name,60)||"נושא",color:COLORS.indexOf(t.color)>=0?t.color:COLORS[0],created:+t.created||Date.now()};S.topics.set(t.id,o);jobs.push(function(){return persist("topics",t.id,o)})});
+  ns.forEach(function(n){if(!n||!okId.test(n.id))return;var o={title:str(n.title,200),body:str(n.body,200000),topicId:str(n.topicId,40),tags:(Array.isArray(n.tags)?n.tags:[]).slice(0,12).map(function(x){return str(x,30)}).filter(Boolean),sources:(Array.isArray(n.sources)?n.sources:[]).slice(0,40).map(function(s){return{t:str(s&&s.t,200),u:str(s&&s.u,500)}}),links:(Array.isArray(n.links)?n.links:[]).filter(function(x){return okId.test(x)}).slice(0,100),pinned:!!n.pinned,kind:str(n.kind,20),created:+n.created||Date.now(),updated:+n.updated||Date.now()};if(n.deleted)o.deleted=true;S.notes.set(n.id,o);jobs.push(function(){return persist("notes",n.id,o)})});
+  Object.keys(ims).slice(0,3000).forEach(function(k){var v=ims[k];if(okId.test(k)&&typeof v==="string"&&v.length<250000&&IMG_OK.test(v))jobs.push(function(){return imgPut(k,v)})});
+  renderAll();toast("משחזר…");var chain=Promise.resolve(),fail=0;jobs.forEach(function(j){chain=chain.then(function(){return Promise.resolve().then(j).catch(function(){fail++})})});
   return chain.then(function(){toast(fail?"השחזור הושלם חלקית: "+fail+" פריטים לא נשמרו. נסה שוב.":"השחזור הושלם.")})})}).catch(function(){toast("הקובץ הזה אינו גיבוי של המחברת. בחר קובץ שנוצר בכפתור ״גיבוי לקובץ״.")})});
 
 renderSide();boot();
