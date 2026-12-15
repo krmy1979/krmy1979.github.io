@@ -3,7 +3,7 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const VERSION = 6;
+  const VERSION = 7;
   const SETTINGS_KEY = 'ein.settings.v1';
   const DEFAULTS = { distance: 'auto', voice: true, redlight: true, overspeed: true, tolerance: '5', theme: 'auto' };
 
@@ -123,6 +123,10 @@
         }
       } catch (e) { /* שכבה שלא ניתנת לשינוי — מדלגים */ }
     }
+    const firstLabel = layers.find((l) => l.type === 'symbol');
+    try {
+      addRouteLayers(firstLabel ? firstLabel.id : undefined);
+    } catch (e) { /* בלי קו מסלול — ההוראות עדיין עובדות */ }
     if (!map.getSource('cams')) {
       map.addSource('cams', { type: 'geojson', data: camsGeoJSON() });
       map.addLayer({
@@ -215,7 +219,7 @@
       bearing: moving ? fix.heading : map.getBearing(),
       pitch: 55,
       zoom: driveZoom(fix.speed * 3.6),
-      padding: { top: Math.round(window.innerHeight * 0.32), bottom: 0, left: 0, right: 0 },
+      padding: { top: Math.round(window.innerHeight * 0.18), bottom: $('bottom').offsetHeight, left: 0, right: 0 },
       duration,
       easing: (t) => t,
       essential: true,
@@ -417,7 +421,7 @@
   function say(text) {
     if (muted || !settings.voice || !('speechSynthesis' in window)) return;
     try {
-      speechSynthesis.cancel();
+      if (speechSynthesis.pending) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'he-IL';
       if (voice) u.voice = voice;
@@ -543,6 +547,7 @@
     if (fix.speed == null || Number.isNaN(fix.speed)) fix.speed = 0;
     lastFix = fix;
 
+    if (nav.active) fix = navTick(fix);
     const speedKmh = fix.speed * 3.6;
     showMe(fix);
     const res = engine.update(fix, allCams, settings);
@@ -651,12 +656,14 @@
   function begin() {
     started = true;
     $('welcome').hidden = true;
+    $('btnSearch').hidden = nav.active;
     unlockAudio();
     keepAwake();
   }
 
   /* ---------------- הדגמה ---------------- */
   function startDemo() {
+    if (nav.active) endNav(false);
     begin();
     stopGps();
     engine.reset();
@@ -712,6 +719,387 @@
     }, 500);
   }
 
+  /* ---------------- ניווט: חיפוש יעד, בחירת מסלול, הוראות ---------------- */
+  const RECENTS_KEY = 'ein.recents.v1';
+  const nav = { dest: null, routes: [], sel: 0, active: false, guide: null, sim: null, rerouteAt: 0, busy: false };
+  let destMarker = null;
+  let searchTimer = null;
+  let searchSeq = 0;
+
+  function routeFC(selected) {
+    const features = [];
+    nav.routes.forEach((r, i) => {
+      if ((i === nav.sel) !== selected) return;
+      features.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: r.coords.map((c) => [c.lon, c.lat]) },
+      });
+    });
+    return { type: 'FeatureCollection', features };
+  }
+
+  function drawRoutes() {
+    if (!map || !map.getSource) return;
+    const main = map.getSource('route');
+    const alt = map.getSource('route-alt');
+    if (main) main.setData(routeFC(true));
+    if (alt) alt.setData(nav.active ? { type: 'FeatureCollection', features: [] } : routeFC(false));
+  }
+
+  function addRouteLayers(beforeId) {
+    if (map.getSource('route')) return;
+    const line = { 'line-cap': 'round', 'line-join': 'round' };
+    map.addSource('route-alt', { type: 'geojson', data: routeFC(false) });
+    map.addSource('route', { type: 'geojson', data: routeFC(true) });
+    map.addLayer({ id: 'route-alt', type: 'line', source: 'route-alt', layout: line,
+      paint: { 'line-color': '#7f97ab', 'line-width': 6, 'line-opacity': 0.75 } }, beforeId);
+    map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: line,
+      paint: { 'line-color': '#ffffff', 'line-width': 12 } }, beforeId);
+    map.addLayer({ id: 'route', type: 'line', source: 'route', layout: line,
+      paint: { 'line-color': '#1f8fff', 'line-width': 8 } }, beforeId);
+  }
+
+  function fmtDuration(sec) {
+    const m = Math.max(1, Math.round(sec / 60));
+    if (m < 60) return m + ' דק׳';
+    return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' שע׳';
+  }
+
+  function fmtKm(d) {
+    const f = fmtDist(d);
+    return f.n + ' ' + f.u;
+  }
+
+  /* ----- חיפוש ----- */
+  function recents() {
+    return Data.readJSON(RECENTS_KEY) || [];
+  }
+
+  function addRecent(p) {
+    const list = recents().filter((r) => r.name !== p.name || Math.abs(r.lat - p.lat) > 1e-4);
+    list.unshift({ name: p.name, sub: p.sub || '', lat: p.lat, lon: p.lon });
+    Data.writeJSON(RECENTS_KEY, list.slice(0, 6));
+  }
+
+  function renderResults(list, isRecent) {
+    const ul = $('searchResults');
+    ul.textContent = '';
+    for (const p of list) {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const name = document.createElement('b');
+      name.textContent = p.name;
+      name.dir = 'auto';
+      btn.appendChild(name);
+      const sub = document.createElement('span');
+      sub.textContent = p.sub || '';
+      sub.dir = 'auto';
+      if (isRecent) {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = 'יעד קודם';
+        btn.appendChild(tag);
+      }
+      if (p.sub) btn.appendChild(sub);
+      btn.onclick = () => chooseDest(p);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    }
+  }
+
+  function showRecents() {
+    const list = recents();
+    renderResults(list, true);
+    $('searchHint').textContent = list.length ? 'בחר יעד קודם, או הקלד יעד חדש.' : 'הקלד כתובת, עיר או שם מקום.';
+  }
+
+  function openSearch() {
+    $('searchInput').value = '';
+    showRecents();
+    $('sheetSearch').hidden = false;
+    setTimeout(() => $('searchInput').focus(), 60);
+  }
+
+  function runSearch(full) {
+    const q = $('searchInput').value;
+    if (q.trim().length < 2) {
+      showRecents();
+      return;
+    }
+    const seq = ++searchSeq;
+    $('searchHint').textContent = 'מחפש…';
+    Route.search(q, lastFix, full)
+      .then((list) => {
+        if (seq !== searchSeq) return;
+        renderResults(list, false);
+        $('searchHint').textContent = list.length ? '' : 'לא נמצאו תוצאות. נסה ניסוח אחר, או לחץ "חפש" במקלדת לחיפוש רחב יותר.';
+      })
+      .catch(() => {
+        if (seq !== searchSeq) return;
+        $('searchHint').textContent = 'החיפוש לא זמין כרגע. בדוק את החיבור לאינטרנט ונסה שוב.';
+      });
+  }
+
+  /* ----- בחירת מסלול ----- */
+  function origin() {
+    if (lastFix) return { lat: lastFix.lat, lon: lastFix.lon };
+    const c = map.getCenter();
+    return { lat: c.lat, lon: c.lng };
+  }
+
+  function chooseDest(p) {
+    $('sheetSearch').hidden = true;
+    $('searchInput').blur();
+    addRecent(p);
+    nav.dest = p;
+    if (!lastFix) toast('אין עדיין מיקום — המסלול מחושב ממרכז המפה.');
+    else toast('מחשב מסלול…');
+    const moving = lastFix && lastFix.speed >= Geo.MIN_MOVING && lastFix.heading != null;
+    Route.routes(origin(), p, moving ? lastFix.heading : null)
+      .then((list) => {
+        nav.routes = list.slice(0, 3).map((r) => {
+          const route = Nav.prepareRoute(r);
+          route.cams = Nav.camsOnRoute(route, dbCams);
+          return route;
+        });
+        nav.sel = 0;
+        showRoutePreview();
+      })
+      .catch(() => toast('לא הצלחנו לחשב מסלול. השרת עמוס או שאין חיבור — נסה שוב בעוד רגע.'));
+  }
+
+  function fitRoute(bottomPad) {
+    const r = nav.routes[nav.sel];
+    if (!r) return;
+    let w = 180, s = 90, e = -180, n = -90;
+    for (const c of r.coords) {
+      if (c.lon < w) w = c.lon;
+      if (c.lon > e) e = c.lon;
+      if (c.lat < s) s = c.lat;
+      if (c.lat > n) n = c.lat;
+    }
+    map.fitBounds([[w, s], [e, n]], {
+      padding: { top: 120, bottom: bottomPad, left: 48, right: 48 },
+      pitch: 0,
+      bearing: 0,
+      duration: 700,
+    });
+  }
+
+  function renderRouteList() {
+    const box = $('routeList');
+    box.textContent = '';
+    const minCams = Math.min.apply(null, nav.routes.map((r) => r.cams.length));
+    nav.routes.forEach((r, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(i === nav.sel));
+      const time = document.createElement('span');
+      time.className = 'r-time';
+      time.textContent = fmtDuration(r.duration);
+      const dist = document.createElement('span');
+      dist.className = 'r-dist';
+      dist.textContent = fmtKm(r.distance);
+      const note = document.createElement('span');
+      note.className = 'r-note';
+      const cams = document.createElement('b');
+      const n = r.cams.length;
+      cams.textContent = n === 0 ? 'ללא מצלמות ידועות' : n === 1 ? 'מצלמה אחת בדרך' : n + ' מצלמות בדרך';
+      if (n === 0) cams.className = 'good';
+      note.appendChild(cams);
+      const tags = [];
+      if (i === 0 && nav.routes.length > 1) tags.push('המהיר ביותר');
+      if (i > 0 && n === minCams && n < nav.routes[0].cams.length) tags.push('הכי מעט מצלמות');
+      if (tags.length) note.appendChild(document.createTextNode(' · ' + tags.join(' · ')));
+      btn.appendChild(time);
+      btn.appendChild(dist);
+      btn.appendChild(note);
+      btn.onclick = () => {
+        nav.sel = i;
+        drawRoutes();
+        renderRouteList();
+        fitRoute($('sheetRoute').firstElementChild.offsetHeight + 24);
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function showRoutePreview() {
+    const p = nav.dest;
+    following = false;
+    $('routeDest').textContent = p.name;
+    $('routeDestSub').textContent = p.sub || '';
+    if (destMarker) destMarker.remove();
+    const el = document.createElement('div');
+    el.className = 'dest-pin';
+    el.innerHTML = '<svg viewBox="0 0 24 24"><path fill="#ff4d3d" stroke="#fff" stroke-width="1.500" d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.500" fill="#fff"/></svg>';
+    destMarker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lon, p.lat]).addTo(map);
+    drawRoutes();
+    renderRouteList();
+    $('sheetRoute').hidden = false;
+    fitRoute($('sheetRoute').firstElementChild.offsetHeight + 24);
+  }
+
+  function clearRoute() {
+    nav.routes = [];
+    nav.dest = null;
+    drawRoutes();
+    if (destMarker) destMarker.remove();
+    destMarker = null;
+  }
+
+  /* ----- נסיעה ----- */
+  const TURN_PATHS = {
+    straight: '<path d="M12 20V5"/><path d="M6.500 10.500 12 5l5.500 5.500"/>',
+    turn: '<path d="M7 20v-7a3 3 0 0 1 3-3h8"/><path d="M14.500 6.500 18 10l-3.500 3.500"/>',
+    slight: '<path d="M9 20v-6l7-7"/><path d="M11 7h5v5"/>',
+    sharp: '<path d="M8 20V6l8 8"/><path d="M16 9v5h-5"/>',
+    uturn: '<path d="M7 20V9.500a4 4 0 0 1 8 0V17"/><path d="M11.500 13.500 15 17l3.500-3.500"/>',
+    arrive: '<path d="M7 21V4"/><path d="M7 5h10l-2 3.500 2 3.500H7"/>',
+  };
+
+  function turnIcon(icon) {
+    if (icon.kind === 'roundabout') {
+      const num = icon.exit ? '<text x="12" y="14.200" text-anchor="middle">' + Number(icon.exit) + '</text>' : '';
+      return '<svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="6"/><path d="M12 21v-4"/>' + num + '</svg>';
+    }
+    const body = TURN_PATHS[icon.kind] || TURN_PATHS.straight;
+    const flip = icon.side === 'left' ? ' transform="translate(24 0) scale(-1 1)"' : '';
+    return '<svg viewBox="0 0 24 24"><g' + flip + '>' + body + '</g></svg>';
+  }
+
+  function renderNav(prog) {
+    const next = prog.next;
+    const f = fmtDist(next ? prog.distToNext : prog.remainDist);
+    $('turnDist').textContent = f.n;
+    $('turnUnit').textContent = f.u;
+    $('turnText').textContent = next ? next.text : 'המשך ישר';
+    $('turnIcon').innerHTML = turnIcon(next ? next.icon : { kind: 'straight' });
+    const eta = new Date(Date.now() + prog.remainTime * 1000);
+    $('navEta').textContent = eta.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    $('navSub').textContent = fmtDuration(prog.remainTime) + ' · ' + fmtKm(prog.remainDist);
+  }
+
+  function setNavUi(on) {
+    document.querySelector('.top').classList.toggle('nav', on);
+    $('turn').hidden = !on;
+    $('navInfo').hidden = !on;
+    $('btnSearch').hidden = on || !started;
+  }
+
+  function startNav(simulate) {
+    const route = nav.routes[nav.sel];
+    if (!route) return;
+    $('sheetRoute').hidden = true;
+    nav.routes = [route];
+    nav.sel = 0;
+    nav.active = true;
+    nav.guide = new Nav.Guide(route);
+    following = true;
+    userZoom = null;
+    $('btnCenter').hidden = true;
+    drawRoutes();
+    setNavUi(true);
+    renderNav(Nav.progress(route, 0));
+    keepAwake();
+    say('מתחילים בניווט אל ' + nav.dest.name);
+    if (simulate) startSim(route);
+    else if (lastFix) onFix(Object.assign({}, lastFix, { time: Date.now() }));
+    else startGps();
+  }
+
+  function stopSim() {
+    if (nav.sim) clearInterval(nav.sim);
+    nav.sim = null;
+  }
+
+  function endNav(arrived) {
+    const wasSim = !!nav.sim;
+    stopSim();
+    nav.active = false;
+    nav.guide = null;
+    clearRoute();
+    setNavUi(false);
+    toast(arrived ? 'הגעת ליעד. נסיעה טובה הלאה!' : 'הניווט הסתיים.');
+    if (wasSim) {
+      // אחרי שהעדכון הנוכחי מסתיים: מנקים את נתוני הניסיון וחוזרים למיקום האמיתי
+      setTimeout(() => {
+        engine.reset();
+        prevPos = null;
+        heading = null;
+        lastFix = null;
+        renderAlert(null);
+        renderSpeed(0, null);
+        $('where').hidden = true;
+        startGps();
+      }, 0);
+    }
+  }
+
+  /** נסיעת ניסיון לאורך המסלול, במהירות כפולה, כדי לראות ולשמוע את ההוראות בלי לנסוע */
+  function startSim(route) {
+    stopGps();
+    if (demoTimer) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+    }
+    engine.reset();
+    let s = 0;
+    nav.sim = setInterval(() => {
+      if (!nav.active) {
+        stopSim();
+        return;
+      }
+      const cur = route.steps[Nav.progress(route, s).stepIdx];
+      const v = Math.min(30, Math.max(6, cur ? cur.length / Math.max(1, cur.duration) : 14));
+      s += v * 0.5;
+      const p = Nav.pointAt(route, s);
+      onFix({ lat: p.lat, lon: p.lon, speed: v, heading: p.bearing, time: Date.now() });
+    }, 250);
+  }
+
+  function reroute(fix) {
+    const now = Date.now();
+    if (nav.busy || now - nav.rerouteAt < 10000 || !nav.dest) return;
+    nav.busy = true;
+    nav.rerouteAt = now;
+    toast('סטית מהמסלול — מחשב מסלול מחדש');
+    say('מחשב מסלול מחדש');
+    const moving = fix.speed >= Geo.MIN_MOVING && fix.heading != null;
+    Route.routes(fix, nav.dest, moving ? fix.heading : null)
+      .then((list) => {
+        if (!nav.active) return;
+        const route = Nav.prepareRoute(list[0]);
+        route.cams = Nav.camsOnRoute(route, dbCams);
+        nav.routes = [route];
+        nav.sel = 0;
+        nav.guide = new Nav.Guide(route);
+        drawRoutes();
+      })
+      .catch(() => toast('לא הצלחנו לחשב מסלול חדש. ממשיכים לנסות.'))
+      .finally(() => { nav.busy = false; });
+  }
+
+  /** עדכון ניווט בכל קריאת מיקום. מחזיר את המיקום המוצמד למסלול, לתצוגה מדויקת יותר */
+  function navTick(fix) {
+    const r = nav.guide && nav.guide.update(fix);
+    if (!r) return fix;
+    if (r.speak) say(r.speak);
+    renderNav(r.prog);
+    if (r.arrived) {
+      endNav(true);
+      return fix;
+    }
+    if (r.offRoute && !nav.sim) reroute(fix);
+    if (r.onRoute && r.snap.dist <= 35) {
+      const useRoad = fix.speed >= Geo.MIN_MOVING && r.snap.bearing != null;
+      return Object.assign({}, fix, { lat: r.snap.lat, lon: r.snap.lon, heading: useRoad ? r.snap.bearing : fix.heading });
+    }
+    return fix;
+  }
+
   /* ---------------- ממשק ---------------- */
   function toast(text) {
     const el = $('toast');
@@ -745,6 +1133,36 @@
     };
     $('btnDemo').onclick = startDemo;
     $('btnAllowLoc').onclick = requestLocation;
+
+    $('btnSearch').onclick = openSearch;
+    $('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runSearch(false), 350);
+    });
+    $('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      runSearch(true);
+    });
+    $('btnGo').onclick = () => startNav(false);
+    $('btnSim').onclick = () => startNav(true);
+    $('btnCancelRoute').onclick = () => {
+      $('sheetRoute').hidden = true;
+      clearRoute();
+      following = true;
+      if (lastFix) followCamera(lastFix, false);
+    };
+    $('btnEndNav').onclick = () => endNav(false);
+    $('btnOverview').onclick = () => {
+      following = false;
+      $('btnCenter').hidden = false;
+      fitRoute($('bottom').offsetHeight + 40);
+    };
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--bottom-h', $('bottom').offsetHeight + 'px');
+      }).observe($('bottom'));
+    }
     $('status').onclick = () => {
       if ($('status').classList.contains('tap')) showLocation('denied');
     };

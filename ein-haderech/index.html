@@ -16,13 +16,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <div id="map" aria-label="מפת כבישים"></div>
 
   <!-- פס עליון: מצב רגיל או התרעה -->
   <header class="top">
+    <button class="search" id="btnSearch" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 0 1 5.600 11.200l5.100 5.100-1.400 1.400-5.100-5.100A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+      <span>לאן נוסעים?</span>
+    </button>
+
+    <div id="turn" class="turn" hidden role="status" aria-live="polite">
+      <div class="turn-icon" id="turnIcon" aria-hidden="true"></div>
+      <div class="turn-body">
+        <div class="turn-dist"><bdi id="turnDist">0</bdi> <small id="turnUnit">מ׳</small></div>
+        <div class="turn-text" id="turnText" dir="auto"></div>
+      </div>
+    </div>
+
     <div id="status" class="status" role="status" aria-live="polite">
       <span class="status-dot" id="statusDot"></span>
       <span id="statusText">טוען את מאגר המצלמות…</span>
@@ -39,6 +52,7 @@
     </div>
   </header>
 
+  <div class="bottom" id="bottom">
   <!-- כפתורים צפים על המפה -->
   <div class="fabs">
     <button class="fab" id="btnCenter" aria-label="חזור למיקום שלי" hidden>
@@ -51,6 +65,18 @@
     <button class="fab" id="btnSettings" aria-label="הגדרות">
       <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
     </button>
+  </div>
+
+  <!-- פרטי הנסיעה בזמן ניווט -->
+  <div class="navinfo" id="navInfo" hidden>
+    <div class="navinfo-main">
+      <span class="navinfo-eta"><bdi id="navEta">--:--</bdi></span>
+      <span class="navinfo-sub" id="navSub"></span>
+    </div>
+    <button class="navinfo-btn" id="btnOverview" aria-label="הצג את כל המסלול">
+      <svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>
+    </button>
+    <button class="navinfo-end" id="btnEndNav">סיום</button>
   </div>
 
   <!-- היכן אני: שם הרחוב והיישוב -->
@@ -73,6 +99,8 @@
       דווח
     </button>
   </footer>
+
+  </div>
 
   <!-- מסך פתיחה -->
   <section class="welcome" id="welcome">
@@ -107,6 +135,35 @@
         <li>חזור לכאן ולחץ שוב על הכפתור. במחשב: לחץ על סמל המנעול ליד כתובת האתר ואפשר מיקום.</li>
       </ol>
       <button class="ghost" data-close>לא עכשיו</button>
+    </div>
+  </section>
+
+  <!-- חיפוש יעד -->
+  <section class="sheet full" id="sheetSearch" hidden aria-label="חיפוש יעד">
+    <div class="sheet-panel search-panel">
+      <form class="search-row" id="searchForm" autocomplete="off">
+        <input id="searchInput" type="search" dir="auto" enterkeyhint="search" placeholder="כתובת, עיר או שם מקום" aria-label="לאן נוסעים?">
+        <button type="button" class="ghost small" data-close>סגור</button>
+      </form>
+      <p class="hint" id="searchHint">הקלד לפחות שתי אותיות.</p>
+      <ul class="results" id="searchResults"></ul>
+    </div>
+  </section>
+
+  <!-- בחירת מסלול -->
+  <section class="sheet clear" id="sheetRoute" hidden aria-label="בחירת מסלול">
+    <div class="sheet-panel">
+      <div>
+        <h2 id="routeDest" dir="auto"></h2>
+        <p class="hint" id="routeDestSub" dir="auto"></p>
+      </div>
+      <div class="routes" id="routeList"></div>
+      <button class="primary" id="btnGo">התחל ניווט</button>
+      <div class="two">
+        <button class="ghost" id="btnSim">נסיעת ניסיון</button>
+        <button class="ghost" id="btnCancelRoute">ביטול</button>
+      </div>
+      <p class="legal">המסלול מחושב לפי הכבישים בלבד, בלי נתוני פקקים. ציית תמיד לתמרורים ולתנאי הדרך.</p>
     </div>
   </section>
 
@@ -177,8 +234,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/geo.js?v=6"></script>
-  <script src="js/data.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/geo.js?v=7"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/nav.js?v=7"></script>
+  <script src="js/route.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
