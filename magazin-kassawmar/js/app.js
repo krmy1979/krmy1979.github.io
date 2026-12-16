@@ -138,6 +138,18 @@
       });
       return h;
     },
+    cat: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<path d="M112 128 L120 44 L182 92 Z" ' + W + '/><path d="M288 128 L280 44 L218 92 Z" ' + W + '/>' +
+        '<ellipse cx="200" cy="150" rx="98" ry="78" ' + W + '/>' +
+        '<ellipse cx="162" cy="138" rx="11" ry="15" fill="#000" fill-opacity=".35"/><ellipse cx="238" cy="138" rx="11" ry="15" fill="#000" fill-opacity=".35"/>' +
+        '<path d="M190 168 L210 168 L200 180 Z" fill="#000" fill-opacity=".3"/>' +
+        '<path d="M176 196 L176 236 C176 268 224 268 224 236 L224 196 Z" ' + W + ' opacity=".85"/>';
+      [[188, 212], [200, 212], [212, 212], [188, 226], [200, 226], [212, 226], [194, 240], [206, 240]].forEach(function (d) {
+        h += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="3" fill="#000" fill-opacity=".28"/>';
+      });
+      return h + '<path d="M96 160 H52 M98 176 L56 188 M304 160 H348 M302 176 L344 188" ' + S + ' stroke-width="4" opacity=".7"/>';
+    },
     tongue: function () {
       return '<circle cx="240" cy="330" r="180" ' + W + ' opacity=".12"/>' +
         '<ellipse cx="240" cy="218" rx="78" ry="54" ' + W + '/>' +
