@@ -150,6 +150,17 @@
       });
       return h + '<path d="M96 160 H52 M98 176 L56 188 M304 160 H348 M302 176 L344 188" ' + S + ' stroke-width="4" opacity=".7"/>';
     },
+    beak: function () {
+      var h = '<circle cx="250" cy="150" r="130" ' + W + ' opacity=".12"/>' +
+        '<rect x="40" y="0" width="70" height="300" ' + W + ' opacity=".9"/>' +
+        '<path d="M60 40 V90 M88 120 V190 M62 220 V270" stroke="#000" stroke-opacity=".18" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+        '<path d="M300 300 C290 240 262 200 236 176 L290 120 C340 170 362 240 360 300 Z" ' + W + ' opacity=".85"/>' +
+        '<path d="M268 92 C300 60 340 56 366 70 C340 80 322 96 312 118 Z" ' + W + ' opacity=".8"/>' +
+        '<circle cx="258" cy="138" r="52" ' + W + '/>' +
+        '<path d="M214 118 L114 142 L216 158 Z" ' + W + '/>' +
+        '<circle cx="246" cy="128" r="9" fill="#000" fill-opacity=".35"/>';
+      return h + '<path d="M128 96 L146 112 M124 190 L144 174 M136 142 H150" ' + S + ' stroke-width="5" opacity=".75"/>';
+    },
     tongue: function () {
       return '<circle cx="240" cy="330" r="180" ' + W + ' opacity=".12"/>' +
         '<ellipse cx="240" cy="218" rx="78" ry="54" ' + W + '/>' +
