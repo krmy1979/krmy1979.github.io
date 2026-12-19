@@ -170,6 +170,16 @@
         '<circle cx="120" cy="102" r="4" fill="#000" fill-opacity=".4"/>';
       return h + '<path d="M150 200 C190 190 230 214 270 236 M196 236 C226 232 250 246 276 262 M330 232 L344 246" ' + S + ' stroke-width="4" opacity=".6"/>';
     },
+    glass: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M40 250 C120 150 250 90 372 78 C330 170 220 250 60 270 Z" ' + W + ' opacity=".16"/>' +
+        '<path d="M150 196 C112 214 96 240 104 262 M250 196 C288 214 304 240 296 262 M160 128 C128 112 110 92 108 70 M240 128 C272 112 290 92 292 70" ' + S + ' stroke-width="12" opacity=".5"/>' +
+        '<ellipse cx="200" cy="158" rx="64" ry="78" ' + W + ' opacity=".3"/>' +
+        '<ellipse cx="200" cy="158" rx="64" ry="78" ' + S + ' stroke-width="4"/>' +
+        '<circle cx="172" cy="88" r="14" ' + W + '/><circle cx="228" cy="88" r="14" ' + W + '/>' +
+        '<path d="M166 168 C176 140 228 140 236 168 C240 196 216 206 198 198 C182 206 160 194 166 168 Z" ' + W + '/>';
+      return h + '<circle cx="200" cy="124" r="9" ' + W + ' opacity=".8"/>';
+    },
     tongue: function () {
       return '<circle cx="240" cy="330" r="180" ' + W + ' opacity=".12"/>' +
         '<ellipse cx="240" cy="218" rx="78" ry="54" ' + W + '/>' +
