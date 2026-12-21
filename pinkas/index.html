@@ -135,6 +135,20 @@ textarea.f{resize:vertical;min-height:96px;line-height:1.6}
 .toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:30;background:var(--ink);color:var(--paper);
   border-radius:12px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);animation:in .2s ease-out;font-size:15px}
 .toast button{color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+.veil.full{align-items:stretch;background:var(--paper);animation:fade .15s ease-out}
+.veil.full .sheet{max-width:760px;width:100%;height:100%;max-height:none;border-radius:0;animation:none;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.bar{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;align-items:center;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.bar .ttl{flex:1;text-align:center;font-size:14px;color:var(--ink3)}
+.big{display:block;width:100%;border:0;background:none;outline:none;resize:none;overflow:hidden;padding:8px 0;border-radius:0}
+.big:focus-visible{outline:none}
+.big::placeholder{color:var(--ink3)}
+.big.t{font-family:var(--head);font-weight:700;font-size:24px;line-height:1.35}
+.big.b{font-size:18px;line-height:1.7}
+.big.nb{min-height:45vh}
+textarea.f.auto{resize:none;overflow:hidden}
+.opts{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
 .veil2{z-index:25}
 .lockd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}
 .lockd b{margin:0}
@@ -423,9 +437,12 @@ function vNotes(m){
 
 /* ---------- חלונות ---------- */
 let lastFocus=null;
-function sheet(build){closeSheet(true);lastFocus=document.activeElement;
+function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px';}
+function sheet(build,full){closeSheet(true);lastFocus=document.activeElement;
+  const tz=document.querySelector('.toast');if(tz)tz.remove();
   const s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});build(s);
-  const v=h('div',{class:'veil',onclick:e=>{if(e.target===v)closeSheet();}},s);$('layer').append(v);
+  const v=h('div',{class:'veil'+(full?' full':''),onclick:e=>{if(e.target===v&&!full)closeSheet();}},s);$('layer').append(v);
+  for(const t of s.querySelectorAll('textarea.big,textarea.auto')){t.addEventListener('input',()=>grow(t));grow(t);}
   const f=s.querySelector('[data-focus]');if(f)f.focus();}
 function closeSheet(keep){const v=document.querySelector('.veil');if(v)v.remove();if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('.veil2'))closeCode();else closeSheet();}});
@@ -433,53 +450,60 @@ function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.i
 
 function openEdit(id){const it=S.items.get(id);if(!it)return;
   if(it.locked&&!S.open.has(id)){codePrompt('ask',()=>openEdit(id));return;}
-  const o=it.locked?S.open.get(id):null, T0=o?o.title:it.title, B0=o?o.body:it.body;
+  const o=it.locked?S.open.get(id):null, T0=o?o.title:it.title, B0=o?o.body:it.body, isNote=it.type==='note';
   sheet(s=>{
-    const title=h('input',{class:'f',dir:'auto',value:T0||'','data-focus':T0?null:'1'});
+    const tl=isNote?'כותרת':it.type==='recipe'?'שם המתכון':'מה צריך לזכור', bl=isNote?'כתוב כאן…':'הערות (לא חובה)';
+    const title=h('textarea',{class:'big t',dir:'auto',rows:1,value:T0||'',placeholder:tl,'aria-label':tl,'data-focus':(T0||B0)?null:'1'});
+    const body=h('textarea',{class:'big b'+(isNote?' nb':''),dir:'auto',rows:2,value:B0||'',placeholder:bl,'aria-label':isNote?'תוכן הפתק':'הערות'});
+    title.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();body.focus();}});
     const err=h('div',{class:'err',role:'alert'});
-    s.append(h('h3',null,'עריכת '+TYPES[it.type]),field(it.type==='note'?'כותרת (לא חובה)':it.type==='recipe'?'שם המתכון':'מה צריך לזכור',title),err);
-    let due,body,page,ing,steps,color=it.color||1,pin=!!it.pin,lockOn=!!it.locked;
-    if(it.type==='task'||it.type==='reminder'){due=h('input',{class:'f',type:'datetime-local',value:toLocalInput(it.due)});
-      s.append(field(it.type==='task'?'עד מתי (לא חובה)':'מתי להזכיר',due));}
-    if(it.type==='recipe'){ing=h('textarea',{class:'f',dir:'auto',rows:6,value:it.ing||'',placeholder:'2 כוסות קמח\n3 ביצים'});
-      steps=h('textarea',{class:'f',dir:'auto',rows:6,value:it.steps||'',placeholder:'לערבב את היבשים\nלהוסיף ביצים'});
-      s.append(field('מצרכים — כל מצרך בשורה',ing),field('אופן ההכנה — כל שלב בשורה',steps));}
-    body=h('textarea',{class:'f',dir:'auto',rows:it.type==='note'?7:3,value:B0||''});
-    s.append(field(it.type==='note'?'מה לזכור':'הערות (לא חובה)',body));
-    if(it.type==='note'){page=h('select',{class:'f'},S.pages.map(p=>h('option',{value:p,selected:(it.page||S.pages[0])===p},p)));
-      s.append(field('באיזה דף',page));
-      const sw=h('div',{class:'swatches',role:'group','aria-label':'צבע הפתק'});
-      const draw=()=>{sw.textContent='';for(let c=1;c<=5;c++)sw.append(h('button',{type:'button',class:'sw c'+c,'aria-pressed':String(color===c),'aria-label':'צבע '+c,onclick:()=>{color=c;draw();}}));};draw();
-      const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
-      const lockB=h('button',{type:'button',class:'chip','aria-pressed':String(lockOn),onclick:()=>{
-        if(!lockOn&&!canLock()){err.textContent='הדפדפן הזה לא תומך בנעילה.';return;}
-        lockOn=!lockOn;lockB.setAttribute('aria-pressed',String(lockOn));}},'נעל בקוד');
-      s.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap'},pinB,lockB));}
-    const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
-    s.append(h('div',{class:'actions'},h('button',{class:'btn',onclick:()=>{
-        const t=title.value.trim(), b=body.value.trim();
-        if(!t&&!(it.type==='note'&&b)){err.textContent=it.type==='note'?'כתוב כותרת או תוכן לפתק.':'חסר שם. כתוב כמה מילים ונסה שוב.';title.focus();return;}
+    let due,page,ing,steps,color=it.color||1,pin=!!it.pin,lockOn=!!it.locked,dirty=false;
+    s.addEventListener('input',()=>{dirty=true;});
+    const doSave=()=>{
+        const t=title.value.replace(/\s*\n\s*/g,' ').trim(), b=body.value.trim();
+        if(!t&&!(isNote&&b)){err.textContent=isNote?'כתוב כותרת או תוכן לפתק.':'חסר שם. כתוב כמה מילים ונסה שוב.';title.focus();return;}
         const d=Object.assign({},it,{title:t,body:b,updated:Date.now()});
         if(due)d.due=due.value?new Date(due.value).toISOString():null;
         if(ing){d.ing=ing.value;d.steps=steps.value;}
         if(page){d.page=page.value;d.color=color;d.pin=pin;}
-        if(it.type!=='note'||!lockOn){if(d.locked){delete d.locked;delete d.enc;S.open.delete(id);}closeSheet();save(id,d);return;}
+        if(!isNote||!lockOn){if(d.locked){delete d.locked;delete d.enc;S.open.delete(id);}closeSheet();save(id,d);return;}
         const fin=async()=>{try{const e=await encObj(S.key,{title:t,body:b});
             S.open.set(id,{title:t,body:b});closeSheet();save(id,Object.assign(d,{title:'',body:'',locked:true,enc:e}));
             if(!it.locked)toast('הפתק ננעל בקוד');}
           catch(x){err.textContent='לא הצלחתי לנעול את הפתק. נסה שוב.';}};
-        if(S.key)fin(); else codePrompt(S.lock?'ask':'set',fin);}},'שמור'),
-      h('button',{class:'btn ghost',type:'button',onclick:()=>closeSheet()},'ביטול'),h('span',{class:'sp'}),del));
-  });}
+        if(S.key)fin(); else codePrompt(S.lock?'ask':'set',fin);};
+    const back=h('button',{class:'btn ghost',type:'button',onclick:()=>{
+      if(dirty&&!back.dataset.sure){back.dataset.sure='1';back.textContent='לצאת בלי לשמור?';return;}closeSheet();}},'סגור');
+    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:doSave},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),back),title,err);
+    if(it.type==='recipe'){ing=h('textarea',{class:'f auto',dir:'auto',rows:4,value:it.ing||'',placeholder:'2 כוסות קמח\n3 ביצים'});
+      steps=h('textarea',{class:'f auto',dir:'auto',rows:4,value:it.steps||'',placeholder:'לערבב את היבשים\nלהוסיף ביצים'});
+      s.append(field('מצרכים — כל מצרך בשורה',ing),field('אופן ההכנה — כל שלב בשורה',steps),h('label',null,'הערות'));}
+    s.append(body);
+    const opts=h('div',{class:'opts'});
+    if(it.type==='task'||it.type==='reminder'){due=h('input',{class:'f',type:'datetime-local',value:toLocalInput(it.due)});
+      opts.append(field(it.type==='task'?'עד מתי (לא חובה)':'מתי להזכיר',due));}
+    if(isNote){page=h('select',{class:'f'},S.pages.map(p=>h('option',{value:p,selected:(it.page||S.pages[0])===p},p)));
+      opts.append(field('באיזה דף',page));
+      const sw=h('div',{class:'swatches',role:'group','aria-label':'צבע הפתק'});
+      const draw=()=>{sw.textContent='';for(let c=1;c<=5;c++)sw.append(h('button',{type:'button',class:'sw c'+c,'aria-pressed':String(color===c),'aria-label':'צבע '+c,onclick:()=>{color=c;dirty=true;draw();}}));};draw();
+      const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;dirty=true;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
+      const lockB=h('button',{type:'button',class:'chip','aria-pressed':String(lockOn),onclick:()=>{
+        if(!lockOn&&!canLock()){err.textContent='הדפדפן הזה לא תומך בנעילה.';return;}
+        lockOn=!lockOn;dirty=true;lockB.setAttribute('aria-pressed',String(lockOn));}},'נעל בקוד');
+      opts.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap'},pinB,lockB));}
+    const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
+    opts.append(h('div',{class:'actions'},h('span',{class:'sp'}),del));
+    s.append(opts);
+  },true);}
 function openRecipe(id){const it=S.items.get(id);if(!it)return;
   if(!lines(it.ing).length&&!lines(it.steps).length)return openEdit(id);
-  sheet(s=>{s.append(h('h3',{dir:'auto'},it.title));
+  sheet(s=>{s.append(h('div',{class:'bar'},h('button',{class:'btn','data-focus':'1',onclick:()=>closeSheet()},'סגור'),h('span',{class:'ttl'},'מתכון'),h('button',{class:'btn ghost',onclick:()=>openEdit(id)},'עריכה')),h('h3',{dir:'auto'},it.title));
     if(lines(it.ing).length)s.append(h('label',null,'מצרכים — סמן מה שכבר בפנים'),h('ul',{class:'ing'},lines(it.ing).map(l=>{
       const li=h('li',null);const b=h('button',{class:'check',role:'checkbox','aria-checked':'false','aria-label':l,onclick:()=>{const on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));li.classList.toggle('done',on);}},h('i'));
       li.append(b,h('span',{dir:'auto'},l));return li;})));
     if(lines(it.steps).length)s.append(h('label',null,'אופן ההכנה'),h('ol',{class:'steps'},lines(it.steps).map(l=>h('li',{dir:'auto'},l))));
     if(it.body)s.append(h('label',null,'הערות'),h('div',{dir:'auto',style:'white-space:pre-wrap'},it.body));
-    s.append(h('div',{class:'actions'},h('button',{class:'btn','data-focus':'1',onclick:()=>closeSheet()},'סגור'),h('button',{class:'btn ghost',onclick:()=>openEdit(id)},'עריכה')));});}
+  },true);}
 function openNewPage(){sheet(s=>{const name=h('input',{class:'f',dir:'auto','data-focus':'1',placeholder:'לדוגמה: רכב, ילדים, רעיונות',maxLength:24});const err=h('div',{class:'err',role:'alert'});
   const go=()=>{const v=name.value.trim();if(!v){err.textContent='תן לדף שם קצר.';return;}if(S.pages.includes(v)){err.textContent='כבר יש דף בשם הזה.';return;}
     S.pages=S.pages.concat(v);S.page=v;closeSheet();savePages();};
