@@ -257,6 +257,14 @@
       [[285,52,6],[312,78,5],[300,30,4],[338,55,5],[330,104,4],[355,88,3]].forEach(function (g) { h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" ' + W + ' opacity=".8"/>'; });
       return h;
     },
+    gift: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="115" y="140" width="170" height="110" rx="8" ' + W + '/>' +
+        '<rect x="100" y="105" width="200" height="40" rx="8" ' + W + ' opacity=".8"/>' +
+        '<rect x="188" y="105" width="24" height="145" fill="#000" fill-opacity=".18"/>' +
+        '<path d="M200 105 C170 50 115 70 200 105 C285 70 230 50 200 105 Z" ' + S + ' stroke-width="9"/>' +
+        '<circle cx="80" cy="70" r="10" ' + W + ' opacity=".6"/><circle cx="330" cy="75" r="14" ' + W + ' opacity=".6"/><circle cx="340" cy="220" r="8" ' + W + ' opacity=".5"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
