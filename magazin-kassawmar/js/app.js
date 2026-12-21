@@ -247,6 +247,16 @@
         '<g transform="rotate(-35 200 150)"><circle cx="150" cy="150" r="58" ' + W + '/><circle cx="250" cy="150" r="58" ' + W + '/><rect x="150" y="108" width="100" height="84" ' + W + '/></g>' +
         '<circle cx="85" cy="85" r="12" ' + W + ' opacity=".6"/><circle cx="320" cy="215" r="16" ' + W + ' opacity=".6"/><circle cx="330" cy="80" r="9" ' + W + ' opacity=".5"/>';
     },
+    salt: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<g transform="rotate(35 200 150)">' +
+        '<path d="M160 120 h80 l12 120 a14 14 0 0 1 -14 14 h-76 a14 14 0 0 1 -14 -14 Z" ' + W + '/>' +
+        '<path d="M158 108 a42 42 0 0 1 84 0 Z" ' + W + ' opacity=".8"/>' +
+        '<circle cx="185" cy="88" r="4" fill="#000" fill-opacity=".25"/><circle cx="200" cy="80" r="4" fill="#000" fill-opacity=".25"/><circle cx="215" cy="88" r="4" fill="#000" fill-opacity=".25"/>' +
+        '</g>';
+      [[285,52,6],[312,78,5],[300,30,4],[338,55,5],[330,104,4],[355,88,3]].forEach(function (g) { h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" ' + W + ' opacity=".8"/>'; });
+      return h;
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
