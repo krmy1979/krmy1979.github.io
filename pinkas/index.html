@@ -135,6 +135,12 @@ textarea.f{resize:vertical;min-height:96px;line-height:1.6}
 .toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);z-index:30;background:var(--ink);color:var(--paper);
   border-radius:12px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);animation:in .2s ease-out;font-size:15px}
 .toast button{color:inherit;font-weight:700;text-decoration:underline;min-height:32px}
+.veil2{z-index:25}
+.lockd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}
+.lockd b{margin:0}
+.note .lkm{position:absolute;inset-block-end:10px;inset-inline-end:10px;color:var(--ink2);display:flex}
+.note .lkm svg{width:16px;height:16px}
+.lnk{color:var(--ink2);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -217,15 +223,16 @@ function fmtDue(iso){ if(!iso)return ''; const d=new Date(iso), n=new Date();
 const toLocalInput=iso=>{if(!iso)return '';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());};
 
 /* ---------- אחסון ---------- */
-const S={items:new Map(),pages:['כללי'],mode:'loading',slow:false,tab:'today',page:null,forced:null,showDone:false};
+const S={items:new Map(),pages:['כללי'],mode:'loading',slow:false,tab:'today',page:null,forced:null,showDone:false,lock:null,key:null,open:new Map()};
 let col=null; const chains={}; const LS='pinkas-v1';
-function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({items:[...S.items],pages:S.pages}));}catch(e){}}
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify({items:[...S.items],pages:S.pages,lock:S.lock}));}catch(e){}}
 function queue(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(fn).catch(()=>toast('לא הצלחתי לשמור. בדוק את החיבור ונסה שוב.'));}
 function save(id,data){S.items.set(id,data);render();
   if(col)queue(id,()=>col.doc(id).set(data)); else persistLocal();}
 function remove(id){const old=S.items.get(id);S.items.delete(id);render();
   if(col)queue(id,()=>col.doc(id).delete()); else persistLocal();
   if(old)toast('נמחק',{label:'בטל',fn:()=>save(id,old)});}
+function saveLock(){ if(col)queue('_lock',()=>S.lock?col.doc('_lock').set(Object.assign({kind:'meta'},S.lock)):col.doc('_lock').delete()); else persistLocal();}
 function savePages(){render(); if(col)queue('_pages',()=>col.doc('_pages').set({kind:'meta',names:S.pages})); else persistLocal();}
 async function init(){
   const timer=setTimeout(()=>{S.slow=true;render();},10000);
@@ -240,7 +247,7 @@ async function init(){
       col=db.collection('data/users/'+me);
       col.onSnapshot(snap=>{
         const map=new Map(); let pages=null;
-        for(const d of snap.docs){const v=d.data(); if(!v)continue; if(d.id==='_pages'){pages=v.names;continue;} map.set(d.id,Object.assign({},v));}
+        for(const d of snap.docs){const v=d.data(); if(!v)continue; if(d.id==='_pages'){pages=v.names;continue;} if(d.id==='_lock'){S.lock={salt:v.salt,check:v.check};continue;} map.set(d.id,Object.assign({},v));}
         S.items=map; if(Array.isArray(pages)&&pages.length)S.pages=pages.slice();
         if(!snap.metadata.fromCache){clearTimeout(timer);S.slow=false;}
         S.mode='cloud';render();
@@ -249,9 +256,61 @@ async function init(){
     }catch(e){col=null;}
   }
   clearTimeout(timer);S.slow=false;
-  try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.items=new Map(j.items);if(j.pages&&j.pages.length)S.pages=j.pages;}}catch(e){}
+  try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.items=new Map(j.items);if(j.pages&&j.pages.length)S.pages=j.pages;if(j.lock)S.lock=j.lock;}}catch(e){}
   S.mode='local';render();
 }
+
+/* ---------- נעילת פתקים בקוד (הצפנה במכשיר) ---------- */
+const LOCK_SVG='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const canLock=()=>!!(window.crypto&&crypto.subtle);
+const b64=buf=>{let o='';for(const x of new Uint8Array(buf))o+=String.fromCharCode(x);return btoa(o);};
+const unb=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+async function deriveKey(code,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function encObj(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return {iv:b64(iv),ct:b64(ct)};}
+async function decObj(key,e){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(e.iv)},key,unb(e.ct))));}
+async function createLock(code){const salt=crypto.getRandomValues(new Uint8Array(16)), key=await deriveKey(code,salt);
+  S.lock={salt:b64(salt),check:await encObj(key,{ok:1})};S.key=key;saveLock();}
+async function unlock(code){const key=await deriveKey(code,unb(S.lock.salt));
+  try{await decObj(key,S.lock.check);}catch(e){return false;}
+  S.key=key;S.open.clear();
+  for(const [id,v] of S.items){if(v.locked&&v.enc){try{S.open.set(id,await decObj(key,v.enc));}catch(e){}}}
+  render();return true;}
+function relock(){if(!S.key)return;S.key=null;S.open.clear();render();}
+const lockedCount=()=>[...S.items.values()].filter(v=>v.locked).length;
+function closeCode(){const v=document.querySelector('.veil2');if(v)v.remove();}
+function codePrompt(mode,onOk){closeCode();
+  const inp=()=>h('input',{class:'f',type:'password',inputMode:'numeric',autocomplete:'off',dir:'ltr',maxLength:32});
+  const a=inp(), b=inp(), err=h('div',{class:'err',role:'alert'}), s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});
+  const go=h('button',{class:'btn',type:'button'},mode==='set'?'קבע קוד':'פתח');
+  const run=async()=>{const code=a.value.trim();err.textContent='';
+    if(mode==='set'){if(code.length<4){err.textContent='הקוד צריך להיות לפחות 4 ספרות או תווים.';a.focus();return;}
+      if(code!==b.value.trim()){err.textContent='שני הקודים לא זהים. הקלד שוב.';b.focus();return;}}
+    else if(!code){a.focus();return;}
+    go.disabled=true;
+    try{ if(mode==='set')await createLock(code); else if(!(await unlock(code))){go.disabled=false;err.textContent='קוד שגוי. נסה שוב.';a.value='';a.focus();return;} }
+    catch(e){go.disabled=false;err.textContent='לא הצלחתי לנעול במכשיר הזה.';return;}
+    closeCode();onOk&&onOk();};
+  go.addEventListener('click',run);
+  for(const x of [a,b])x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
+  if(mode==='set')s.append(h('h3',null,'בחירת קוד לפתקים נעולים'),field('קוד (לפחות 4 ספרות)',a),field('הקלד את הקוד שוב',b),err,
+    h('div',{class:'notice'},'חשוב: אם תשכח את הקוד, אי אפשר יהיה לשחזר את הפתקים הנעולים. רשום אותו במקום בטוח.'));
+  else s.append(h('h3',null,'הקלד קוד'),field('הקוד של הפתקים הנעולים',a),err);
+  s.append(h('div',{class:'actions'},go,h('button',{class:'btn ghost',type:'button',onclick:closeCode},'ביטול')));
+  if(mode==='ask')s.append(h('button',{class:'lnk',type:'button',onclick:()=>forgotCode()},'שכחתי את הקוד'));
+  const v=h('div',{class:'veil veil2',onclick:e=>{if(e.target===v)closeCode();}},s);$('layer').append(v);a.focus();}
+function forgotCode(){closeCode();
+  const s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'}), n=lockedCount();
+  const del=h('button',{class:'btn danger',type:'button',onclick:()=>{
+    if(!del.dataset.sure){del.dataset.sure='1';del.textContent='בטוח? לחץ שוב — אין דרך חזרה';return;}
+    for(const [id,v] of [...S.items]){if(v.locked){S.items.delete(id);if(col)queue(id,()=>col.doc(id).delete());}}
+    S.lock=null;S.key=null;S.open.clear();saveLock();persistLocalIfLocal();closeCode();render();toast('הפתקים הנעולים נמחקו והקוד אופס');}},(n===1?'מחק פתק נעול אחד':'מחק '+n+' פתקים נעולים')+' ואפס קוד');
+  s.append(h('h3',null,'שכחת את הקוד?'),h('div',null,'הפתקים הנעולים מוצפנים עם הקוד, ולכן בלי הקוד אי אפשר לפתוח או לשחזר אותם. נסה להיזכר בקוד. אם אין ברירה, אפשר למחוק את הפתקים הנעולים ולבחור קוד חדש. שאר הפנקס לא ייפגע.'),
+    h('div',{class:'actions'},h('button',{class:'btn',type:'button',onclick:()=>codePrompt('ask')},'לנסות שוב'),h('span',{class:'sp'}),del));
+  const v=h('div',{class:'veil veil2',onclick:e=>{if(e.target===v)closeCode();}},s);$('layer').append(v);}
+function persistLocalIfLocal(){if(!col)persistLocal();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.querySelector('.veil'))relock();});
 
 /* ---------- הוספה מהירה ---------- */
 const capIn=$('capIn');
@@ -294,8 +353,12 @@ function row(it,showTag){const late=it.due&&!it.done&&new Date(it.due)<new Date(
       (it.due||showTag)&&h('span',{class:'meta'+(late?' late':'')},showTag&&h('span',{class:'tag'},TYPES[it.type]),it.due?(late?'עבר הזמן · ':'')+fmtDue(it.due):'')));}
 const list=(items,tag)=>h('div',{class:'list'},items.map(i=>row(i,tag)));
 function empty(title,text,examples){return h('div',{class:'empty'},h('b',null,title),text,examples&&h('div',null,examples.map(x=>h('code',null,x))));}
-function noteCard(n){return h('button',{class:'note c'+(n.color||1),onclick:()=>openEdit(n.id)},n.pin&&h('i',{class:'pin',title:'נעוץ'}),
-  n.title&&h('b',{dir:'auto'},n.title),n.body&&h('span',{class:'t',dir:'auto'},n.body),h('span',{class:'pg'},n.page||S.pages[0]));}
+function noteCard(n){const o=n.locked?S.open.get(n.id):null;
+  if(n.locked&&!o)return h('button',{class:'note lockd c'+(n.color||1),'aria-label':'פתק נעול — לחץ והקלד קוד',onclick:()=>openEdit(n.id)},n.pin&&h('i',{class:'pin',title:'נעוץ'}),
+    h('span',{html:LOCK_SVG}),h('b',null,'פתק נעול'),h('span',{class:'pg'},n.page||S.pages[0]));
+  const T=o?o.title:n.title, B=o?o.body:n.body;
+  return h('button',{class:'note c'+(n.color||1),onclick:()=>openEdit(n.id)},n.pin&&h('i',{class:'pin',title:'נעוץ'}),
+  T&&h('b',{dir:'auto'},T),B&&h('span',{class:'t',dir:'auto'},B),h('span',{class:'pg'},n.page||S.pages[0]),n.locked&&h('span',{class:'lkm',title:'פתק נעול בקוד',html:LOCK_SVG}));}
 const byDue=(a,b)=>(a.due?+new Date(a.due):Infinity)-(b.due?+new Date(b.due):Infinity)||b.created-a.created;
 const byNew=(a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.updated-a.updated;
 
@@ -354,6 +417,7 @@ function vNotes(m){
   const n=all('note').filter(x=>!S.page||(x.page||S.pages[0])===S.page).sort(byNew);
   if(!n.length){m.append(empty(S.page?'הדף "'+S.page+'" ריק':'אין עדיין פתקים','כאן שומרים דברים קטנים שרוצים לזכור. כתוב למעלה ולחץ "הוסף".',['מידת נעליים של הילדים','רעיון למתנה','סיסמת הווייפיי']));}
   else m.append(h('div',{class:'grid'},n.map(noteCard)));
+  if(S.key&&lockedCount())m.append(h('button',{class:'more',onclick:()=>{relock();toast('הפתקים ננעלו');}},'נעל עכשיו את הפתקים הנעולים'));
   if(S.page&&S.pages.length>1&&!n.length)m.append(h('button',{class:'more',onclick:()=>{S.pages=S.pages.filter(p=>p!==S.page);S.page=null;savePages();}},'מחק את הדף הריק הזה'));
 }
 
@@ -364,28 +428,33 @@ function sheet(build){closeSheet(true);lastFocus=document.activeElement;
   const v=h('div',{class:'veil',onclick:e=>{if(e.target===v)closeSheet();}},s);$('layer').append(v);
   const f=s.querySelector('[data-focus]');if(f)f.focus();}
 function closeSheet(keep){const v=document.querySelector('.veil');if(v)v.remove();if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('.veil2'))closeCode();else closeSheet();}});
 function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;const fr=document.createDocumentFragment();fr.append(h('label',{for:id},label),el);return fr;}
 
 function openEdit(id){const it=S.items.get(id);if(!it)return;
+  if(it.locked&&!S.open.has(id)){codePrompt('ask',()=>openEdit(id));return;}
+  const o=it.locked?S.open.get(id):null, T0=o?o.title:it.title, B0=o?o.body:it.body;
   sheet(s=>{
-    const title=h('input',{class:'f',dir:'auto',value:it.title||'','data-focus':it.title?null:'1'});
+    const title=h('input',{class:'f',dir:'auto',value:T0||'','data-focus':T0?null:'1'});
     const err=h('div',{class:'err',role:'alert'});
     s.append(h('h3',null,'עריכת '+TYPES[it.type]),field(it.type==='note'?'כותרת (לא חובה)':it.type==='recipe'?'שם המתכון':'מה צריך לזכור',title),err);
-    let due,body,page,ing,steps,color=it.color||1,pin=!!it.pin;
+    let due,body,page,ing,steps,color=it.color||1,pin=!!it.pin,lockOn=!!it.locked;
     if(it.type==='task'||it.type==='reminder'){due=h('input',{class:'f',type:'datetime-local',value:toLocalInput(it.due)});
       s.append(field(it.type==='task'?'עד מתי (לא חובה)':'מתי להזכיר',due));}
     if(it.type==='recipe'){ing=h('textarea',{class:'f',dir:'auto',rows:6,value:it.ing||'',placeholder:'2 כוסות קמח\n3 ביצים'});
       steps=h('textarea',{class:'f',dir:'auto',rows:6,value:it.steps||'',placeholder:'לערבב את היבשים\nלהוסיף ביצים'});
       s.append(field('מצרכים — כל מצרך בשורה',ing),field('אופן ההכנה — כל שלב בשורה',steps));}
-    body=h('textarea',{class:'f',dir:'auto',rows:it.type==='note'?7:3,value:it.body||''});
+    body=h('textarea',{class:'f',dir:'auto',rows:it.type==='note'?7:3,value:B0||''});
     s.append(field(it.type==='note'?'מה לזכור':'הערות (לא חובה)',body));
     if(it.type==='note'){page=h('select',{class:'f'},S.pages.map(p=>h('option',{value:p,selected:(it.page||S.pages[0])===p},p)));
       s.append(field('באיזה דף',page));
       const sw=h('div',{class:'swatches',role:'group','aria-label':'צבע הפתק'});
       const draw=()=>{sw.textContent='';for(let c=1;c<=5;c++)sw.append(h('button',{type:'button',class:'sw c'+c,'aria-pressed':String(color===c),'aria-label':'צבע '+c,onclick:()=>{color=c;draw();}}));};draw();
       const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
-      s.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px'},pinB));}
+      const lockB=h('button',{type:'button',class:'chip','aria-pressed':String(lockOn),onclick:()=>{
+        if(!lockOn&&!canLock()){err.textContent='הדפדפן הזה לא תומך בנעילה.';return;}
+        lockOn=!lockOn;lockB.setAttribute('aria-pressed',String(lockOn));}},'נעל בקוד');
+      s.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px;display:flex;gap:8px;flex-wrap:wrap'},pinB,lockB));}
     const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
     s.append(h('div',{class:'actions'},h('button',{class:'btn',onclick:()=>{
         const t=title.value.trim(), b=body.value.trim();
@@ -394,7 +463,12 @@ function openEdit(id){const it=S.items.get(id);if(!it)return;
         if(due)d.due=due.value?new Date(due.value).toISOString():null;
         if(ing){d.ing=ing.value;d.steps=steps.value;}
         if(page){d.page=page.value;d.color=color;d.pin=pin;}
-        closeSheet();save(id,d);}},'שמור'),
+        if(it.type!=='note'||!lockOn){if(d.locked){delete d.locked;delete d.enc;S.open.delete(id);}closeSheet();save(id,d);return;}
+        const fin=async()=>{try{const e=await encObj(S.key,{title:t,body:b});
+            S.open.set(id,{title:t,body:b});closeSheet();save(id,Object.assign(d,{title:'',body:'',locked:true,enc:e}));
+            if(!it.locked)toast('הפתק ננעל בקוד');}
+          catch(x){err.textContent='לא הצלחתי לנעול את הפתק. נסה שוב.';}};
+        if(S.key)fin(); else codePrompt(S.lock?'ask':'set',fin);}},'שמור'),
       h('button',{class:'btn ghost',type:'button',onclick:()=>closeSheet()},'ביטול'),h('span',{class:'sp'}),del));
   });}
 function openRecipe(id){const it=S.items.get(id);if(!it)return;
