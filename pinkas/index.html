@@ -149,6 +149,16 @@ textarea.f{resize:vertical;min-height:96px;line-height:1.6}
 .big.nb{min-height:45vh}
 textarea.f.auto{resize:none;overflow:hidden}
 .opts{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+[hidden]{display:none!important}
+.veil.full .sheet.ed{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.ed .bar{position:static;flex:none;padding-inline:16px;margin-bottom:0}
+.ed .err{flex:none;padding:0 16px;margin:0}
+.ed .err:not(:empty){padding:8px 16px}
+.ed .opts{flex:none;margin:0;border-top:0;border-bottom:1px solid var(--line);padding:0 16px 16px;max-height:55%;overflow:auto}
+.one{flex:1;min-height:0;display:block;width:100%;border:0;border-radius:0;background:none;outline:none;resize:none;overflow:auto;
+  -webkit-overflow-scrolling:touch;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px));font-size:18px;line-height:1.7}
+.one:focus-visible{outline:none}
+.one::placeholder{color:var(--ink3)}
 .veil2{z-index:25}
 .lockd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}
 .lockd b{margin:0}
@@ -437,18 +447,62 @@ function vNotes(m){
 
 /* ---------- חלונות ---------- */
 let lastFocus=null;
-function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px';}
+function grow(el){if(el.scrollHeight>el.clientHeight+1)el.style.height=(el.scrollHeight+2)+'px';}
 function sheet(build,full){closeSheet(true);lastFocus=document.activeElement;
   const tz=document.querySelector('.toast');if(tz)tz.remove();
   const s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'});build(s);
   const v=h('div',{class:'veil'+(full?' full':''),onclick:e=>{if(e.target===v&&!full)closeSheet();}},s);$('layer').append(v);
   for(const t of s.querySelectorAll('textarea.big,textarea.auto')){t.addEventListener('input',()=>grow(t));grow(t);}
+  if(full&&window.visualViewport){const vv=window.visualViewport;
+    const fit=()=>{v.style.top=vv.offsetTop+'px';v.style.height=vv.height+'px';v.style.bottom='auto';};
+    vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+    v._off=()=>{vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);};}
   const f=s.querySelector('[data-focus]');if(f)f.focus();}
-function closeSheet(keep){const v=document.querySelector('.veil');if(v)v.remove();if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
+function closeSheet(keep){const v=document.querySelector('.veil');if(v){if(v._off)v._off();v.remove();}if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('.veil2'))closeCode();else closeSheet();}});
 function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;const fr=document.createDocumentFragment();fr.append(h('label',{for:id},label),el);return fr;}
 
 function openEdit(id){const it=S.items.get(id);if(!it)return;
+  if(it.type==='recipe')return openEditForm(id);
+  if(it.locked&&!S.open.has(id)){codePrompt('ask',()=>openEdit(id));return;}
+  const o=it.locked?S.open.get(id):null, T0=o?o.title:it.title, B0=o?o.body:it.body, isNote=it.type==='note';
+  sheet(s=>{s.classList.add('ed');
+    const ph=isNote?'כתוב כאן…':'מה צריך לזכור? בשורות הבאות אפשר להוסיף הערות.';
+    const ta=h('textarea',{class:'one',dir:'rtl',value:(T0||'')+(B0?'\n'+B0:''),placeholder:ph,'aria-label':isNote?'תוכן הפתק':'תוכן','data-focus':(T0||B0)?null:'1'});
+    const err=h('div',{class:'err',role:'alert'});
+    let due,page,color=it.color||1,pin=!!it.pin,dirty=false;
+    s.addEventListener('input',()=>{dirty=true;});
+    const doSave=wantLock=>{
+      const ls=ta.value.replace(/\r/g,'').split('\n'), k=ls.findIndex(x=>x.trim());
+      if(k<0){err.textContent=isNote?'הפתק ריק. כתוב משהו ונסה שוב.':'חסר תוכן. כתוב כמה מילים ונסה שוב.';ta.focus();return;}
+      const t=ls[k].trim(), b=ls.slice(k+1).join('\n').trim();
+      const d=Object.assign({},it,{title:t,body:b,updated:Date.now()});
+      if(due)d.due=due.value?new Date(due.value).toISOString():null;
+      if(page){d.page=page.value;d.color=color;d.pin=pin;}
+      if(!isNote||!wantLock){const was=!!d.locked;if(was){delete d.locked;delete d.enc;S.open.delete(id);}closeSheet();save(id,d);if(was)toast('הנעילה הוסרה מהפתק');return;}
+      if(!canLock()){err.textContent='הדפדפן הזה לא תומך בנעילה.';return;}
+      const fin=async()=>{try{const e=await encObj(S.key,{title:t,body:b});
+          S.open.set(id,{title:t,body:b});closeSheet();save(id,Object.assign(d,{title:'',body:'',locked:true,enc:e}));
+          if(!it.locked)toast('הפתק ננעל בקוד');}
+        catch(x){err.textContent='לא הצלחתי לנעול את הפתק. נסה שוב.';}};
+      if(S.key)fin(); else codePrompt(S.lock?'ask':'set',fin);};
+    const opts=h('div',{class:'opts',hidden:true});
+    const optB=h('button',{class:'btn ghost',type:'button','aria-expanded':'false',onclick:()=>{opts.hidden=!opts.hidden;optB.setAttribute('aria-expanded',String(!opts.hidden));if(!opts.hidden)ta.blur();}},'אפשרויות');
+    const back=h('button',{class:'btn ghost',type:'button',onclick:()=>{
+      if(dirty&&!back.dataset.sure){back.dataset.sure='1';back.textContent='לצאת בלי לשמור?';return;}closeSheet();}},'סגור');
+    if(!isNote){due=h('input',{class:'f',type:'datetime-local',value:toLocalInput(it.due)});
+      opts.append(field(it.type==='task'?'עד מתי (לא חובה)':'מתי להזכיר',due));}
+    else{page=h('select',{class:'f'},S.pages.map(p=>h('option',{value:p,selected:(it.page||S.pages[0])===p},p)));
+      opts.append(field('באיזה דף',page));
+      const sw=h('div',{class:'swatches',role:'group','aria-label':'צבע הפתק'});
+      const draw=()=>{sw.textContent='';for(let c=1;c<=5;c++)sw.append(h('button',{type:'button',class:'sw c'+c,'aria-pressed':String(color===c),'aria-label':'צבע '+c,onclick:()=>{color=c;dirty=true;draw();}}));};draw();
+      const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;dirty=true;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
+      opts.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px'},pinB));}
+    const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
+    opts.append(h('div',{class:'actions'},isNote&&h('button',{class:'btn ghost',type:'button',onclick:()=>doSave(!it.locked)},it.locked?'הסר נעילה ושמור':'נעל בקוד ושמור'),h('span',{class:'sp'}),del));
+    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>doSave(!!it.locked)},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),optB,back),err,opts,ta);
+  },true);}
+function openEditForm(id){const it=S.items.get(id);if(!it)return;
   if(it.locked&&!S.open.has(id)){codePrompt('ask',()=>openEdit(id));return;}
   const o=it.locked?S.open.get(id):null, T0=o?o.title:it.title, B0=o?o.body:it.body, isNote=it.type==='note';
   sheet(s=>{
