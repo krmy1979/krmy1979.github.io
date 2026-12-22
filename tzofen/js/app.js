@@ -95,6 +95,7 @@
     cores.forEach(([, v]) => { const b = Engine.base(v); freq[b] = (freq[b] || 0) + 1; });
     const top = Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0];
     const lead = cores[0];
+    M.cores = cores; M.topNum = freq[top] >= 2 ? +top : lead[1];
     let p1;
     if (freq[top] >= 2) p1 = `המספר <b>${top}</b> חוזר ${freq[top]} פעמים במספרי הליבה, ולכן "${N(top).title}" הוא הקו הבולט במפה. ${N(top).core}`;
     else p1 = `מספרי הליבה שונים זה מזה, סימן לאישיות רב־צדדית. הציר המרכזי הוא מספר ה${lead[0]} <b>${lead[1]}</b>, "${N(lead[1]).title}". ${N(lead[1]).core}`;
@@ -103,11 +104,15 @@
     let p3 = '';
     if (M.elTotal >= 3) p3 = `היסוד הבולט במפה הוא <b>${M.elTop}</b>: ${DATA.elementText[M.elTop]}`;
     const note = M.hasFull ? '' : `<p class="note" style="margin-block-start:var(--s4)"><b>בלי תאריך לידה מלא</b> אין מספר נתיב חיים. במקומו, מספר הגורל שנגזר מהשם הופך לציר המרכזי, וקלף השם מחליף את קלף הלידה. במסורת היהודית השם עצמו נחשב לשורש האדם, כך שהמפה עומדת גם על השם לבדו.</p>`;
+    M.lead = [['הקו הבולט במפה', p1], ['בפנים ומבחוץ', p2], ['היסוד הבולט', p3], ['בלי תאריך לידה מלא', M.hasFull ? '' : 'אין מספר נתיב חיים. במקומו, מספר הגורל שנגזר מהשם הופך לציר המרכזי, וקלף השם מחליף את קלף הלידה. במסורת היהודית השם עצמו נחשב לשורש האדם, כך שהמפה עומדת גם על השם לבדו.']]
+      .filter(x => x[1]).map(([k, t]) => ({ k, t: t.replace(/<[^>]+>/g, '') }));
     return `<section class="sec fade" id="summary" style="padding-block-start:var(--s6)"><div class="card">
       <p class="kicker" style="color:var(--gold-dim);font-family:var(--serif)">הצופן של</p>
       <h2 class="hero-name"><bdi>${esc(M.full)}</bdi></h2>
       <div class="core-row">${cores.map(([k, v]) => `<div class="core"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
       <p class="lead">${p1}</p>${p2 ? `<p class="lead">${p2}</p>` : ''}${p3 ? `<p class="lead">${p3}</p>` : ''}${note}
+      <div class="send"><button type="button" class="btn wa" id="send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span>שלח את הקריאה בוואטסאפ</span></button>
+        <p class="hint">קריאה מפורטת עם הסברים, דוח מעוצב או כרטיס תמונה, ישר למי שהקריאה נעשתה עבורו.</p></div>
       <div class="actions"><button type="button" class="btn ghost" id="copy">העתק דוח מלא</button><button type="button" class="btn ghost" id="again">ניתוח חדש</button></div>
     </div></section>`;
   }
@@ -242,6 +247,7 @@
     deal();
     Deep.bind(M);
     $('reshuffle').addEventListener('click', deal);
+    $('send').addEventListener('click', () => Share.open(M));
     $('again').addEventListener('click', () => { $('form').scrollIntoView({ behavior: 'smooth' }); $('first').focus({ preventScroll: true }); });
     $('copy').addEventListener('click', async ev => {
       const b = ev.currentTarget;
