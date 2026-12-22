@@ -199,6 +199,11 @@ body.reading .edp{display:flex}
 .chip button{min-height:24px;padding:0 4px;border:0;background:transparent;font-size:15px;line-height:1}
 .tb{display:flex;gap:6px;overflow-x:auto;padding:6px 0;position:sticky;top:-20px;background:var(--paper);border-bottom:1px solid var(--line);z-index:2}
 .tb button{flex:none;min-height:40px;padding:4px 12px;font-size:15px}
+.tb button.mic{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.tb button.mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb button.mic.on{background:var(--danger);border-color:var(--danger);color:var(--paper);animation:mic 1.3s ease-in-out infinite}
+@keyframes mic{50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.tb button.mic.on{animation:none}}
 #ed{min-height:320px;font-size:18px;line-height:32px;outline:none;overflow-wrap:anywhere;background:linear-gradient(to bottom,transparent 31px,var(--rule) 31px) 0 0/100% 32px}
 #ed:empty::before{content:"כתוב כאן…";color:var(--muted)}
 #ed p,#ed div,#ed ul,#ed ol,#ed blockquote{margin:0}
@@ -549,12 +554,12 @@ $("#mapBack").addEventListener("click",goHome);
 addEventListener("resize",function(){if(S.pane==="map")drawMap();if(S.cur)fitTitle()});
 
 /* ---------- עורך ---------- */
-function closeEditor(){S.cur=null;show("home");renderHome()}
+function closeEditor(){stopDict();S.cur=null;show("home");renderHome()}
 function openNote(id){flushAll();var n=S.notes.get(id);if(!n)return;S.cur=id;S.nav="list";show("editor");fillEditor();renderSide();renderList();view("editor");var sh=$("#sheet");sh.classList.remove("flip");void sh.offsetWidth;sh.classList.add("flip");sh.parentNode.scrollTop=0}
 function cur(){return S.cur?S.notes.get(S.cur):null}
 function bodyHTML(){var c=$("#ed").cloneNode(true);c.querySelectorAll("img").forEach(function(im){if(!im.getAttribute("data-im")){im.remove();return}im.removeAttribute("src");im.removeAttribute("style")});return c.innerHTML}
 var locked=false;
-function fillEditor(){var n=cur();if(!n)return;var tr=!!n.deleted;
+function fillEditor(){stopDict();var n=cur();if(!n)return;var tr=!!n.deleted;
  $("#title").value=n.title||"";$("#title").disabled=tr;
  var c=clean(n.body),ed=$("#ed");locked=tr||c===null;if(c!==null){ed.innerHTML=c;hydrate(ed)}else{ed.textContent=textOf(n.body);toast("עורך הטקסט לא נטען, ולכן התוכן מוצג לקריאה בלבד. סגור ופתח את המחברת מחדש.")}ed.contentEditable=(locked||document.body.classList.contains("reading"))?"false":"true";
  var sel=$("#selTopic");sel.replaceChildren(h("option",{value:"",text:"ללא נושא"}));S.topics.forEach(function(t,id){sel.appendChild(h("option",{value:id,text:t.name||"נושא"}))});sel.value=S.topics.has(n.topicId)?n.topicId:"";sel.disabled=tr;
@@ -580,7 +585,7 @@ function menu(open){$("#menu").hidden=!open;$("#btnMore").setAttribute("aria-exp
 $("#btnMore").addEventListener("click",function(e){e.stopPropagation();menu($("#menu").hidden)});
 document.addEventListener("click",function(){menu(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")menu(false)});
-function setReading(on){document.body.classList.toggle("reading",on);$("#btnRead").textContent=on?"חזרה לעריכה":"קריאה";$("#btnRead").setAttribute("aria-pressed",on?"true":"false");if(S.cur)requestAnimationFrame(fitTitle);$("#ed").contentEditable=(on||locked)?"false":"true"}
+function setReading(on){stopDict();document.body.classList.toggle("reading",on);$("#btnRead").textContent=on?"חזרה לעריכה":"קריאה";$("#btnRead").setAttribute("aria-pressed",on?"true":"false");if(S.cur)requestAnimationFrame(fitTitle);$("#ed").contentEditable=(on||locked)?"false":"true"}
 $("#btnRead").addEventListener("click",function(){flushAll();setReading(!document.body.classList.contains("reading"))});
 $("#btnPin").addEventListener("click",function(){var n=cur();if(n){n.pinned=!n.pinned;touch(S.cur,true);renderPin();renderList()}});
 $("#btnRestore").addEventListener("click",function(){var m=cur();if(!m)return;delete m.deleted;m.updated=Date.now();touch(S.cur,true);S.f.topic="all";fillEditor();renderAll()});
@@ -601,6 +606,42 @@ function block(tag){var a=anchorEl();if(!a)return;ex("formatBlock",a.closest(tag
 function todo(){var a=anchorEl();if(!a)return;var ul=a.closest("ul");if(!ul||!$("#ed").contains(ul)){ex("insertUnorderedList");a=anchorEl();ul=a&&a.closest("ul")}if(ul)ul.classList.toggle("todo")}
 function marker(){var s=getSelection(),a=anchorEl();if(!a||!s.rangeCount)return;var m=a.closest("mark");if(m){m.replaceWith.apply(m,Array.prototype.slice.call(m.childNodes));return}if(s.isCollapsed){toast("סמן קודם את המילים שתרצה להדגיש.");return}var r=s.getRangeAt(0),mk=document.createElement("mark");try{r.surroundContents(mk)}catch(e){mk.appendChild(r.extractContents());r.insertNode(mk)}s.removeAllRanges()}
 TB.forEach(function(t){var b=h("button",{type:"button","aria-label":t[1],title:t[1],text:t[0]});if(t[0]==="B")b.style.fontWeight="700";b.addEventListener("pointerdown",function(e){e.preventDefault()});b.addEventListener("click",function(){if(locked)return;$("#ed").focus();t[2]();bodyChanged()});$("#tb").appendChild(b)});
+
+/* הכתבה בקול */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,dict=null,dictT="ed",KB_TIP="אפשר להכתיב גם עם כפתור המיקרופון שבמקלדת.";
+var MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+var micB=h("button",{type:"button",cls:"mic","aria-label":"הכתבה בקול",title:"הכתבה בקול","aria-pressed":"false"});
+function micLabel(on){micB.innerHTML=MIC_SVG+"<span>"+(on?"עצור":"הכתבה")+"</span>";micB.classList.toggle("on",on);micB.setAttribute("aria-pressed",on?"true":"false")}
+micLabel(false);$("#tb").insertBefore(micB,$("#tb").firstChild);
+$("#title").addEventListener("focus",function(){dictT="title"});$("#ed").addEventListener("focus",function(){dictT="ed"});
+$("#title").addEventListener("blur",function(){this._pos=[this.selectionStart,this.selectionEnd]});
+function stopDict(){if(!dict)return;var d=dict;dict=null;micLabel(false);try{d.rec.stop()}catch(e){}if(d.node&&!d.node.data&&d.node.parentNode)d.node.remove()}
+function dictNode(){var ed=$("#ed"),t=document.createTextNode(""),r=lastRange&&ed.contains(lastRange.startContainer)?lastRange.cloneRange():null;
+ if(r){r.collapse(false);r.insertNode(t)}
+ else{var last=ed.lastElementChild;if(!last||!/^(P|DIV|H2|H3|BLOCKQUOTE)$/.test(last.tagName)){last=h("p");ed.appendChild(last)}var br=last.lastChild&&last.lastChild.nodeName==="BR"?last.lastChild:null;if(br)last.insertBefore(t,br);else last.appendChild(t)}
+ return t}
+function startDict(){
+ if(dict){stopDict();return}
+ if(locked||document.body.classList.contains("reading"))return;
+ if(!SR){toast("ההכתבה המובנית לא נתמכת בדפדפן הזה. "+KB_TIP);return}
+ var nid=S.cur,ed=$("#ed"),ti=$("#title"),toTitle=dictT==="title"&&!ti.disabled,put;
+ var rec=new SR(),me={rec:rec,node:null,got:false,err:false};
+ if(toTitle){var a=null,b=null;if(document.activeElement===ti){a=ti.selectionStart;b=ti.selectionEnd}else if(ti._pos){a=ti._pos[0];b=ti._pos[1]}
+  if(a==null||a>ti.value.length)a=b=ti.value.length;if(b==null||b<a)b=a;var pre=ti.value.slice(0,a),post=ti.value.slice(b);
+  put=function(x){var L=pre&&!/\s$/.test(pre)?" ":"",R=post&&!/^[\s.,!?:;]/.test(post)?" ":"";ti.value=(pre+L+x+R+post).slice(0,200);var pos=Math.min(200,(pre+L+x).length);ti._pos=[pos,pos];try{ti.setSelectionRange(pos,pos)}catch(e){}ti.dispatchEvent(new Event("input",{bubbles:true}))}}
+ else{var t=dictNode();me.node=t;var pv=t.previousSibling?t.previousSibling.textContent:"",nx=t.nextSibling&&t.nextSibling.nodeType===3?t.nextSibling.data:"";
+  var L2=pv&&!/\s$/.test(pv)?" ":"",R2=nx&&!/^[\s.,!?:;]/.test(nx)?" ":"";
+  put=function(x){if(!t.isConnected){stopDict();return}t.data=L2+x+R2;var nr=document.createRange();nr.setStart(t,(L2+x).length);nr.collapse(true);
+   if(document.activeElement===ed){var s=getSelection();s.removeAllRanges();s.addRange(nr)}lastRange=nr;
+   bodyChanged();var bx=nr.getBoundingClientRect&&nr.getBoundingClientRect();if(bx&&(bx.bottom>innerHeight-24||bx.top<60)&&t.parentElement&&t.parentElement.scrollIntoView)t.parentElement.scrollIntoView({block:"center"})}}
+ rec.lang="he-IL";rec.interimResults=true;rec.continuous=!/Android/i.test(navigator.userAgent);
+ rec.onresult=function(e){if(dict!==me)return;if(S.cur!==nid){stopDict();return}var x="";for(var i=0;i<e.results.length;i++)x+=e.results[i][0].transcript+" ";x=x.replace(/\s+/g," ").trim();if(!x)return;me.got=true;put(x)};
+ rec.onerror=function(e){if(dict!==me||e.error==="no-speech"||e.error==="aborted")return;me.err=true;toast(e.error==="not-allowed"||e.error==="service-not-allowed"?"אין גישה למיקרופון. אשר את השימוש במיקרופון ונסה שוב. "+KB_TIP:"ההכתבה נעצרה. נסה שוב. "+KB_TIP)};
+ rec.onend=function(){if(dict!==me)return;stopDict();if(!me.got&&!me.err)toast("לא שמעתי כלום. לחץ על ״הכתבה״ ונסה שוב.")};
+ try{rec.start()}catch(e){if(me.node)me.node.remove();toast("לא הצלחתי להפעיל את ההכתבה. "+KB_TIP);return}
+ dict=me;micLabel(true);toast("מקשיב… דבר עכשיו. לחיצה על ״עצור״ מסיימת.")}
+micB.addEventListener("pointerdown",function(e){e.preventDefault()});micB.addEventListener("click",startDict);
+document.addEventListener("visibilitychange",function(){if(document.hidden)stopDict()});
 
 /* תמונות ברשומה */
 var lastRange=null;

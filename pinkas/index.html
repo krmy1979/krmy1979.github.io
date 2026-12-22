@@ -150,13 +150,13 @@ textarea.f{resize:vertical;min-height:96px;line-height:1.6}
 textarea.f.auto{resize:none;overflow:hidden}
 .opts{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
 [hidden]{display:none!important}
-.veil.full .sheet.ed{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.veil.full .sheet.ed{padding:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .ed .bar{position:static;flex:none;padding-inline:16px;margin-bottom:0}
 .ed .err{flex:none;padding:0 16px;margin:0}
 .ed .err:not(:empty){padding:8px 16px}
 .ed .opts{flex:none;margin:0;border-top:0;border-bottom:1px solid var(--line);padding:0 16px 16px;max-height:55%;overflow:auto}
 .one{flex:1;min-height:0;display:block;width:100%;border:0;border-radius:0;background:none;outline:none;resize:none;overflow:auto;
-  -webkit-overflow-scrolling:touch;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px));font-size:18px;line-height:1.7}
+  -webkit-overflow-scrolling:touch;padding:14px 16px calc(96px + env(safe-area-inset-bottom,0px));font-size:18px;line-height:1.7}
 .one:focus-visible{outline:none}
 .one::placeholder{color:var(--ink3)}
 .veil2{z-index:25}
@@ -165,6 +165,17 @@ textarea.f.auto{resize:none;overflow:hidden}
 .note .lkm{position:absolute;inset-block-end:10px;inset-inline-end:10px;color:var(--ink2);display:flex}
 .note .lkm svg{width:16px;height:16px}
 .lnk{color:var(--ink2);text-decoration:underline;font-size:14px;min-height:44px;margin-top:8px}
+/* הכתבה בקול */
+.mic{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink2);border:1.5px solid var(--line);
+  background:var(--card);transition:background .15s,color .15s,border-color .15s,transform .15s ease-out}
+.mic:active{transform:scale(.95)}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mic.plain{border-color:transparent;background:none}
+.mic.fab{position:absolute;z-index:3;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+.mic.fab svg{width:28px;height:28px}
+.mic.on,.mic.fab.on{background:var(--warn);border-color:var(--warn);color:#fff;animation:mic 1.3s ease-in-out infinite}
+@keyframes mic{0%,100%{box-shadow:0 0 0 0 rgba(168,66,31,.35)}50%{box-shadow:0 0 0 10px rgba(168,66,31,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -177,6 +188,7 @@ textarea.f.auto{resize:none;overflow:hidden}
   <div class="capture">
     <form id="cap" autocomplete="off">
       <input id="capIn" dir="auto" enterkeyhint="done" aria-label="כתוב משהו לזכור" placeholder="כתוב כל דבר… לדוגמה: להתקשר לבנק מחר ב-9">
+      <button type="button" class="mic plain" id="capMic" aria-label="הכתבה בקול" title="הכתבה בקול" aria-pressed="false"></button>
       <button class="btn" id="capBtn" disabled>הוסף</button>
     </form>
     <div class="hint" id="hint" aria-live="polite"></div>
@@ -336,8 +348,44 @@ function forgotCode(){closeCode();
 function persistLocalIfLocal(){if(!col)persistLocal();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!document.querySelector('.veil'))relock();});
 
+/* ---------- הכתבה בקול ---------- */
+const MIC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const KB_TIP='אפשר להכתיב גם עם כפתור המיקרופון שבמקלדת.';
+let dict=null;
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT')){try{t._pos=[t.selectionStart,t.selectionEnd];}catch(x){}}});
+function stopDict(){if(!dict)return;const d=dict;dict=null;d.btn.classList.remove('on');d.btn.setAttribute('aria-pressed','false');try{d.rec.stop();}catch(e){}}
+function startDict(btn,getEl){
+  if(dict){const same=dict.btn===btn;stopDict();if(same)return;}
+  if(!SR){toast('ההכתבה המובנית לא נתמכת בדפדפן הזה. '+KB_TIP);return;}
+  const el=getEl();if(!el)return;
+  let a=null,b=null;
+  if(document.activeElement===el){a=el.selectionStart;b=el.selectionEnd;}else if(el._pos){a=el._pos[0];b=el._pos[1];}
+  if(a==null||a>el.value.length)a=b=el.value.length; if(b==null||b<a)b=a;
+  const pre=el.value.slice(0,a), post=el.value.slice(b);
+  const rec=new SR(), me={btn,rec,got:false,err:false};
+  rec.lang='he-IL';rec.interimResults=true;rec.continuous=!/Android/i.test(navigator.userAgent);
+  rec.onresult=e=>{if(dict!==me)return;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';
+    t=t.replace(/\s+/g,' ').trim();if(!t)return;me.got=true;
+    const L=pre&&!/\s$/.test(pre)?' ':'', R=post&&!/^[\s.,!?:;]/.test(post)?' ':'';
+    el.value=pre+L+t+R+post;const pos=(pre+L+t).length;el._pos=[pos,pos];
+    try{el.setSelectionRange(pos,pos);}catch(x){}
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    if(!post.trim()&&el.tagName==='TEXTAREA')el.scrollTop=el.scrollHeight;};
+  rec.onerror=e=>{if(dict!==me||e.error==='no-speech'||e.error==='aborted')return;me.err=true;
+    toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'אין גישה למיקרופון. אשר את השימוש במיקרופון ונסה שוב. '+KB_TIP:'ההכתבה נעצרה. נסה שוב. '+KB_TIP);};
+  rec.onend=()=>{if(dict!==me)return;stopDict();if(!me.got&&!me.err)toast('לא שמעתי כלום. לחץ על המיקרופון ונסה שוב.');};
+  try{rec.start();}catch(e){toast('לא הצלחתי להפעיל את ההכתבה. '+KB_TIP);return;}
+  dict=me;btn.classList.add('on');btn.setAttribute('aria-pressed','true');
+  toast('מקשיב… דבר עכשיו. לחיצה נוספת מסיימת.');
+}
+function micBtn(getEl,cls){const b=h('button',{type:'button',class:'mic'+(cls?' '+cls:''),'aria-label':'הכתבה בקול','aria-pressed':'false',html:MIC_SVG});
+  b.title='הכתבה בקול';b.addEventListener('click',()=>startDict(b,getEl));return b;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDict();});
+
 /* ---------- הוספה מהירה ---------- */
 const capIn=$('capIn');
+$('capMic').innerHTML=MIC_SVG;$('capMic').addEventListener('click',()=>startDict($('capMic'),()=>capIn));
 const biasFor=()=>({tasks:'task',reminders:'reminder',recipes:'recipe',notes:'note'})[S.tab];
 function currentGuess(){const g=detect(capIn.value,biasFor()); if(!g)return null;
   if(S.forced&&S.forced!==g.type){const w=parseWhen(capIn.value.trim());
@@ -350,7 +398,7 @@ function renderHint(){const box=$('hint');box.textContent='';const g=currentGues
   if(g.due)box.append(h('span',{class:'when'},fmtDue(g.due)));
 }
 capIn.addEventListener('input',renderHint);
-$('cap').addEventListener('submit',e=>{e.preventDefault();const g=currentGuess();if(!g)return;
+$('cap').addEventListener('submit',e=>{e.preventDefault();stopDict();const g=currentGuess();if(!g)return;
   const id=uid(), now=Date.now(), it={type:g.type,title:g.title,body:'',done:false,due:g.due||null,created:now,updated:now};
   if(g.type==='note'){it.page=(S.tab==='notes'&&S.page)||S.pages[0];it.color=1+Math.floor(Math.random()*5);}
   if(g.type==='recipe'){it.ing='';it.steps='';}
@@ -458,7 +506,7 @@ function sheet(build,full){closeSheet(true);lastFocus=document.activeElement;
     vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
     v._off=()=>{vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);};}
   const f=s.querySelector('[data-focus]');if(f)f.focus();}
-function closeSheet(keep){const v=document.querySelector('.veil');if(v){if(v._off)v._off();v.remove();}if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
+function closeSheet(keep){if(dict&&dict.btn!==$('capMic'))stopDict();const v=document.querySelector('.veil');if(v){if(v._off)v._off();v.remove();}if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('.veil2'))closeCode();else closeSheet();}});
 function field(label,el){const id='f'+Math.random().toString(36).slice(2,8);el.id=id;const fr=document.createDocumentFragment();fr.append(h('label',{for:id},label),el);return fr;}
 
@@ -500,7 +548,7 @@ function openEdit(id){const it=S.items.get(id);if(!it)return;
       opts.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px'},pinB));}
     const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
     opts.append(h('div',{class:'actions'},isNote&&h('button',{class:'btn ghost',type:'button',onclick:()=>doSave(!it.locked)},it.locked?'הסר נעילה ושמור':'נעל בקוד ושמור'),h('span',{class:'sp'}),del));
-    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>doSave(!!it.locked)},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),optB,back),err,opts,ta);
+    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:()=>doSave(!!it.locked)},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),optB,back),err,opts,ta,micBtn(()=>ta,'fab'));
   },true);}
 function openEditForm(id){const it=S.items.get(id);if(!it)return;
   if(it.locked&&!S.open.has(id)){codePrompt('ask',()=>openEdit(id));return;}
@@ -511,8 +559,9 @@ function openEditForm(id){const it=S.items.get(id);if(!it)return;
     const body=h('textarea',{class:'big b'+(isNote?' nb':''),dir:'auto',rows:2,value:B0||'',placeholder:bl,'aria-label':isNote?'תוכן הפתק':'הערות'});
     title.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();body.focus();}});
     const err=h('div',{class:'err',role:'alert'});
-    let due,page,ing,steps,color=it.color||1,pin=!!it.pin,lockOn=!!it.locked,dirty=false;
+    let due,page,ing,steps,color=it.color||1,pin=!!it.pin,lockOn=!!it.locked,dirty=false,lastTa=null;
     s.addEventListener('input',()=>{dirty=true;});
+    s.addEventListener('focusin',e=>{if(e.target.tagName==='TEXTAREA')lastTa=e.target;});
     const doSave=()=>{
         const t=title.value.replace(/\s*\n\s*/g,' ').trim(), b=body.value.trim();
         if(!t&&!(isNote&&b)){err.textContent=isNote?'כתוב כותרת או תוכן לפתק.':'חסר שם. כתוב כמה מילים ונסה שוב.';title.focus();return;}
@@ -528,7 +577,7 @@ function openEditForm(id){const it=S.items.get(id);if(!it)return;
         if(S.key)fin(); else codePrompt(S.lock?'ask':'set',fin);};
     const back=h('button',{class:'btn ghost',type:'button',onclick:()=>{
       if(dirty&&!back.dataset.sure){back.dataset.sure='1';back.textContent='לצאת בלי לשמור?';return;}closeSheet();}},'סגור');
-    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:doSave},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),back),title,err);
+    s.append(h('div',{class:'bar'},h('button',{class:'btn',type:'button',onclick:doSave},'שמור'),h('span',{class:'ttl'},TYPES[it.type]+(it.locked?' · נעול':'')),micBtn(()=>lastTa||(title.value.trim()?body:title)),back),title,err);
     if(it.type==='recipe'){ing=h('textarea',{class:'f auto',dir:'auto',rows:4,value:it.ing||'',placeholder:'2 כוסות קמח\n3 ביצים'});
       steps=h('textarea',{class:'f auto',dir:'auto',rows:4,value:it.steps||'',placeholder:'לערבב את היבשים\nלהוסיף ביצים'});
       s.append(field('מצרכים — כל מצרך בשורה',ing),field('אופן ההכנה — כל שלב בשורה',steps),h('label',null,'הערות'));}
