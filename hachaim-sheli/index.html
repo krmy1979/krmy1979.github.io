@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>החיים שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2733; --muted:#5a6572; --paper:#fffaf1; --paper2:#f6eedd; --line:#e6dcc8;
+  --brand:#0e8f73; --brand-ink:#075e4c; --accent:#f08a24; --bad:#c23b2a; --good:#1c9552;
+  --r:14px; --sh:0 6px 20px rgba(28,39,51,.16), 0 1px 3px rgba(28,39,51,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fc4e8;font-family:Rubik,Arial,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#gl{z-index:0}#cv{z-index:1}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font-family:inherit;color:inherit}
+
+/* HUD */
+#hud{position:fixed;inset-block-start:0;inset-inline:0;padding:8px 10px 0;display:none;flex-direction:column;gap:6px;pointer-events:none;z-index:5}
+.row{display:flex;gap:6px;align-items:stretch}
+.pill{background:rgba(255,250,241,.94);border-radius:12px;box-shadow:var(--sh);padding:6px 10px;pointer-events:auto}
+#clock{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:center;cursor:pointer;min-width:0}
+#clock svg{inline-size:40px;block-size:40px;grid-row:span 2}
+#clock .ct{display:flex;align-items:baseline;gap:8px;min-width:0}
+#clock .ct b{font-size:24px;font-weight:800;line-height:1}
+#clock .ct span{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock .nx{font-size:12.5px;font-weight:700;color:var(--brand-ink);line-height:1.25}
+#clock .nx.late{color:var(--bad)}
+.sch{display:flex;gap:12px;padding:9px 10px;border-radius:10px;font-size:14.5px;line-height:1.4}
+.sch b{flex:none;inline-size:52px}
+.sch.now{background:#dff3e6;font-weight:700}
+.sch.past{color:#9a9486}
+#snd{inline-size:44px;border:0;font-size:13px;font-weight:700;cursor:pointer}
+.money{flex:1;min-width:0}
+.money b{display:block;font-size:15px;font-weight:800}
+.money span.l{font-size:11px;color:var(--muted);font-weight:500}
+.neg{color:var(--bad)}
+.bars{display:flex;gap:10px;flex:1}
+#lvl{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 10px;font-size:12.5px;font-weight:700;position:relative}
+#lvl .n{display:grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:800}
+#lvl .t{flex:1;min-width:0}
+#lvl .t i{display:block;height:6px;border-radius:3px;background:var(--line);margin-block-start:3px;overflow:hidden}
+#lvl .t u{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease-out}
+#lvl .s{white-space:nowrap;color:var(--brand-ink)}
+#lvl.pulse{animation:lvp .5s ease-out}
+@keyframes lvp{40%{transform:scale(1.04);box-shadow:0 0 0 3px rgba(240,138,36,.45)}}
+#xpPop{position:absolute;inset-inline-start:44px;inset-block-start:-4px;color:var(--accent);font-weight:800;font-size:14px;opacity:0;pointer-events:none}
+#xpPop.on{animation:xpp 1.3s ease-out}
+@keyframes xpp{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+#fxc{z-index:41;pointer-events:none;display:none}
+#cele{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(20,28,38,.5);padding:24px}
+#cele .card{background:var(--paper);border-radius:22px;box-shadow:var(--sh);padding:26px 22px;max-width:340px;width:100%;text-align:center;animation:celin .35s ease-out}
+@keyframes celin{from{transform:scale(.85);opacity:0}}
+#cele small{display:block;color:var(--accent);font-weight:800;font-size:13px;letter-spacing:.04em}
+#cele b{display:block;font-size:26px;line-height:1.2;margin:6px 0}
+#cele span{display:block;font-size:16px;font-weight:700;color:var(--brand-ink)}
+#cele p{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+#cele em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-block-start:14px}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.prog u{display:block;height:100%;background:var(--brand);border-radius:6px}
+.prog.or u{background:var(--accent)}
+.alb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stk{background:var(--paper2);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.3}
+.stk i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-size:26px;background:#fff;box-shadow:inset 0 0 0 3px var(--accent)}
+.stk.no{opacity:.55}.stk.no i{box-shadow:inset 0 0 0 3px var(--line);filter:grayscale(1);font-size:20px}
+.stk b{display:block;font-size:12.5px}.stk small{color:var(--muted)}
+.daycard{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper2);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+.daycard span{color:var(--accent);font-size:20px;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){#lvl.pulse,#xpPop.on,#cele .card{animation:none}}
+.bar{flex:1;font-size:11px;color:var(--muted);font-weight:500}
+.bar i{display:block;height:7px;border-radius:4px;background:#e4dccb;margin-block-start:3px;overflow:hidden}
+.bar i u{display:block;height:100%;border-radius:4px;background:var(--brand);transition:width .3s ease-out}
+.bar.low i u{background:var(--bad)}
+
+/* bottom */
+#hint{position:fixed;inset-inline:0;inset-block-end:74px;text-align:center;pointer-events:none;z-index:5;display:none}
+#hint span{display:inline-block;background:rgba(28,39,51,.82);color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;max-width:92%}
+#nav{position:fixed;inset-inline:0;inset-block-end:0;display:none;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:6}
+#nav button{flex:1;min-height:52px;border:0;border-radius:var(--r);background:rgba(255,250,241,.96);box-shadow:var(--sh);font-size:14px;font-weight:700;cursor:pointer;position:relative}
+#nav button:active{transform:translateY(1px)}
+#nav button em{position:absolute;inset-block-start:6px;inset-inline-end:8px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;border-radius:999px;padding:1px 6px}
+
+/* sheet */
+#shade{position:fixed;inset:0;background:rgba(28,39,51,.35);z-index:8;display:none}
+#sheet{position:fixed;inset-inline:0;inset-block-end:0;z-index:9;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(28,39,51,.25);max-height:76vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease-out;max-width:560px;margin-inline:auto}
+#sheet.on{transform:none}
+#sheet header{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 10px;border-block-end:1px solid var(--line)}
+#sheet header div{flex:1;min-width:0}
+#sheet h2{margin:0;font-size:20px;font-weight:800}
+#sheet header p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+#x{inline-size:44px;block-size:44px;border:0;border-radius:12px;background:var(--paper2);font-size:18px;cursor:pointer;flex:none}
+#body{padding:12px 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+h3{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px;letter-spacing:.02em}
+h3:first-child{margin-block-start:0}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-block-end:1px solid var(--line)}
+.item:last-child{border:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:15px}
+.item .t small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:active{background:var(--brand-ink)}
+.btn.sec{background:var(--paper2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.wide{width:100%;min-height:50px;font-size:16px;margin-block-start:10px}
+.btn:disabled{background:#ddd6c6;color:#8b8577;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,#nav button:focus-visible,#x:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{background:var(--paper2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin:8px 0}
+.note.warn{background:#fdeadf;color:#7a2a16}
+.seg{display:flex;background:var(--paper2);border-radius:12px;padding:4px;gap:4px;margin-block-end:6px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--brand-ink)}
+.seg button:disabled{color:#a39c8c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-block-end:1px dashed var(--line);font-size:14.5px}
+.kv:last-child{border:0}
+.kv.tot{font-weight:800;font-size:16px;border-block-start:2px solid var(--ink);border-block-end:0;margin-block-start:4px;padding-block-start:10px}
+.stat{background:var(--paper2);border-radius:12px;padding:10px 12px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat b{display:block;font-size:18px;font-weight:800}
+.mis{display:flex;gap:10px;align-items:center;padding:9px 0;border-block-end:1px solid var(--line);font-size:15px}
+.mis i{inline-size:22px;block-size:22px;border-radius:50%;border:2px solid #cfc5b0;flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.mis.done{color:var(--muted)} .mis.done i{background:var(--good);border-color:var(--good)}
+.meter{height:8px;border-radius:4px;background:#e4dccb;overflow:hidden;margin-block-start:4px}
+.meter u{display:block;height:100%;background:var(--brand)}
+ul.lines{margin:0;padding:0;list-style:none}
+ul.lines li{padding:8px 0;border-block-end:1px solid var(--line);font-size:14.5px;line-height:1.45}
+ul.lines li:last-child{border:0}
+
+/* toast */
+#toast{position:fixed;inset-inline:0;inset-block-start:178px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:20;pointer-events:none}
+#toast div{background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;max-width:90%;box-shadow:var(--sh);animation:tin .2s ease-out}
+#toast div.bad{background:var(--bad)} #toast div.good{background:var(--good)}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+
+/* intro */
+#intro{position:fixed;inset:0;z-index:30;background:linear-gradient(#8fd0ee,#d9f0d0 70%,#bfe2a8);overflow-y:auto;padding:24px 16px 40px}
+#intro .card{max-width:480px;margin:0 auto;background:var(--paper);border-radius:22px;box-shadow:var(--sh);padding:22px 18px}
+#intro h1{margin:0;font-size:38px;font-weight:800;line-height:1.05}
+#intro h1 span{color:var(--brand)}
+#intro .lead{margin:8px 0 16px;color:var(--muted);font-size:15px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+input,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.chp{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.chp button{flex:none;inline-size:56px;block-size:56px;border-radius:14px;border:3px solid transparent;background:var(--paper2);padding:0;cursor:pointer}
+.chp button.on{border-color:var(--brand);background:#dff3e6}
+.chp img{inline-size:100%;block-size:100%;display:block;image-rendering:auto}
+.sw{display:flex;gap:10px}
+.sw button{inline-size:44px;block-size:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw button.on{border-color:var(--ink)}
+#work{position:fixed;inset:0;z-index:25;background:rgba(28,39,51,.88);color:#fff;display:none;place-items:center;text-align:center;font-size:22px;font-weight:700;padding:20px}
+#work small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-block-start:8px}
+#shiftBar{position:fixed;inset-inline:10px;inset-block-end:118px;z-index:6;display:none;align-items:center;gap:10px;background:rgba(255,250,241,.97);border-radius:14px;box-shadow:var(--sh);padding:8px 8px 8px 12px;font-size:13.5px;font-weight:700;max-width:540px;margin-inline:auto}
+#shiftPanel{position:fixed;inset-inline:10px;inset-block-end:92px;z-index:6;display:none;background:rgba(255,250,241,.98);border-radius:16px;box-shadow:var(--sh);padding:12px;max-width:540px;margin-inline:auto;font-size:14px}
+#shiftPanel b{display:block;font-size:15px;line-height:1.4}
+#shiftPanel p{margin:4px 0 0;color:var(--muted);line-height:1.45;font-size:13.5px}
+#shiftPanel button{margin-block-start:8px;white-space:normal;text-align:start;padding:10px 14px;line-height:1.35;min-height:44px}
+#shiftPanel button.go{text-align:center}
+body.inShift #nav,body.inShift #hint{display:none!important}
+body.inShift #shiftBar{inset-block-end:calc(12px + env(safe-area-inset-bottom))}
+#shiftBar span{flex:1;line-height:1.35}
+#shiftBar small{display:block;font-weight:500;color:var(--muted)}
+#shiftBar button{min-height:40px;padding:0 12px;font-size:13px}
+#fade{position:fixed;inset:0;background:#1c2733;opacity:0;pointer-events:none;z-index:7;transition:opacity .18s}
+#fade.on{opacity:1}
+#mg{position:fixed;inset:0;z-index:26;background:var(--paper);display:none;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#mgIn{max-width:520px;margin:0 auto}
+.mgTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px}
+.mgSub{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 10px}
+.mgQ{font-size:28px;font-weight:800;text-align:center;margin:22px 0;line-height:1.3}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{min-height:66px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700;cursor:pointer}
+.opts button:active{background:var(--paper2)}
+.opts button.right{background:#dff3e6;border-color:var(--good)}
+.opts button.wrong{background:#fde3dd;border-color:var(--bad)}
+.order{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.chip{padding:9px 13px;border-radius:999px;background:var(--paper2);font-weight:700;font-size:16px}
+.chip.done{background:var(--good);color:#fff}
+.timer{height:8px;border-radius:4px;background:#e4dccb;overflow:hidden;margin:10px 0}
+.timer u{display:block;height:100%;background:var(--accent);transition:width 1s linear}
+#nav button{font-size:13px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (min-width:700px){#hud{max-width:520px}#nav{max-width:560px;margin-inline:auto}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div class="row">
+    <div class="pill" id="clock" data-a="sched" role="button" aria-label="שעון ולוח זמנים"></div>
+    <button class="pill" id="snd" aria-label="צליל">צליל</button>
+  </div>
+  <div class="row">
+    <div class="pill money"><span class="l">מזומן בארנק</span><b id="hCash"></b></div>
+    <div class="pill money"><span class="l">חשבון בנק</span><b id="hBank"></b></div>
+    <div class="pill money"><span class="l">חוב באשראי</span><b id="hCred"></b></div>
+  </div>
+  <div class="row"><div class="pill bars">
+    <div class="bar" id="bE">אנרגיה<i><u></u></i></div>
+    <div class="bar" id="bH">שמחה במשפחה<i><u></u></i></div>
+    <div class="bar" id="bF">אוכל במקרר<i><u></u></i></div>
+  </div></div>
+  <div class="row"><div class="pill" id="lvl" data-a="progress" role="button" aria-label="ההתקדמות שלי"></div></div>
+</div>
+<div id="toast"></div>
+<div id="hint"><span></span></div>
+<div id="nav">
+  <button data-a="missions">משימות<em id="mCount"></em></button>
+  <button data-a="family">משפחה</button>
+  <button data-a="account">חשבון</button>
+  <button data-a="map">מפה</button>
+  <button data-a="help">עזרה</button>
+</div>
+<div id="shade"></div>
+<section id="sheet" role="dialog" aria-modal="true">
+  <header><div><h2 id="sT"></h2><p id="sS"></p></div><button id="x" aria-label="סגירה">✕</button></header>
+  <div id="body"></div>
+</section>
+<canvas id="fxc"></canvas>
+<div id="cele"><div class="card"><small id="celK"></small><b id="celT"></b><span id="celS"></span><p id="celN"></p><em>לחצו כדי להמשיך</em></div></div>
+<div id="shiftPanel"></div>
+<div id="shiftBar"><span id="shiftTxt"></span><button class="btn sec" data-a="shiftEnd">לסיים משמרת</button></div>
+<div id="fade"></div>
+<div id="mg"><div id="mgIn"></div></div>
+<div id="work"><div><span id="workT"></span><small id="workS"></small></div></div>
+
+<div id="intro"><div class="card" id="introCard"></div></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>`<span class="n${n<0?' neg':''}">${n<0?'-':''}${Math.abs(Math.round(n)).toLocaleString('en-US')} ₪</span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+
+/* ============ game data ============ */
+const RENT=5200, CREDIT_LIM=8000, OD_LIM=-10000;
+const BILLS=[['חשמל',520],['מים',210],['ארנונה',640],['אינטרנט וסלולר',290],['צהרון וגן',950]];
+const JOBS={
+  cashier:{t:'קופאי/ת בסופרמרקט',b:'super',g:6500},
+  ganenet:{t:'סייע/ת בגן הילדים',b:'gan',g:7200},
+  orderly:{t:'כוח עזר בבית החולים',b:'hosp',g:7600},
+  cook:{t:'טבח/ית במסעדה',b:'rest',g:9000},
+  support:{t:'נציג/ת תמיכה בהייטק',b:'tech',g:9800},
+  teacher:{t:'מורה בבית הספר',b:'school',g:10500},
+  driver:{t:'נהג/ת משאית',b:'logi',g:11000},
+  nurse:{t:'אח/ות מוסמך/ת',b:'hosp',g:13500,lock:'דורש תואר בסיעוד'},
+  dev:{t:'מתכנת/ת',b:'tech',g:24000,lock:'דורש תואר במדעי המחשב'}
+};
+const SHOPS={
+  super:{items:[
+    ['daily','קנייה קטנה','אוכל ליום אחד',520,{food:1}],
+    ['big','קנייה גדולה','אוכל לשלושה ימים, זול יותר ליום',1450,{food:3}],
+    ['snack','ארטיק לילדים','שמחה קטנה כשהילדים איתך',25,{happy:3,kids:1}]]},
+  market:{cashOnly:true,items:[
+    ['veg','סל מהשוק','אוכל ליום אחד, זול יותר מהסופר',390,{food:1}],
+    ['vegbig','סל גדול מהשוק','אוכל לשלושה ימים',1090,{food:3}]]},
+  mall:{items:[
+    ['clothes','בגדים לילדים','',350,{happy:6}],
+    ['toy','צעצוע','שמחה גדולה יותר כשהילדים בוחרים בעצמם',180,{happy:4,kidsBonus:4}],
+    ['shoes','נעליים חדשות','',280,{happy:4}]]},
+  rest:{items:[
+    ['meal','ארוחה משפחתית','שעה של כיף, ולא צריך לבשל היום',320,{happy:7,ate:1,time:60}]]}
+};
+const MISSIONS=[
+  ['drop','להביא את הילדים לבית הספר ולגן'],
+  ['work','לסיים משמרת בעבודה'],
+  ['atm','למשוך מזומן בכספומט'],
+  ['market','לקנות אוכל בשוק במזומן'],
+  ['card','לשלם באשראי בסופרמרקט'],
+  ['park','לבלות עם הילדים בגן השעשועים'],
+  ['salary','לקבל משכורת ראשונה ולקרוא את התלוש'],
+  ['save','להפקיד 1,000 ₪ בפיקדון בבנק']
+];
+const TIPS=[
+  'ריבית על מינוס היא מהיקרות שיש. עדיף להישאר בפלוס.',
+  'קנייה גדולה אחת זולה יותר מכמה קניות קטנות.',
+  'באשראי לא רואים את הכסף יוצא, ולכן קל להוציא יותר. החיוב יורד מהחשבון ביום ג׳.',
+  'בשוק המחירים נמוכים יותר, אבל משלמים רק במזומן.',
+  'כספומט של הבנק חינם. כספומט פרטי גובה עמלה על כל משיכה.',
+  'שכר ברוטו הוא לא מה שנכנס לבנק. קודם יורדים מס הכנסה, ביטוח לאומי ופנסיה.',
+  'כסף בפיקדון מרוויח ריבית. כסף שיושב בעו״ש לא מרוויח כלום.',
+  'כדאי לשמור בצד סכום לחודש קשה, לפני שמבזבזים על מותרות.'
+];
+const SKINS=['#f6d2b0','#e0a877','#b9794c','#7a4a2c'];
+
+/* payslip — simplified Israeli model */
+function slip(g){
+  const br=[[7010,.10],[10060,.14],[16150,.20],[22440,.31],[46690,.35],[1e12,.47]];
+  let tax=0,prev=0; for(const [top,r] of br){ if(g>prev) tax+=(Math.min(g,top)-prev)*r; prev=top; }
+  tax=Math.max(0,tax-545);
+  const bl=Math.min(g,7522)*.0427+Math.max(0,g-7522)*.1217;
+  const pen=g*.06;
+  return {g,tax,bl,pen,net:g-tax-bl-pen};
+}
+
+/* ============ state ============ */
+let S=null;
+const KEY='hachaim-sheli-v1';
+function save(){ checkAch(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const j=localStorage.getItem(KEY); return j?JSON.parse(j):null; }catch(e){ return null; } }
+function newState(f){
+  return {fam:f.fam,skin:f.skin,hair:f.hair,chars:f.chars,xp:{},bonus:0,
+    p:[{name:f.p0,job:f.j0},{name:f.p1,job:f.j1}],
+    kids:[{name:f.k0,age:9,inst:'school',place:'with',edu:60,went:false},{name:f.k1,age:4,inst:'gan',place:'with',edu:60,went:false}],
+    day:0,min:390,cash:300,bank:6500,sav:0,credit:0,food:2,happy:70,energy:100,
+    worked:[0,0],workedToday:false,ateOut:false,played:false,bought:{},
+    tx:[],out:0,lastOut:0,slips:null,mis:{},sound:true,payMode:'credit',firstPay:false};
+}
+const dom=()=>S.day%7, month=()=>Math.floor(S.day/7)+1, workday=()=>dom()<=4;
+function tx(t,a){ S.tx.unshift({d:S.day,t,a}); if(S.tx.length>40)S.tx.pop(); if(a<0)S.out+=-a; }
+function spend(a){ S.out+=a; }
+function happy(d){ S.happy=clamp(S.happy+d,0,100); }
+function mission(id){ if(S.mis[id])return; S.mis[id]=1; happy(3); sfx.ok();
+  toast('משימה הושלמה: '+MISSIONS.find(m=>m[0]===id)[1],'good');
+  if(MISSIONS.every(m=>S.mis[m[0]])) setTimeout(()=>toast('כל המשימות של שלב 1 הושלמו. כל הכבוד!','good'),1500); }
+
+/* ============ sound ============ */
+const AU={ctx:null,master:null,noise:null,step:0,mus:0};
+const FX={fridge:false,tv:false,pose:null,cook:null,play:null,carry:false,shift:null,intv:false};
+function actx(){ if(!S||!S.sound)return null; try{
+  if(!AU.ctx){ const C=window.AudioContext||window.webkitAudioContext; AU.ctx=new C(); AU.master=AU.ctx.createGain(); AU.master.gain.value=.9; AU.master.connect(AU.ctx.destination);
+    const n=AU.ctx.createBuffer(1,AU.ctx.sampleRate*2,AU.ctx.sampleRate),d=n.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; AU.noise=n; }
+  if(AU.ctx.state==='suspended')AU.ctx.resume(); return AU.ctx; }catch(e){ return null; } }
+function tone(f,d,o){ o=o||{}; const c=actx(); if(!c)return; const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain(); os.type=o.type||'sine';
+  os.frequency.setValueAtTime(f,t); if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(o.v||.06,t+(o.a||.012)); g.gain.exponentialRampToValueAtTime(.0001,t+d); os.connect(g); g.connect(AU.master); os.start(t); os.stop(t+d+.05); }
+function hiss(d,o){ o=o||{}; const c=actx(); if(!c)return; const t=c.currentTime+(o.at||0),src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(); src.buffer=AU.noise; src.loop=true;
+  f.type=o.type||'lowpass'; f.frequency.setValueAtTime(o.f||800,t); if(o.fto)f.frequency.exponentialRampToValueAtTime(o.fto,t+d); f.Q.value=o.q||.7;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(o.v||.04,t+(o.a||.02)); g.gain.exponentialRampToValueAtTime(.0001,t+d); src.connect(f); f.connect(g); g.connect(AU.master); src.start(t); src.stop(t+d+.05); }
+const sfx={
+  fanfare:()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,.22,{type:'triangle',v:.06,at:i*.11})); tone(1319,.5,{type:'triangle',v:.05,at:.46}); },
+  bark:()=>{ tone(420,.08,{type:'square',v:.04}); tone(360,.1,{type:'square',v:.04,at:.12}); },
+  beep:()=>tone(1560,.07,{type:'square',v:.025}),
+  ring:()=>{ [0,.16,.5,.66].forEach(a=>tone(980,.11,{type:'triangle',v:.05,at:a})); },
+  tap:()=>tone(700,.05,{v:.03}),
+  step:()=>{ AU.step^=1; hiss(.07,{f:AU.step?420:560,v:.03}); },
+  coin:()=>{ tone(1320,.09,{type:'triangle',v:.05}); tone(1760,.28,{type:'triangle',v:.05,at:.08}); },
+  register:()=>{ hiss(.05,{type:'highpass',f:3500,v:.03}); tone(1568,.1,{type:'triangle',v:.05,at:.05}); tone(2093,.35,{type:'triangle',v:.05,at:.13}); },
+  bad:()=>tone(240,.28,{to:160,type:'triangle',v:.05}),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,{type:'triangle',v:.045,at:i*.09})),
+  door:()=>{ hiss(.22,{f:300,fto:1100,v:.04}); tone(170,.14,{v:.04,at:.16}); },
+  fridge:()=>{ hiss(.12,{f:1800,v:.03}); tone(92,.7,{v:.03,a:.1}); },
+  tv:()=>{ tone(1100,.04,{v:.03}); hiss(.5,{f:2400,type:'bandpass',v:.015,at:.05}); [392,494,587].forEach((f,i)=>tone(f,.35,{v:.03,at:.3+i*.16})); },
+  bell:()=>{ [0,.45,.9].forEach(at=>{ tone(880,.5,{v:.05,at}); tone(1320,.5,{v:.025,at}); }); },
+  atm:()=>[0,.12,.24].forEach(at=>tone(1250,.07,{type:'square',v:.02,at})),
+  sizzle:()=>hiss(.9,{type:'highpass',f:4200,v:.025,a:.1}),
+  sleep:()=>[659,523,440,392].forEach((f,i)=>tone(f,.7,{v:.045,at:i*.32,a:.08})),
+  chirp:()=>{ const b=2300+Math.random()*900; [0,.11,.22].forEach(at=>tone(b,.07,{to:b*1.25,v:.018,at})); },
+  car:()=>hiss(1.6,{f:260,fto:110,v:.022,a:.6}),
+  cricket:()=>[0,.06,.12].forEach(at=>tone(4300,.03,{v:.01,at}))
+};
+const beep=(f,d)=>tone(f,d||.08);
+// אווירה ומוזיקת רקע עדינה
+const MEL=[0,null,4,null,7,null,4,2,0,null,2,null,4,null,null,null,9,null,7,null,4,null,2,null,0,null,2,4,2,null,null,null], SCALE=[261.6,293.7,329.6,392,440,523.3,587.3,659.3,784,880];
+setInterval(()=>{ if(!S||!S.sound||paused||document.hidden||!AU.ctx)return; const night=S.min>=19*60||S.min<5.5*60;
+  if(!room){ if(night){ if(Math.random()<.5)sfx.cricket(); } else { if(Math.random()<.14)sfx.chirp(); if(Math.random()<.07)sfx.car(); } }
+  if(S.music!==false){ const i=AU.mus++%MEL.length, n=MEL[i]; if(n!==null&&Math.random()<.9)tone(SCALE[n]*(night?.5:1),1.1,{type:'triangle',v:.022,a:.03});
+    if(i%8===0){ const b=[130.8,98,110,87.3][(AU.mus>>3)%4]; tone(b,3.4,{v:.03,a:.3}); tone(b*1.5,3.4,{v:.014,a:.4}); } }
+},430);
+document.addEventListener('visibilitychange',()=>{ if(AU.ctx){ document.hidden?AU.ctx.suspend():(S&&S.sound&&AU.ctx.resume()); } });
+
+/* ============ world ============ */
+const N=23, ROADS=[3,11,19], isRoad=i=>ROADS.includes(i);
+const T={GRASS:0,ROAD:1,WALK:2,PLAZA:3,PARK:4,WATER:5,SAND:6};
+const map=[],blk=[];
+const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>13))*1274126177|0;return ((h^(h>>16))>>>0)};
+const B=[],TREES=[];
+function addB(o){ o.w=o.w||2;o.h=o.h||2; B.push(o); for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)blk[y][x]=true; return o; }
+(function build(){
+  for(let y=0;y<N;y++){ map[y]=[];blk[y]=[]; for(let x=0;x<N;x++){
+    let t=T.GRASS;
+    if(isRoad(x)||isRoad(y))t=T.ROAD;
+    else if(isRoad(x-1)||isRoad(x+1)||isRoad(y-1)||isRoad(y+1))t=T.WALK;
+    if(y===22)t=T.WATER; else if(y===21&&!isRoad(x))t=T.SAND; else if(y===21)t=T.SAND;
+    map[y][x]=t; blk[y][x]=false; } }
+  // plaza crosses in 3 blocks, park in the 4th
+  for(const [ox,oy] of [[5,5],[13,5],[5,13]]) for(let i=0;i<5;i++){ map[oy+2][ox+i]=T.PLAZA; map[oy+i][ox+2]=T.PLAZA; }
+  for(let y=13;y<18;y++)for(let x=13;x<18;x++)map[y][x]=T.PARK;
+  for(const [x,y] of [[16,16],[17,16],[16,17],[17,17]]){map[y][x]=T.WATER;}
+  const P=(id,name,x,y,col,o={})=>addB(Object.assign({id,name,x,y,col,H:62,roof:'flat',roofCol:'#e9e4d8',win:[3,2],door:1},o));
+  P('home','הבית שלנו',5,5,'#f4e3c1',{roof:'gable',roofCol:'#c8553d',H:44,win:[2,1]});
+  P('gan','גן ילדים',8,5,'#ffd66b',{H:38,roofCol:'#ff9f5a',win:[3,1],awn:'#e2574c',door:0});
+  P('school','בית ספר',5,8,'#e9b872',{H:58,roofCol:'#b5653c',win:[4,2]});
+  P('rest','מסעדה',8,8,'#d96c4f',{H:42,roofCol:'#f3e9d2',win:[3,1],awn:'#fff3d6',door:0});
+  P('bank','בנק',13,5,'#dfe6ee',{H:74,roofCol:'#30506e',win:[4,3]});
+  P('super','סופרמרקט',16,5,'#f4f1ea',{H:46,roofCol:'#2f9e6b',win:[3,1],awn:'#2f9e6b',door:0});
+  P('mall','קניון',13,8,'#c9b6e4',{H:66,roofCol:'#7a5ab0',win:[4,2],awn:'#7a5ab0'});
+  P('market','שוק',16,8,'#f2c14e',{H:30,roof:'stripe',roofCol:'#e2574c',win:[0,0],door:0});
+  P('hosp','בית חולים',5,13,'#f7f7f5',{H:84,roofCol:'#cfd8dc',win:[4,4],cross:1});
+  P('tech','הייטק',8,13,'#7fb6d9',{H:96,roofCol:'#2c5e7c',win:[4,5],door:0,glass:1});
+  P('logi','מרכז לוגיסטי',5,16,'#b8c0c8',{H:40,roofCol:'#7b8794',win:[2,1]});
+  P('city','עירייה ובורסה',8,16,'#e6d3b3',{H:58,roofCol:'#8a6d4a',win:[4,2],door:0});
+  map[10][21]=T.PLAZA; P('hotel','מלון הים',21,8,'#f4d9a0',{H:90,roofCol:'#c8553d',win:[4,5],door:0});
+  addB({id:'atm1',name:'כספומט הבנק',x:15,y:9,w:1,h:1,kind:'atm',col:'#0e8f73',H:26,door:0,fee:0});
+  addB({id:'atm2',name:'כספומט פרטי',x:7,y:17,w:1,h:1,kind:'atm',col:'#f08a24',H:26,door:0,fee:6.5});
+  addB({id:'play',name:'גן שעשועים',x:14,y:14,kind:'play',col:'#f2c14e',H:0,door:1});
+  addB({id:'foot',name:'מגרש כדורגל',x:16,y:13,kind:'sport',col:'#4fae4a',H:0,door:0});
+  addB({id:'bask',name:'מגרש כדורסל',x:13,y:15,w:1,h:2,kind:'sport',col:'#d98a4a',H:0,door:0});
+  // decorative houses on far edges
+  const hc=['#f2d3c0','#d9e6c3','#cfe0ee','#f4e3a8','#e8cfe2'];
+  [[0,5],[0,8],[0,13],[0,16],[5,0],[8,0],[13,0],[16,0]].forEach(([x,y],i)=>addB({id:'d'+i,deco:1,x,y,col:hc[i%5],H:34+(i%3)*8,roof:'gable',roofCol:i%2?'#b5553f':'#8a5a44',win:[2,1],door:-9}));
+  { const nb=B.find(b=>b.id==='d4'); nb.nbr=1; nb.name='השכנים · משפחת כהן'; }
+  for(let y=0;y<21;y++)for(let x=0;x<N;x++) if(map[y][x]===T.GRASS&&!blk[y][x]&&hash(x,y)%5<2){TREES.push({x,y,s:.8+(hash(y,x)%5)/10});blk[y][x]=true;}
+  for(const [x,y] of [[13,13],[15,17]]){TREES.push({x,y,s:1.1});blk[y][x]=true;}
+})();
+const byId=id=>B.find(b=>b.id===id);
+const doorOf=b=>({x:b.x+(b.door||0),y:b.y+b.h});
+const canWalk=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&!blk[y][x]&&map[y][x]!==T.GRASS&&map[y][x]!==T.WATER;
+function findPath(sx,sy,tx,ty){
+  const n=N*N,dist=new Float32Array(n).fill(1e9),prev=new Int32Array(n).fill(-1),done=new Uint8Array(n);
+  dist[sy*N+sx]=0; const goal=ty*N+tx;
+  for(;;){ let b=-1,bd=1e9; for(let i=0;i<n;i++)if(!done[i]&&dist[i]<bd){bd=dist[i];b=i;}
+    if(b<0)return null; if(b===goal)break; done[b]=1; const x=b%N,y=(b/N)|0;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy; if(!canWalk(nx,ny))continue;
+      const ni=ny*N+nx,nd=bd+(map[ny][nx]===T.ROAD?3:1); if(nd<dist[ni]){dist[ni]=nd;prev[ni]=b;} } }
+  const out=[]; for(let i=goal;i!==sy*N+sx;i=prev[i])out.unshift({x:i%N,y:(i/N)|0}); return out;
+}
+
+/* ============ actors ============ */
+const pl={x:6,y:7,fx:6.5,fy:7.5,path:[],arrive:null,walk:false,ph:0};
+const kd=[{fx:6.5,fy:7.5,walk:false,ph:0},{fx:6.5,fy:7.5,walk:false,ph:0}];
+const cars=[];
+(function(){ const cols=['#e2574c','#f2c14e','#3f88c5','#ffffff','#44af69','#8e6bbf','#f08a24'];
+  ROADS.forEach((r,i)=>{ cars.push({ax:'x',r,p:(i*7)%N,d:1,v:2.2+i*.3,c:cols[i]}); cars.push({ax:'y',r,p:(i*5+9)%N,d:-1,v:2+i*.35,c:cols[i+3]}); });
+  cars.push({ax:'x',r:11,p:15,d:-1,v:2.6,c:cols[6]});
+})();
+function homeSpot(){ const d=doorOf(byId('home')); pl.x=d.x;pl.y=d.y;pl.fx=d.x+.5;pl.fy=d.y+.5;pl.path=[];pl.arrive=null; kd.forEach(k=>{k.fx=pl.fx;k.fy=pl.fy;}); cam.x=pl.fx;cam.y=pl.fy; room=mkRoom('home',285); room.kx=[236,200]; mapMode=false; }
+function goTo(x,y,arrive){
+  if(sheetOpen)return;
+  if(x===pl.x&&y===pl.y){ if(arrive)arrive(); return; }
+  const p=findPath(pl.x,pl.y,x,y); if(!p){ toast('אי אפשר להגיע לשם ברגל'); return; }
+  pl.path=p; pl.arrive=arrive||null; marker={x,y,t:0};
+}
+let marker=null;
+function advance(min){ S.min+=min; if(S.min>=960) S.kids.forEach(k=>{ if(k.place==='school')k.place='home'; });
+  if(S.kidsBack&&S.min>=S.kidsBack){ S.kidsBack=0; S.kids.forEach(k=>{ if(k.place==='park')k.place='home'; }); toast('הילדים חזרו מהפארק, עייפים ומרוצים.'); }
+  if(S.min>=23*60){ pl.path=[]; pl.arrive=null; closeSheet(); toast('כבר מאוחר מאוד. חזרתם הביתה עייפים.','bad'); endDay(true); return false; } return true; }
+function update(dt){
+  if(bub){ bub.t-=dt; if(bub.t<=0)bub=null; } chatT-=dt; if(chatT<0){ chatT=8+Math.random()*7; chatter(); }
+  if(!sheetOpen&&!FX.shift){ update.acc=(update.acc||0)+dt; if(update.acc>=1.5){ update.acc=0; if(!advance(1))return; hud(); } }
+  if(room){ updateRoom(dt); return; }
+  if(pl.path.length){ const n=pl.path[0],tx_=n.x+.5,ty_=n.y+.5,dx=tx_-pl.fx,dy=ty_-pl.fy,d=Math.hypot(dx,dy),m=dt*(S.dreams&&S.dreams.car?7.6:5.2);
+    pl.walk=true; pl.ph+=dt*14;
+    if(d<=m){ pl.fx=tx_;pl.fy=ty_;pl.x=n.x;pl.y=n.y;pl.path.shift(); S.energy=clamp(S.energy-(S.dreams&&S.dreams.car?.05:.12),0,100); sfx.step();
+      if(!advance(2))return;
+      if(!pl.path.length){ pl.walk=false; marker=null; const a=pl.arrive; pl.arrive=null; hud(); if(a)a(); }
+    } else { pl.fx+=dx/d*m; pl.fy+=dy/d*m; }
+  } else pl.walk=false;
+  let lead=pl; S.kids.forEach((k,i)=>{ const f=kd[i]; if(k.place!=='with')return;
+    const dx=lead.fx-f.fx,dy=lead.fy-f.fy,d=Math.hypot(dx,dy);
+    if(d>.6){ const m=Math.min(d-.6,dt*7); f.fx+=dx/d*m; f.fy+=dy/d*m; f.walk=true; f.ph+=dt*16; } else f.walk=false; lead=f; });
+  cars.forEach(c=>{ c.p+=c.d*c.v*dt; if(c.p>N+1)c.p=-1; if(c.p<-1)c.p=N+1; });
+  const cxT=mapMode?11.5:pl.fx,cyT=mapMode?11.5:pl.fy; cam.x+=(cxT-cam.x)*Math.min(1,dt*5); cam.y+=(cyT-cam.y)*Math.min(1,dt*5);
+  Zc+=((mapMode?Math.min(W/980,H/1150):ZB)-Zc)*Math.min(1,dt*6);
+  if(marker)marker.t+=dt;
+}
+
+/* ============ rendering ============ */
+const cv=$('#cv'),cx=cv.getContext('2d'); let W=0,H=0,DPR=1,Z=1,ZB=1.7,Zc=1.7,mapMode=false; const cam={x:6.5,y:7.5};
+const iso=(x,y)=>({X:(x-y)*32+N*32,Y:(x+y)*16});
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth;H=innerHeight; cv.width=W*DPR;cv.height=H*DPR; ZB=W<600?1.7:2.1; }
+addEventListener('resize',resize); resize();
+function shade(hex,a){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.round(a<0?v*(1+a):v+(255-v)*a); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function poly(c,pts,fill,stroke){ c.beginPath(); c.moveTo(pts[0].X,pts[0].Y); for(let i=1;i<pts.length;i++)c.lineTo(pts[i].X,pts[i].Y); c.closePath(); if(fill){c.fillStyle=fill;c.fill();} if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke();} }
+const up=(p,h)=>({X:p.X,Y:p.Y-h});
+/* static ground */
+const G=document.createElement('canvas'); G.width=N*64; G.height=N*32+8;
+(function(){ const c=G.getContext('2d');
+  const col=(x,y)=>{ const t=map[y][x],v=hash(x,y)%3;
+    return t===T.ROAD?'#5b6470':t===T.WALK?(v?'#dcd6c8':'#d5cfc0'):t===T.PLAZA?(v?'#ead9b8':'#e4d2ae'):t===T.PARK?(v?'#9bd977':'#93d26e'):t===T.WATER?(v?'#4eb4dc':'#58bde3'):t===T.SAND?(v?'#f3e2ab':'#eedba0'):(v?'#86c765':'#7ec05d'); };
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const t=map[y][x];
+    poly(c,[iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],col(x,y),t===T.WALK||t===T.PLAZA?'rgba(0,0,0,.07)':col(x,y));
+    if(t===T.ROAD&&!(isRoad(x)&&isRoad(y))){ const m=iso(x+.5,y+.5),dx=isRoad(y)?8:-8; c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.moveTo(m.X-dx,m.Y-4);c.lineTo(m.X+dx,m.Y+4);c.stroke(); }
+    if(t===T.ROAD&&isRoad(x)&&isRoad(y)){ /* zebra hint */ const m=iso(x+.5,y+.5); c.fillStyle='rgba(255,255,255,.12)'; c.beginPath();c.ellipse(m.X,m.Y,10,5,0,0,7);c.fill(); }
+    if(t===T.WATER&&y===22&&hash(x,7)%2){ const m=iso(x+.5,y+.4); c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.5;c.beginPath();c.moveTo(m.X-9,m.Y);c.quadraticCurveTo(m.X,m.Y-4,m.X+9,m.Y);c.stroke(); }
+  }
+})();
+function box(x0,y0,w,h,z,Hh,col,top){ const A=up(iso(x0,y0),z),Bp=up(iso(x0+w,y0),z),C=up(iso(x0+w,y0+h),z),D=up(iso(x0,y0+h),z);
+  poly(cx,[D,C,up(C,Hh),up(D,Hh)],col); poly(cx,[C,Bp,up(Bp,Hh),up(C,Hh)],shade(col,-.2));
+  poly(cx,[up(A,Hh),up(Bp,Hh),up(C,Hh),up(D,Hh)],top||shade(col,.25)); return {A,Bp,C,D}; }
+function quad(a,b,Hh,u0,u1,v0,v1,fill){ const p=(u,v)=>({X:a.X+(b.X-a.X)*u,Y:a.Y+(b.Y-a.Y)*u-Hh*v}); poly(cx,[p(u0,v0),p(u1,v0),p(u1,v1),p(u0,v1)],fill); }
+function drawB(b,night){
+  const A=iso(b.x,b.y),Bp=iso(b.x+b.w,b.y),C=iso(b.x+b.w,b.y+b.h),D=iso(b.x,b.y+b.h),Hh=b.H;
+  if(b.kind==='sport'){ poly(cx,[A,Bp,C,D],b.col,'#fff'); return; }
+  if(b.kind==='play'){ // playground
+    poly(cx,[A,Bp,C,D],'#e9cf8f','rgba(0,0,0,.08)');
+    const m=iso(b.x+1,b.y+1); cx.lineWidth=3;cx.strokeStyle='#3f88c5'; cx.beginPath();cx.moveTo(m.X-26,m.Y+2);cx.lineTo(m.X-18,m.Y-30);cx.lineTo(m.X+2,m.Y-30);cx.lineTo(m.X+10,m.Y+2);cx.stroke();
+    cx.strokeStyle='#444';cx.lineWidth=1.2; cx.beginPath();cx.moveTo(m.X-12,m.Y-30);cx.lineTo(m.X-12,m.Y-10);cx.moveTo(m.X-4,m.Y-30);cx.lineTo(m.X-4,m.Y-10);cx.stroke();
+    cx.fillStyle='#e2574c';cx.fillRect(m.X-15,m.Y-11,6,3);cx.fillRect(m.X-7,m.Y-11,6,3);
+    cx.strokeStyle='#e2574c';cx.lineWidth=5;cx.beginPath();cx.moveTo(m.X+18,m.Y-22);cx.lineTo(m.X+38,m.Y+4);cx.stroke();
+    cx.strokeStyle='#f08a24';cx.lineWidth=3;cx.beginPath();cx.moveTo(m.X+18,m.Y-22);cx.lineTo(m.X+18,m.Y+2);cx.stroke(); return; }
+  if(b.kind==='atm'){ box(b.x+.28,b.y+.3,.44,.44,0,Hh,b.col,shade(b.col,.3)); const p=iso(b.x+.28,b.y+.74),q=iso(b.x+.72,b.y+.74); quad(p,q,Hh,.2,.8,.5,.85,night?'#bff5e6':'#e9fbf6'); quad(p,q,Hh,.3,.7,.25,.38,'#1c2733'); return; }
+  // soft ground shadow
+  poly(cx,[D,C,{X:C.X-18,Y:C.Y+9},{X:D.X-18,Y:D.Y+9}],'rgba(0,0,0,.12)');
+  poly(cx,[D,C,up(C,Hh),up(D,Hh)],b.col); poly(cx,[C,Bp,up(Bp,Hh),up(C,Hh)],shade(b.col,-.2));
+  const [wc,wr]=b.win, lit=night?'#ffd978':(b.glass?'#d6efff':'#bfe1f0'), dark=night?'#39485c':lit;
+  for(let i=0;i<wc;i++)for(let j=0;j<wr;j++){ const v0=.36+j*(.58/wr),v1=v0+.58/wr-.09/Math.max(1,wr/2), on=!night||hash(b.x*7+i,b.y*5+j)%3>0;
+    quad(D,C,Hh,(i+.18)/wc,(i+.82)/wc,v0,v1,on?lit:dark); quad(C,Bp,Hh,(i+.18)/wc,(i+.82)/wc,v0,v1,on?shade(night?'#ffd978':'#a9cfe0',night?-.1:0):dark); }
+  if(b.awn)quad(D,C,Hh,0,1,.27,.36,b.awn);
+  if(b.door>-1){ const u=(b.door+.5)/b.w; quad(D,C,Hh,u-.11,u+.11,0,Math.min(.26,22/Hh),'#4a3426'); quad(D,C,Hh,u-.08,u+.08,.02,Math.min(.22,18/Hh),night?'#ffe9a8':'#7b5a44'); }
+  const a=up(A,Hh),bb=up(Bp,Hh),c=up(C,Hh),d=up(D,Hh);
+  if(b.roof==='gable'){ const rh=22,p1={X:(d.X+a.X)/2,Y:(d.Y+a.Y)/2-rh},p2={X:(c.X+bb.X)/2,Y:(c.Y+bb.Y)/2-rh};
+    poly(cx,[c,bb,p2],shade(b.col,-.1)); poly(cx,[d,c,p2,p1],b.roofCol); poly(cx,[p1,p2,bb,a],shade(b.roofCol,-.25)); }
+  else { poly(cx,[a,bb,c,d],b.roofCol,'rgba(0,0,0,.15)');
+    if(b.roof==='stripe'){ for(let i=0;i<6;i+=2){ const p=u=>({X:d.X+(c.X-d.X)*u,Y:d.Y+(c.Y-d.Y)*u}),q=u=>({X:a.X+(bb.X-a.X)*u,Y:a.Y+(bb.Y-a.Y)*u}); poly(cx,[p(i/6),p((i+1)/6),q((i+1)/6),q(i/6)],'#fff7e6'); } }
+    else { const m={X:(a.X+c.X)/2,Y:(a.Y+c.Y)/2}; cx.fillStyle='rgba(255,255,255,.25)'; cx.beginPath();cx.ellipse(m.X,m.Y,14,7,0,0,7);cx.fill(); } }
+  if(b.cross){ const m={X:(d.X+c.X)/2,Y:(d.Y+c.Y)/2+12}; cx.fillStyle='#fff';cx.fillRect(m.X-8,m.Y-8,16,16); cx.fillStyle='#d6402f';cx.fillRect(m.X-2,m.Y-6,4,12);cx.fillRect(m.X-6,m.Y-2,12,4); }
+}
+function drawTree(t){ const p=iso(t.x+.5,t.y+.5),s=t.s; cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(p.X-4,p.Y+2,13*s,6*s,0,0,7);cx.fill();
+  cx.fillStyle='#7a5536';cx.fillRect(p.X-2,p.Y-14*s,4,15*s);
+  cx.fillStyle='#3f9a4e';cx.beginPath();cx.arc(p.X,p.Y-22*s,13*s,0,7);cx.fill();
+  cx.fillStyle='#57b561';cx.beginPath();cx.arc(p.X-4*s,p.Y-27*s,9*s,0,7);cx.fill(); }
+function rr(x,y,w,h,r,fill){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); if(fill){cx.fillStyle=fill;cx.fill();} }
+const F=(x,y,w,h,c,r)=>rr(x,y,w,h,r||0,c);
+const KS=[.76,.58];
+function person(X,Y,sc,o){ const w=o.walk,sw=w?Math.sin(o.ph):0,bob=w?Math.abs(sw)*1.3:0,hy=-42-bob;
+  cx.save(); cx.translate(X,Y); cx.scale(sc,sc); cx.lineCap='round';
+  cx.fillStyle='rgba(0,0,0,.2)'; cx.beginPath(); cx.ellipse(0,0,11,4,0,0,7); cx.fill();
+  if(o.style==='long'){ rr(-10.8,hy-5,21.6,25,8,o.hair); }
+  const l1=Math.max(0,sw)*3,l2=Math.max(0,-sw)*3;
+  rr(-6.5,-15-l1,5.8,14,2,o.pants); rr(.7,-15-l2,5.8,14,2,o.pants);
+  rr(-7.6,-3.4-l1,8,3.6,1.6,'#20242c'); rr(-.4,-3.4-l2,8,3.6,1.6,'#20242c');
+  rr(-8.6,-33-bob,17.2,20,5.5,o.shirt);
+  cx.strokeStyle=o.shirt; cx.lineWidth=4.6;
+  cx.beginPath(); cx.moveTo(-8.4,-30-bob); cx.lineTo(-11.5,-19-bob+sw*3); cx.moveTo(8.4,-30-bob); cx.lineTo(11.5,-19-bob-sw*3); cx.stroke();
+  cx.fillStyle=o.skin; cx.beginPath(); cx.arc(-11.6,-17.5-bob+sw*3,2.5,0,7); cx.arc(11.6,-17.5-bob-sw*3,2.5,0,7); cx.fill();
+  cx.fillRect(-2.6,-35.5-bob,5.2,4);
+  cx.beginPath(); cx.arc(0,hy,9.6,0,7); cx.fill();
+  cx.fillStyle=o.hair; cx.beginPath(); cx.arc(0,hy-1.2,10,Math.PI*1.04,-.04*Math.PI); cx.quadraticCurveTo(4,hy-5.5,0,hy-4.5); cx.quadraticCurveTo(-5,hy-3.5,-9.9,hy-.8); cx.fill();
+  if(o.hat){ rr(-7.5,hy-19,15,10,4,'#fff'); rr(-8,hy-11,16,4,1.5,'#f1f1f1'); }
+  const blink=((performance.now()/1000+(o.seed||0)*1.7)%4.2)<.13;
+  cx.strokeStyle='#1c2733'; cx.fillStyle='#1c2733'; cx.lineWidth=1.3;
+  if(blink||o.mood==='tired'){ cx.beginPath(); cx.moveTo(-5,hy+1.6); cx.lineTo(-2,hy+1.6); cx.moveTo(2,hy+1.6); cx.lineTo(5,hy+1.6); cx.stroke(); }
+  else { cx.beginPath(); cx.arc(-3.5,hy+1.2,1.45,0,7); cx.arc(3.5,hy+1.2,1.45,0,7); cx.fill(); }
+  cx.fillStyle='rgba(235,110,110,.32)'; cx.beginPath(); cx.arc(-6.2,hy+4.6,2,0,7); cx.arc(6.2,hy+4.6,2,0,7); cx.fill();
+  cx.strokeStyle='#7a2a22'; cx.lineWidth=1.3; cx.beginPath();
+  if(o.mood==='happy')cx.arc(0,hy+3.6,3.2,.15*Math.PI,.85*Math.PI); else if(o.mood==='sad')cx.arc(0,hy+8.2,3,1.2*Math.PI,1.8*Math.PI); else { cx.moveTo(-2.2,hy+5.6); cx.lineTo(2.2,hy+5.6); }
+  cx.stroke(); cx.restore(); }
+function look(i){ const skin=SKINS[S.skin],hair=S.skin>1?'#1b1410':(i%2?'#3a2618':'#5a3a22');
+  let mood=S.happy>=60?'happy':S.happy<35?'sad':'neutral'; if(i===0&&S.energy<25)mood='tired'; if(i>1&&S.food<1)mood='sad';
+  return {skin,hair,style:S.hair[i],shirt:['#0e8f73','#3f6fc5','#e2574c','#f2a61e'][i],pants:['#34435a','#4a4036','#3b5a8a','#5a6b3a'][i],mood,seed:i}; }
+let bub=null,chatT=6,room=null;
+function say(who,text){ bub={who,text,t:3.6}; }
+function bubble(X,Y,text,k){ cx.font=`600 ${12*k}px Rubik,Arial`; { const hw=cx.measureText(text).width/2+16; X=hw*2>W?W/2:clamp(X,hw,W-hw); } cx.direction='rtl'; cx.textAlign='center'; cx.textBaseline='middle';
+  const w=cx.measureText(text).width+16*k,h=24*k; rr(X-w/2,Y-h,w,h,10*k,'#fff'); cx.strokeStyle='rgba(28,39,51,.25)'; cx.lineWidth=k; cx.stroke();
+  cx.fillStyle='#fff'; cx.beginPath(); cx.moveTo(X-5*k,Y-k); cx.lineTo(X,Y+7*k); cx.lineTo(X+5*k,Y-k); cx.fill(); cx.fillStyle='#1c2733'; cx.fillText(text,X,Y-h/2+k); }
+function pill(X,Y,t,k,bg,fg){ k=k||1; cx.font=`700 ${12*k}px Rubik,Arial`; cx.direction='rtl'; cx.textAlign='center'; cx.textBaseline='middle';
+  const w=cx.measureText(t).width+16*k,h=22*k; rr(X-w/2,Y-h/2,w,h,h/2,bg||'rgba(255,250,241,.96)'); cx.strokeStyle='rgba(28,39,51,.2)'; cx.lineWidth=k; cx.stroke(); cx.fillStyle=fg||'#1c2733'; cx.fillText(t,X,Y+k); }
+const partnerHome=()=>!workday()||S.min<450||S.min>=17*60;
+function chatter(){ if(!S||sheetOpen||paused)return; const kw=S.kids.map((k,i)=>k.place==='with'?i:-1).filter(i=>i>=0), pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(room&&room.id==='home'&&partnerHome()&&Math.random()<.5){ say(1,pick(S.bank<0?['אנחנו במינוס, צריך להיזהר','אולי נוותר השבוע על מותרות?']:S.food<2?['המקרר כמעט ריק','צריך לעשות קניות']:['מה אוכלים הערב?','כמה חסכנו החודש?','הילדים גדלים מהר'])); return; }
+  if(!kw.length)return;
+  const L=room&&room.id==='super'?['אפשר ארטיק?','אפשר לקנות את זה?','בא לי משהו מתוק']:S.food<1?['אין מה לאכול בבית…']:S.min<480?['עוד חמש דקות לישון…','מה יש היום בבית הספר?','לא שכחנו את התיק?']:['מתי מגיעים?','בא לי לפארק!','תראו, מכונית!','נמאס לי ללכת','אפשר ארטיק?'];
+  say(2+pick(kw),pick(L)); }
+function drawCar(c){ const along=c.p,side=c.r+.5+(c.d>0?.2:-.2); let x0,y0,w,h;
+  if(c.ax==='x'){x0=along-.4;y0=side-.15;w=.8;h=.3;} else {x0=side-.15;y0=along-.4;w=.3;h=.8;}
+  const s=iso(x0+w/2,y0+h/2); cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(s.X,s.Y+2,20,8,0,0,7);cx.fill();
+  box(x0,y0,w,h,2,8,c.c); if(c.ax==='x')box(x0+.18,y0+.03,.42,h-.06,10,6,'#d6ecf7','#f4f4f4'); else box(x0+.03,y0+.18,w-.06,.42,10,6,'#d6ecf7','#f4f4f4'); }
+function label(b,k){ if(b.deco)return; const A=iso(b.x,b.y),C=iso(b.x+b.w,b.y+b.h),X=(A.X+C.X)/2,Y=A.Y-(b.H||0)-(b.roof==='gable'?26:6)+(b.kind==='play'?-34:0)+(b.kind==='atm'?10:0)-11*(k-1);
+  const mine=S&&JOBS[S.p[0].job].b===b.id; pill(X,Y,b.name+(mine?' · העבודה שלי':''),k,mine?'#0e8f73':null,mine?'#fff':null); }
+function render(){
+  const hr=S?S.min/60:12, night=hr>=18.5||hr<6;
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  if(S&&room){ if(window.C3&&C3.ready){ cx.clearRect(0,0,W,H); C3.renderRoom(night); if(FX.shift)shiftOverlay(); const q=bub&&C3.whoPos[bub.who]; if(q)bubble(clamp(q.x,100,W-100),q.y,bub.text,1.2); return; } renderRoom(night); return; }
+  if(S&&window.C3&&C3.ready){ cx.clearRect(0,0,W,H); C3.render();
+    if(bub&&bub.who>1&&S.kids[bub.who-2].place==='with'&&!mapMode){ const f=kd[bub.who-2],q=C3.screen(f.fx,f.fy,1.9*KS[bub.who-2]*.9+.3); bubble(clamp(q.x,90,W-90),q.y,bub.text,1.15); }
+    return; }
+  const sky=cx.createLinearGradient(0,0,0,H); if(night){sky.addColorStop(0,'#1d2a55');sky.addColorStop(1,'#3d5c8f');} else {sky.addColorStop(0,'#8fd0ee');sky.addColorStop(1,'#58bde3');}
+  cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+  const c=iso(cam.x,cam.y),k=Zc<1?.9/Zc:clamp(1.25/Zc,.6,3.2); cx.setTransform(DPR*Zc,0,0,DPR*Zc,(W/2-c.X*Zc)*DPR,(H*.58-c.Y*Zc)*DPR);
+  cx.drawImage(G,0,0);
+  if(marker){ const m=iso(marker.x+.5,marker.y+.5),r=10+Math.sin(marker.t*6)*3; cx.strokeStyle='#f08a24';cx.lineWidth=3;cx.beginPath();cx.ellipse(m.X,m.Y,r*1.5,r*.75,0,0,7);cx.stroke(); }
+  const objs=[], P=(fx,fy,sc,o)=>{ const p=iso(fx,fy); person(p.X,p.Y,sc,o); };
+  B.forEach(b=>objs.push({d:b.x+b.w+b.y+b.h-.5-(b.kind==='play'?1.6:0),f:()=>drawB(b,night)}));
+  TREES.forEach(t=>objs.push({d:t.x+t.y+1,f:()=>drawTree(t)}));
+  cars.forEach(q=>objs.push({d:(q.ax==='x'?q.p+q.r:q.r+q.p)+.6,f:()=>drawCar(q)}));
+  const ppl=[];
+  if(S){ ppl.push(()=>P(pl.fx,pl.fy,.78,Object.assign(look(0),{walk:pl.walk,ph:pl.ph})));
+    objs.push({d:pl.fx+pl.fy,f:ppl[0]});
+    S.kids.forEach((kid,i)=>{ if(kid.place==='with'){ const f=()=>P(kd[i].fx,kd[i].fy,.78*KS[i],Object.assign(look(2+i),{walk:kd[i].walk,ph:kd[i].ph})); ppl.push(f); objs.push({d:kd[i].fx+kd[i].fy-.01,f}); } }); }
+  objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+  B.forEach(b=>label(b,k));
+  if(S){ cx.globalAlpha=.88; ppl.forEach(f=>f()); cx.globalAlpha=1;
+    const q=iso(pl.fx,pl.fy),bob=Math.sin(performance.now()/260)*3*k,ay=q.Y-46-4*k+bob; cx.fillStyle='#f08a24'; cx.beginPath(); cx.moveTo(q.X,ay); cx.lineTo(q.X-7*k,ay-12*k); cx.lineTo(q.X+7*k,ay-12*k); cx.closePath(); cx.fill(); cx.strokeStyle='#fff'; cx.lineWidth=1.5*k; cx.stroke(); }
+  if(S&&bub&&bub.who>1&&S.kids[bub.who-2].place==='with'){ const f=kd[bub.who-2],q=iso(f.fx,f.fy); bubble(q.X,q.Y-44*KS[bub.who-2]-8,bub.text,k); }
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  let tint=null; if(hr<7.5)tint=`rgba(255,170,90,${.14*(7.5-hr)})`; else if(hr>=17&&hr<19)tint=`rgba(255,130,60,${.09*(hr-17)})`; else if(hr>=19)tint=`rgba(22,30,84,${Math.min(.48,.18+.09*(hr-19))})`;
+  if(tint){cx.fillStyle=tint;cx.fillRect(0,0,W,H);}
+}
+
+/* ============ interiors ============ */
+const RW=400,RH=520,FY=455; let rs=1,rox=0,roy=0;
+const mkRoom=(id,px)=>({id,px,tx:px,act:null,dir:-1,kx:[px+40,px+72]});
+const NPC={teller:{skin:'#e0a877',hair:'#2a1c12',style:'long',shirt:'#30506e',pants:'#222b38',mood:'happy',seed:7},
+  cashier:{skin:'#f6d2b0',hair:'#7a4a22',style:'short',shirt:'#2f9e6b',pants:'#222b38',mood:'happy',seed:8},
+  teacher:{skin:'#b9794c',hair:'#1b1410',style:'long',shirt:'#b5653c',pants:'#222b38',mood:'happy',seed:9},
+  chef:{skin:'#e0a877',hair:'#1b1410',style:'short',shirt:'#ffffff',pants:'#222b38',mood:'happy',seed:10,hat:1}};
+function win(x,y,w,h,n){ F(x-5,y-5,w+10,h+10,'#fff',5); F(x,y,w,h,n?'#22305e':'#9fd6f2',2); if(n){ cx.fillStyle='#f4f0c8'; cx.beginPath(); cx.arc(x+w*.72,y+h*.3,7,0,7); cx.fill(); } else { cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x+w*.3,y+h*.4,9,0,7); cx.arc(x+w*.44,y+h*.34,11,0,7); cx.arc(x+w*.58,y+h*.42,8,0,7); cx.fill(); F(x,y+h*.72,w,h*.28,'#8fcf6a'); } F(x+w/2-2,y,4,h,'#fff'); F(x,y+h/2-2,w,4,'#fff'); }
+function wtext(t,x,y,size,col,ltr){ cx.font=`700 ${size}px Rubik,Arial`; cx.direction=ltr?'ltr':'rtl'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillStyle=col; cx.fillText(t,x,y); }
+const ROOMS={
+  home:{wall:'#f3e3c6',floor:'#c99b6a',draw(n){
+      win(152,95,96,84,n); F(290,108,46,36,'#fff',3); F(294,112,38,28,'#8fc7a0',2); cx.fillStyle='#f2c14e'; cx.beginPath(); cx.arc(322,120,5,0,7); cx.fill();
+      F(22,200,62,170,'#dfe5ea',8); F(22,200,62,64,'#eef2f5',8); F(74,214,4,34,'#9aa7b3',2); F(74,276,4,52,'#9aa7b3',2);
+      for(let i=0;i<7;i++){ cx.fillStyle=i<S.food?'#2f9e6b':'#bcc5cd'; cx.beginPath(); cx.arc(32+i*7,350,2.7,0,7); cx.fill(); }
+      F(88,312,54,58,'#b98556',4); F(86,305,58,9,'#efe7d8',3); F(98,297,20,9,'#59626e',2); F(124,290,8,16,'#c23b2a',3);
+      F(150,298,96,44,'#5f82c2',12); F(146,328,104,42,'#6f93d4',10); F(156,318,38,22,'#8aa9e0',8); F(200,318,38,22,'#8aa9e0',8);
+      F(250,290,10,80,'#8a5f3c',3); F(254,336,76,34,'#8a5f3c',5); F(256,326,72,22,'#fff',6); F(262,318,24,13,'#f4f0e6',5); F(288,326,42,24,'#e2574c',6);
+      cx.fillStyle='rgba(226,87,76,.22)'; cx.beginPath(); cx.ellipse(195,486,100,24,0,0,7); cx.fill(); },
+    spots:[{label:'מקרר',box:[22,200,62,170],act:()=>{ FX.fridge=true; sfx.fridge(); sheet('המקרר',`יש אוכל ל-${S.food} ימים`,`<div class="item"><div class="t"><b>להכין ארוחה חמה למשפחה</b><small>40 דקות במטבח, מעלה את השמחה. פעם ביום.</small></div><button class="btn" data-a="cook" ${S.cooked||S.food<1?'disabled':''}>${S.cooked?'בישלנו היום':'לבשל'}</button></div><div class="grid"><div class="stat"><span>אוכל במקרר</span><b>${S.food} מתוך 7 ימים</b></div><div class="stat"><span>שמחה במשפחה</span><b>${Math.round(S.happy)}%</b></div></div><div class="note">המשפחה אוכלת יום אחד מהמקרר בכל לילה. אוכל קונים בסופרמרקט באשראי או במזומן, או בשוק במזומן בלבד.</div>${S.food<1?'<div class="note warn">המקרר ריק. בלי אוכל כולם יהיו עצובים מחר.</div>':''}`,null); }},
+      {label:'טלוויזיה',box:[135,298,50,72],act:()=>sofaSheet()},
+      {label:'ספה',box:[181,298,96,72],act:()=>sofaSheet()},
+      {label:'המיטה שלי',box:[250,290,80,80],act:()=>sheet('המיטה שלי','סוף היום',`<div class="note">${S.kids.map(k=>esc(k.name)).join(' ו')} ${S.kids.every(k=>k.place!=='school')?'בבית.':'עדיין לא חזרו.'} בלילה המשפחה אוכלת מהמקרר, ובבוקר מתחיל יום חדש.</div><button class="btn wide" data-a="sleep">לישון עד מחר בבוקר</button>`,null)},
+      {label:()=>S.kids.some(k=>k.place==='home'||k.place==='with')?'הילדים':null,box:[125,452,155,60],act:()=>kidsSheet()},
+      {label:'מיטות הילדים',box:[8,400,92,70],pk:[4.4,3.2,1.5],act:()=>kidsBedSheet()}]},
+  super:{wall:'#eaf4ea',floor:'#d8dde2',draw(n){
+      F(40,108,190,30,'#2f9e6b',8); wtext('טרי וזול כל יום',135,124,15,'#fff');
+      const pc=['#e2574c','#f2c14e','#3f88c5','#44af69','#f08a24','#8e6bbf'];
+      for(let u=0;u<3;u++){ const x=15+u*80; F(x,180,74,190,'#c9d0d6',5); for(let r=0;r<4;r++){ F(x+4,186+r*46,66,38,'#f5f7f9',3); for(let q=0;q<5;q++){ const v=hash(u*9+r,q)%3*3; F(x+7+q*12.5,194+r*46+v,10,27-v,pc[hash(u+r*3,q+u)%6],2); } F(x+2,222+r*46,70,4,'#9aa5ae',1); } }
+      person(292,378,2.3,NPC.cashier); F(258,332,66,46,'#7b8794',5); F(256,326,70,9,'#2c333c',3); F(300,304,22,24,'#e9eef2',3); F(303,308,16,9,'#8fd0a8',1); },
+    spots:[{label:()=>FX.shift?null:'מדפים · קניות',box:[15,180,234,190],act:()=>openSheetB(byId('super'),'shop')},{label:()=>FX.shift?null:'קופה · עבודה',box:[256,300,70,78],act:()=>openSheetB(byId('super'),'work')}]},
+  bank:{wall:'#e6ecf2',floor:'#c9d1d9',draw(n){
+      F(70,120,100,32,'#30506e',8); wtext('בנק',120,137,17,'#fff');
+      person(120,376,2.3,NPC.teller); F(25,226,190,76,'rgba(170,210,235,.35)',4); F(25,226,190,4,'#8fa3b5'); F(118,226,4,76,'#8fa3b5');
+      F(25,300,190,70,'#6b4a33',5); F(20,293,200,11,'#8a6344',3); F(60,318,120,30,'#7a573d',4);
+      F(235,250,52,120,'#0e8f73',6); F(242,262,38,30,'#dff7f0',3); F(246,300,30,6,'#1c2733',2); for(let i=0;i<9;i++)F(247+(i%3)*10,314+Math.floor(i/3)*9,7,6,'#cfeee6',1);
+      F(297,346,18,24,'#b5653c',3); cx.fillStyle='#3f9a4e'; cx.beginPath(); cx.arc(306,330,15,0,7); cx.arc(298,338,9,0,7); cx.fill(); },
+    spots:[{label:'פקיד/ת הבנק',box:[25,226,190,144],act:()=>openSheetB(byId('bank'))},{label:'כספומט',box:[235,250,52,120],act:()=>openSheetB(byId('atm1'))}]},
+  school:{wall:'#f6efd9',floor:'#d9b98a',draw(n){
+      F(34,124,212,122,'#8a5f3c',5); F(40,130,200,110,'#2f5d50',3); wtext('7 × 8 = ?',140,168,26,'#f4f4ec',true); wtext('apple = תפוח',140,208,15,'#cfe6d8');
+      cx.fillStyle='#fff'; cx.beginPath(); cx.arc(288,150,17,0,7); cx.fill(); cx.strokeStyle='#1c2733'; cx.lineWidth=2; cx.stroke(); cx.beginPath(); cx.moveTo(288,150); cx.lineTo(288,139); cx.moveTo(288,150); cx.lineTo(296,153); cx.stroke();
+      person(292,378,2.3,NPC.teacher); F(258,340,66,36,'#b98556',4); F(254,333,74,9,'#8a5f3c',3);
+      if(S.kids[0].place==='school')person(68,440,2.5*KS[0],look(2));
+      for(let i=0;i<3;i++){ const x=40+i*72; F(x,404,56,8,'#c99b6a',2); F(x+4,412,4,32,'#8a5f3c',1); F(x+48,412,4,32,'#8a5f3c',1); } },
+    spots:[{label:()=>FX.shift?null:'הכיתה · שיעור',box:[34,124,212,122],act:()=>openSheetB(byId('school'),'kid')},{label:()=>FX.shift?null:'שולחן המורה · עבודה',box:[254,300,74,78],act:()=>openSheetB(byId('school'),'work')}]},
+  rest:{wall:'#f7e3d0',floor:'#b98a66',draw(n){
+      win(42,112,92,82,n); F(208,214,116,98,'#3a2f2a',6); F(214,220,104,86,'#5a4a40',4);
+      cx.strokeStyle='#c9c2b8'; cx.lineWidth=2; for(let i=0;i<3;i++){ cx.beginPath(); cx.arc(232+i*18,238,6,0,Math.PI); cx.stroke(); }
+      person(266,378,2.3,NPC.chef); F(204,312,124,60,'#b5653c',5); F(200,305,132,10,'#f3e9d2',3);
+      for(let i=0;i<2;i++){ const x=72+i*104; F(x-3,412,6,44,'#8a5f3c',2); cx.fillStyle='#f3e9d2'; cx.beginPath(); cx.ellipse(x,410,42,12,0,0,7); cx.fill(); cx.fillStyle='#fff'; cx.beginPath(); cx.ellipse(x-14,409,9,3.5,0,0,7); cx.ellipse(x+14,409,9,3.5,0,0,7); cx.fill(); } },
+    spots:[{label:()=>FX.shift?null:'שולחנות · להזמין',box:[10,392,150,66],pk:[-.8,2.6,2.2],act:()=>openSheetB(byId('rest'),'shop')},
+      {label:()=>FX.shift?null:'מטבח · עבודה',box:[170,214,150,158],act:()=>openSheetB(byId('rest'),'work')},
+      {label:()=>FX.shift?tblLabel(0):null,box:[10,392,70,66],pk:[-.8,2.6,2.2],act:()=>shiftAct('t0')},
+      {label:()=>FX.shift?tblLabel(1):null,box:[85,392,70,66],pk:[-.8,2.6,2.2],act:()=>shiftAct('t1')},
+      {label:()=>FX.shift?'מקרר':null,box:[170,214,50,158],act:()=>shiftAct('fridge')},
+      {label:()=>FX.shift?'כיריים':null,box:[224,214,48,158],act:()=>shiftAct('stove')},
+      {label:()=>FX.shift?'קרש חיתוך':null,box:[274,214,48,158],act:()=>shiftAct('board')}]}
+};
+/* ============ משמרת טבח: לקוחות, הזמנות, בישול והגשה ============ */
+const RD={stew:'מרק ירקות',burger:'המבורגר',salad:'סלט'}, CUST=['female-a','male-b','female-e','male-c','male-g','female-d','male-f','female-c'];
+const tblLabel=i=>{ const t=FX.shift.tables[i]; return 'שולחן '+(i+1)+(t.st==='wait'?' · מחכה':t.st==='ordered'?' · '+RD[t.dish]:t.st==='eating'?' · אוכלים':''); };
+function shiftStart(){ const train=!(S.xp.cook>0); FX.shift={job:'cook',train,total:train?2:5,spawned:0,served:0,lost:0,tips:0,hold:null,busy:null,next:1.5,tables:[{st:'empty'},{st:'empty'}],done:false};
+  room.act=null; $('#shiftBar').style.display='flex'; shiftBar(); hud(); say(4,train?'ברוך הבא! אני מוטי, השף. היום לומדים':'בוקר טוב! יוצאים למשמרת'); if(train)setTimeout(()=>say(4,'אני כאן לידך. עוקבים אחרי ההוראות למטה'),3800); }
+function shiftHint(){ const F=FX.shift,w=F.tables.findIndex(t=>t.st==='wait'),h=F.hold;
+  if(F.busy)return ({fridge:'מוציאים מרכיבים מהמקרר…',board:'חותכים…',stove:'מבשלים על האש…'})[F.busy.st];
+  if(h)return h.stage==='raw'?'עכשיו לקרש החיתוך':h.stage==='cut'?'עכשיו לכיריים':`המנה מוכנה: מגישים לשולחן ${h.table+1}`;
+  if(w>=0)return `לקוח מחכה: לוחצים על שולחן ${w+1} כדי לקחת הזמנה`;
+  if(F.tables.some(t=>t.st==='ordered'&&!t.cooking))return 'יש הזמנה: לוחצים על המקרר כדי לקחת מרכיבים';
+  if(F.tables.some(t=>t.st==='coming'))return 'לקוח נכנס ומתיישב…';
+  return F.tables.some(t=>t.st==='eating')?'הלקוחות אוכלים. מחכים…':F.tables.some(t=>t.st==='leaving')?'הלקוח שילם ויוצא…':'מחכים ללקוחות…'; }
+function shiftBar(){ const F=FX.shift; if(!F)return; const h=F.hold; $('#shiftTxt').innerHTML=`${F.train?'יום חניכה · ':''}לקוחות ${F.served} מתוך ${F.total} · טיפים ${F.tips} ₪<small>${h?'בידיים: '+(h.stage==='ready'?RD[h.dish]+' מוכן להגשה':h.stage==='cut'?'ירקות חתוכים ל'+RD[h.dish]:'מרכיבים ל'+RD[h.dish]):'הידיים פנויות'}</small>`; hint(); }
+function shiftBusy(d,st,fin){ FX.shift.busy={t:0,d,st,fin}; if(st==='fridge'){ FX.fridge=true; sfx.fridge(); } const iv=setInterval(()=>{ if(!FX.shift||!FX.shift.busy){ clearInterval(iv); return; } st==='stove'?sfx.sizzle():st==='board'&&sfx.step(); },st==='stove'?800:230); shiftBar(); }
+function shiftAct(k){ const F=FX.shift; if(!F||F.busy||F.done)return;
+  if(k[0]==='t'){ const i=+k[1],t=F.tables[i];
+    if(t.st==='wait'){ t.st='ordered'; sfx.tap(); toast(`הזמנה משולחן ${i+1}: ${RD[t.dish]}.`); }
+    else if(t.st==='ordered'&&F.hold&&F.hold.table===i&&F.hold.stage==='ready'){ F.hold=null; t.st='eating'; t.t=0; sfx.ok(); toast('בתיאבון!','good'); }
+    else if(t.st==='ordered')toast(F.hold&&F.hold.table===i?'המנה עוד לא מוכנה.':F.hold?'המנה שבידיים שייכת לשולחן השני.':'קודם מכינים את המנה: מקרר, קרש חיתוך, כיריים.');
+    else toast(t.st==='eating'?'הם באמצע הארוחה.':'אין כאן לקוח שמחכה.'); }
+  else if(k==='fridge'){ if(F.hold){ toast('הידיים מלאות. קודם מסיימים את המנה הזו.'); return; } const i=F.tables.findIndex(t=>t.st==='ordered'&&!t.cooking); if(i<0){ toast('אין הזמנה פתוחה. קודם לוקחים הזמנה מהשולחן.'); return; }
+    F.tables[i].cooking=1; shiftBusy(1.1,'fridge',()=>{ FX.fridge=false; F.hold={table:i,dish:F.tables[i].dish,stage:'raw'}; }); }
+  else if(k==='board'){ if(!F.hold||F.hold.stage!=='raw'){ toast(F.hold?'כבר חתוך. ממשיכים הלאה.':'קודם מביאים מרכיבים מהמקרר.'); return; }
+    shiftBusy(1.9,'board',()=>{ F.hold.stage=F.hold.dish==='salad'?'ready':'cut'; if(F.hold.stage==='ready')sfx.ok(); }); }
+  else if(k==='stove'){ if(!F.hold||F.hold.stage!=='cut'){ toast(!F.hold?'אין מה לבשל. קודם מקרר וקרש חיתוך.':F.hold.stage==='raw'?'קודם חותכים על הקרש.':'המנה כבר מוכנה. מגישים!'); return; }
+    shiftBusy(2.7,'stove',()=>{ F.hold.stage='ready'; sfx.ok(); }); }
+  shiftBar(); }
+function shiftTick(dt){ const F=FX.shift; if(!F||F.done)return; if(F.job!=='cook')return wkTick(F,dt);
+  if(F.busy){ F.busy.t+=dt; if(F.busy.t>=F.busy.d){ const b=F.busy; F.busy=null; b.fin(); shiftBar(); } }
+  F.next-=dt; const act=F.tables.filter(t=>t.st!=='empty').length;
+  if(F.spawned<F.total&&F.next<=0&&(!F.train||act===0)){ const i=F.tables.findIndex(t=>t.st==='empty'); if(i>=0){ const ds=Object.keys(RD); F.tables[i]={st:'coming',t:0,dish:F.train?ds[F.spawned%3]:ds[Math.floor(Math.random()*3)],pat:1,kind:CUST[(S.day*3+F.spawned*5+i)%CUST.length]}; F.spawned++; F.next=F.train?2.5:7+Math.random()*5; sfx.door(); shiftBar(); } }
+  F.tables.forEach((t,i)=>{ if(t.st==='empty')return; t.t+=dt;
+    if(t.st==='coming'&&t.t>1.6){ t.st='wait'; t.t=0; shiftBar(); }
+    else if((t.st==='wait'||t.st==='ordered')&&!F.train){ t.pat-=dt/(t.st==='wait'?30:60); if(t.pat<=0){ t.st='leaving'; t.t=0; F.lost++; if(F.hold&&F.hold.table===i)F.hold=null; sfx.bad(); toast('לקוח התייאש מלחכות והלך.','bad'); shiftBar(); } }
+    else if(t.st==='eating'&&t.t>4.2){ t.st='leaving'; t.t=0; const tip=3+Math.round(Math.max(0,t.pat)*12); F.tips+=tip; F.served++; sfx.coin(); toast(`הלקוח שילם והשאיר טיפ של ${tip} ₪.`,'good'); shiftBar(); }
+    else if(t.st==='leaving'&&t.t>1.6){ F.tables[i]={st:'empty'}; shiftBar(); } });
+  if(F.spawned>=F.total&&F.tables.every(t=>t.st==='empty'))shiftEnd(); }
+function shiftEnd(){ const F=FX.shift; if(!F||F.done)return; if(F.job!=='cook')return wkEnd(); F.done=true; FX.shift=null; FX.fridge=false; $('#shiftBar').style.display='none'; S.cash+=F.tips; finishShift(F.served,F.total);
+  sheet(F.train?'סוף יום החניכה':'סוף המשמרת',JOBS.cook.t,`<div class="grid"><div class="stat"><span>לקוחות ששירתת</span><b>${F.served} מתוך ${F.total}</b></div><div class="stat"><span>טיפים במזומן</span><b>${money(F.tips)}</b></div></div>
+    ${F.lost?`<div class="note warn">${F.lost} לקוחות הלכו בלי לאכול, כי חיכו יותר מדי.</div>`:''}
+    <div class="note">${F.served/F.total>=.8?'משמרת מצוינת. בונוס של 150 ₪ יתווסף למשכורת, והטיפים כבר בארנק.':'כדי לקבל בונוס צריך לשרת לפחות 80% מהלקוחות. הטיפים כבר בארנק.'}${F.train?' מוטי השף: "כל הכבוד, ממחר עובדים לבד, עם חמישה לקוחות."':''}</div>
+    <button class="btn wide" data-a="closeS">סיימתי</button>`,null); }
+function shiftOverlay(){ const F=FX.shift; if(F.job!=='cook')return wkOverlay(F); F.tables.forEach((t,i)=>{ const q=C3.whoPos['c'+i]; if(!q||(t.st!=='wait'&&t.st!=='ordered'))return; const x=clamp(q.x,75,W-75); bubble(x,q.y,t.st==='wait'?'אפשר להזמין?':RD[t.dish],1.1);
+    if(!F.train){ cx.fillStyle='#e4dccb'; cx.fillRect(x-30,q.y+10,60,6); cx.fillStyle=t.pat>.4?'#1c9552':'#c23b2a'; cx.fillRect(x-30,q.y+10,60*Math.max(0,t.pat),6); } });
+  const q=C3.whoPos[0]; if(F.busy&&q){ cx.fillStyle='rgba(28,39,51,.85)'; cx.fillRect(q.x-36,q.y-16,72,12); cx.fillStyle='#f08a24'; cx.fillRect(q.x-34,q.y-14,68*Math.min(1,F.busy.t/F.busy.d),8); } }
+/* ============ ראיון עבודה ============ */
+const INTV={support:[['לקוח כועס וצועק עליך בטלפון. מה עושים?',['נשארים רגועים, מקשיבים עד הסוף ומציעים פתרון','עונים לו באותו טון','מנתקים את השיחה']],['נתקלת בתקלה שלא ברור לך איך לפתור. מה עושים?',['בודקים במאגר הידע ושואלים חבר צוות מנוסה','ממציאים תשובה שנשמעת טוב','אומרים ללקוח שאין פתרון']],['למה חשוב לתעד כל פנייה במערכת?',['כדי שכל הצוות ידע מה נעשה, והלקוח לא יסביר הכול מחדש','זה לא באמת חשוב','רק כדי שהמנהל יראה שעבדתי']]],
+  cashier:[['בסוף המשמרת חסרים 50 ₪ בקופה. מה עושים?',['מדווחים מיד לאחראי ובודקים יחד את הקבלות','משלימים מהכיס ולא מספרים','מתעלמים, אולי לא ישימו לב']],['לקוח טוען שקיבל עודף חסר. מה עושים?',['בודקים בנימוס את הקבלה ואת הקופה','אומרים לו שהוא משקר','נותנים לו כסף בלי לבדוק']],['יש תור ארוך והלקוחות עצבניים. מה עושים?',['עובדים מהר ובדיוק, ומבקשים לפתוח קופה נוספת','ממהרים ומוותרים על ספירת העודף','יוצאים להפסקה']]],
+  teacher:[['תלמיד לא מבין את החומר גם אחרי הסבר. מה עושים?',['מסבירים שוב בדרך אחרת, עם דוגמה מהחיים','חוזרים על אותו הסבר בקול רם יותר','ממשיכים הלאה, הוא ישלים בבית']],['שני תלמידים רבים בהפסקה. מה עושים?',['מפרידים, מקשיבים לשניהם ועוזרים להם לפתור את זה','מענישים את שניהם בלי לשאול','לא מתערבים']],['הורה כועס על ציון של הבן שלו. מה עושים?',['מזמינים לשיחה, מראים את העבודות ובונים יחד תוכנית','מעלים את הציון כדי שיירגע','לא עונים לו']]],
+  cook:[['לקוח מתלונן שהמנה הגיעה קרה. מה עושים?',['מתנצלים ומכינים לו מנה חדשה','מסבירים לו שהוא טועה','ממשיכים הלאה, יש עוד לקוחות']],['באמצע המשמרת נגמר מרכיב. מה עושים?',['מודיעים לשף ומציעים ללקוח מנה אחרת','מגישים את המנה בלי המרכיב ולא אומרים','מפסיקים לקבל הזמנות']],['מה הכי חשוב במטבח של מסעדה?',['ניקיון, סדר ועבודת צוות','לעבוד הכי מהר שאפשר','שרק השף יחליט הכול']]],
+  any:[['למה כדאי לנו לקבל אותך לעבודה?',['אני לומד/ת מהר ולוקח/ת אחריות','כי אני צריך/ה כסף','אין לי תשובה מוכנה']],['קרה שאיחרת לעבודה. מה עושים?',['מודיעים מראש, מתנצלים ומשלימים את הזמן','נכנסים בשקט ומקווים שלא ישימו לב','נשארים בבית, כבר אין טעם לבוא']],['עמית מבקש עזרה ואת/ה באמצע משימה דחופה. מה עושים?',['מסיימים את הדחוף, ואז עוזרים לו','אומרים לו להסתדר לבד','עוזבים הכול מיד, גם אם המשימה תיפגע']]]};
+function interview(k){ const j=JOBS[k]; S.intvDay=S.intvDay||{}; if(S.intvDay[k]===S.day){ toast('כבר התראיינת כאן היום. אפשר לנסות שוב מחר.'); return; }
+  const qs=(INTV[k]||INTV.any).map(q=>({q:q[0],opts:shuf(q[1].map((t,i)=>[t,i===0]))})); let i=0,score=0; const stage=room&&window.C3&&C3.ready&&((room.id==='rest'&&k==='cook')||(room.id==='tech'&&k==='support')), ASK=k==='support'?['ראש הצוות שואל','המנהלת הטכנית שואלת','מנהל משאבי האנוש שואל']:['המנהל שואל','המנהל שואל','המנהל שואל'];
+  if(stage){ FX.intv=true; room.px=room.tx=room.id==='tech'?80:95; room.act=null; }
+  const end=()=>{ FX.intv=false; if(score>=2){ S.p[0].job=k; if(score===3)S.bonus+=200; gain(30); sfx.ok(); sheet('התקבלת לעבודה!',j.t,`<div class="note">ענית נכון על ${score} מתוך 3 שאלות. ${score===3?'רושם מצוין: מענק חתימה של 200 ₪ יתווסף למשכורת הראשונה.':'ברוך הבא לצוות.'}</div><div class="kv"><span>שכר ברוטו</span>${money(j.g)}</div><div class="kv"><span>שעות</span><span>משמרת של 8 שעות, מתחילים עד 10:30</span></div><div class="note">ביום הראשון יש חניכה עם עובד ותיק, שמסביר איך עובדים.</div><button class="btn wide" data-a="closeS">מעולה</button>`,null); }
+    else { S.intvDay[k]=S.day; sfx.bad(); sheet('הפעם לא התקבלת',j.t,`<div class="note warn">ענית נכון על ${score} מתוך 3 שאלות. המנהל חיפש תשובות שמראות אחריות ועבודת צוות.</div><div class="note">אפשר לחזור ולהתראיין שוב מחר.</div><button class="btn wide" data-a="closeS">הבנתי</button>`,null); } hud(); save(); };
+  const show=()=>{ const q=qs[i]; if(stage)say(room.id==='tech'?'i'+[1,0,2][i]:4,'שאלה '+(i+1)); sheet('ראיון עבודה',`${j.t} · שאלה ${i+1} מתוך 3`,`<div class="note"><b>${ASK[i]}:</b> ${q.q}</div>${q.opts.map((o,n)=>`<button class="btn sec wide" style="white-space:normal;text-align:start;padding:10px 14px;line-height:1.4" data-iv="${n}">${o[0]}</button>`).join('')}`,null);
+    $('#body').querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{ sfx.tap(); if(q.opts[+b.dataset.iv][1])score++; i++; if(i<3)show(); else end(); }); };
+  show(); }
+const DISH={stew:['מרק ירקות חם','סיר גדול על האש, עם ירקות מהמקרר','מבשלים מרק ירקות בסיר'],dinner:['עוף עם תפוחי אדמה','צלי במחבת, ארוחה משביעה','צולים עוף ותפוחי אדמה במחבת'],burger:['המבורגר ביתי','קציצות במחבת ולחמניות','מטגנים קציצות להמבורגר'],salad:['סלט גדול וטרי','חותכים ירקות, בלי אש','חותכים ירקות לסלט']};
+function playScene(kind,dur,then){ if(room||!window.C3||!C3.ready){ then(); return; } FX.play={kind,t0:performance.now()}; pl.path=[]; marker=null; setTimeout(()=>{ FX.play=null; then(); },dur); }
+function sofaSheet(){ sheet('הספה והטלוויזיה','מנוחה בבית',`<div class="item"><div class="t"><b>לשבת ולנוח</b><small>שעה על הספה מחזירה 20% אנרגיה</small></div><button class="btn" data-a="rest">לשבת</button></div>
+  <div class="item"><div class="t"><b>להדליק טלוויזיה</b><small>שעה של כיף משפחתי מול המסך. פעם ביום.</small></div><button class="btn" data-a="tv" ${S.tv?'disabled':''}>${S.tv?'צפינו היום':'להדליק'}</button></div>`,null); }
+function sit(tv){ FX.pose={x:1.15,y:.62,z:-2.45}; FX.tv=tv; clearTimeout(sit.t); sit.t=setTimeout(()=>{ FX.pose=null; FX.tv=false; },4200); }
+const ROOM_TIPS={
+  home:['<b>המקרר:</b> לחיצה פותחת אותו ורואים את האוכל שבפנים. משם בוחרים מנה, מבשלים על הכיריים, וכל המשפחה יושבת לאכול ליד השולחן.','<b>הספה:</b> לחיצה ומתיישבים. משם נחים או מדליקים את הטלוויזיה.','<b>מיטות הילדים:</b> בערב קוראים סיפור ומשכיבים את הילדים לישון, עד 20:30.','<b>המיטה שלך:</b> אחרי שהילדים ישנים, לוחצים עליה והולכים לישון עד הבוקר.','<b>הילדים (על השטיח):</b> שיעורי בית, לקחת אותם איתך, או לשלוח לפארק.','<b>הדלת:</b> יציאה לעיר.'],
+  super:['<b>המדפים:</b> לחיצה פותחת את רשימת הקניות. בוחרים מזומן או אשראי, ואז מה לקנות.','<b>הקופה:</b> כאן עובדים כקופאים, או מתקבלים לעבודה.','אוכל שקונים נכנס ישר למקרר בבית.'],
+  bank:['<b>הפקיד/ה:</b> הפקדת מזומן, פתיחת פיקדון חיסכון ומשיכה ממנו. פתוח א׳ עד ה׳, 8:30 עד 17:00.','<b>הכספומט:</b> משיכת מזומן בלי עמלה, בכל שעה.','כסף בפיקדון מרוויח ריבית כל לילה.'],
+  school:['<b>הלוח:</b> מכניסים את הילד/ה לשיעור ועונים יחד על שלוש שאלות.','<b>שולחן המורה:</b> כאן עובדים כמורים, או מתקבלים לעבודה.','כל תשובה נכונה מקדמת בלימודים.'],
+  rest:['<b>השולחנות:</b> מזמינים ארוחה משפחתית, במזומן או באשראי.','<b>המטבח:</b> כאן עובדים כטבחים, או מתקבלים לעבודה.'],
+  city:['<b>הולכים</b> בלחיצה על בניין, על שלט או על המדרכה.','<b>כפתור מפה</b> מראה את כל העיר מלמעלה. לוחצים על יעד והדמות הולכת לשם.','בניין שמסתיר את הדמות נהיה שקוף.','<b>נכנסים</b> לבניין כשמגיעים לדלת שלו. הבניין הירוק הוא מקום העבודה שלך.']
+};
+function roomTips(id){ sheet('מה עושים כאן',id==='city'?'העיר':byId(id).name,`<ul class="lines">${ROOM_TIPS[id].map(t=>`<li>${t}</li>`).join('')}</ul><button class="btn wide" data-a="closeS">הבנתי</button>`,null); }
+function mgIntro(title,lines,go){ mgOpen(`<div class="mgTop"><span>${title}</span></div><p class="mgSub">הוראות העבודה</p><ul class="lines">${lines.map(t=>`<li>${t}</li>`).join('')}</ul><button class="btn wide" id="mgGo">מתחילים לעבוד</button>`); $('#mgGo').onclick=()=>{ sfx.tap(); go(); }; }
+ROOM_TIPS.hotel=['<b>הבריכה:</b> שעה וחצי של כיף לכל המשפחה, פעם ביום.','<b>שולחן האוכל:</b> ארוחת מלון, ולא צריך לבשל.','<b>המיטה:</b> הולכים לישון. בבוקר מתעוררים במלון, עד שהלילות שהוזמנו נגמרים.','<b>הדלת:</b> אפשר לצאת לטייל בעיר ולחזור למלון.'];
+ROOM_TIPS.city.push('<b>בפארק</b> יש גן שעשועים, מגרש כדורגל ומגרש כדורסל. באים עם הילדים ומשחקים.','<b>מלון הים</b> בצד המזרחי של העיר: מזמינים חופשה משפחתית בסוף השבוע.');
+ROOMS.hotel={wall:'#fdf3df',floor:'#d9c39a',draw(){},spots:[
+  {label:()=>S.vu.pool?'בריכה · היינו היום':'בריכה',box:[30,300,130,70],act:()=>{ if(S.vu.pool)toast('כבר הייתם בבריכה היום.'); else sheet('הבריכה','חופשה במלון הים',`<div class="item"><div class="t"><b>לקפוץ למים</b><small>שעה וחצי של כיף לכל המשפחה</small></div><button class="btn" data-a="hotelDo:pool">לבריכה</button></div>`,null); }},
+  {label:()=>S.vu.food?'אכלנו':'ארוחה',box:[178,300,60,70],act:()=>{ if(S.vu.food)toast('כבר אכלתם ארוחת מלון היום.'); else sheet('חדר האוכל','כלול במחיר החופשה',`<div class="item"><div class="t"><b>ארוחת מלון</b><small>45 דקות, והמשפחה שבעה ומרוצה</small></div><button class="btn" data-a="hotelDo:food">לאכול</button></div>`,null); }},
+  {label:'מיטה',box:[250,290,80,80],act:()=>sheet('המיטה במלון',S.vacN>2?`נשארו עוד ${S.vacN-1} לילות אחרי הלילה הזה`:S.vacN===2?'נשאר עוד לילה אחד אחרי הלילה הזה':'הלילה האחרון של החופשה',`<button class="btn wide" data-a="sleep">לישון עד מחר בבוקר</button>`,null)}]};
+const PKG=[['zimmer','לילה אחד, חדר רגיל',1,1400,14],['family','שני לילות, חדר משפחתי',2,2900,22],['lux','שלושה לילות, סוויטה עם בריכה',3,5600,32]];
+const EVENTS=[['תקלה ברכב. המוסך גבה 850 ₪.',-850,-2,'תיקון רכב במוסך'],['יום הולדת לחבר מהכיתה. המתנה עלתה 120 ₪.',-120,2,'מתנת יום הולדת'],['בונוס הצטיינות בעבודה: 600 ₪ נכנסו לחשבון.',600,3,'בונוס הצטיינות'],['הזמנה לחתונה במשפחה. המתנה עלתה 500 ₪.',-500,1,'מתנה לחתונה'],['החזר מס הגיע: 420 ₪ נכנסו לחשבון.',420,2,'החזר מס'],['מכונת הכביסה התקלקלה. התיקון עלה 650 ₪.',-650,-2,'תיקון מכונת כביסה'],['משפחת כהן הזמינה אתכם לארוחת ערב. היה ערב נהדר!',0,5,'',1]];
+const DAILY={drop:'להביא את הילדים למסגרות',work:'לסיים משמרת בעבודה',cook:'לבשל ארוחה חמה בבית',sport:'לשחק עם הילדים במגרש או בגן השעשועים',tv:'ערב משפחתי מול הטלוויזיה',save:'להעביר כסף לחיסכון',friends:'לשחק עם ילדי השכנים',cash:'לקנות אוכל במזומן',bed:'להשכיב את הילדים לישון עד 20:30',hw:'לעזור בשיעורי הבית'};
+function pickDaily(){ const wk=workday(); S.daily=Object.keys(DAILY).filter(k=>wk||(k!=='drop'&&k!=='work'&&k!=='hw')).map((k,i)=>[hash(S.day*13+5,i*7+1),k]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]); S.today={}; }
+function did(k){ if(!S.today||S.today[k])return; S.today[k]=1; if(!S.daily||!S.daily.includes(k))return; S.stars=(S.stars||0)+1; happy(2); gain(15);
+  setTimeout(()=>{ sfx.ok(); toast('משימת היום הושלמה: '+DAILY[k]+' ⭐','good'); },1100);
+  if(S.daily.every(d=>S.today[d])){ S.stars+=2; gain(20); setTimeout(()=>toast('כל משימות היום הושלמו! שני כוכבים נוספים ⭐⭐','good'),2600); } save(); }
+const nbrHere=()=>S.min<19*60&&(workday()?S.min>=960:S.min>=600);
+const PLACE=k=>({with:'איתך',home:'בבית',park:'בפארק',bed:'במיטה',school:k.inst==='gan'?'בגן':'בבית הספר'})[k.place];
+function kidsSheet(){ const kw=kidsWith().length,kh=S.kids.filter(k=>k.place==='home').length,can=kh===2&&S.min<17.5*60&&(workday()?S.min>=960:S.min>=540);
+  sheet('הילדים',S.kids.map(k=>esc(k.name)+': '+PLACE(k)).join(' · '),
+   `${kh?`<div class="item"><div class="t"><b>לקחת את הילדים איתי</b><small>הם ילכו אחריך לכל מקום</small></div><button class="btn" data-a="kids:with">לקחת</button></div>`:''}
+    ${kw?`<div class="item"><div class="t"><b>להשאיר את הילדים בבית</b><small></small></div><button class="btn sec" data-a="kids:home">להשאיר</button></div>`:''}
+    <div class="item"><div class="t"><b>שיעורי בית עם ${esc(S.kids[0].name)}</b><small>${workday()&&S.min>=960?'חצי שעה יחד, שלוש שאלות. מקדם בלימודים.':'בימי חול, אחרי 16:00.'}</small></div><button class="btn" data-a="hw" ${S.hw||!workday()||S.min<960||!['home','with'].includes(S.kids[0].place)?'disabled':''}>${S.hw?'עשינו היום':'לעזור'}</button></div>
+    <div class="item"><div class="t"><b>לשלוח אותם לשחק בפארק</b><small>${can?`שעתיים עם החברים. ${esc(S.kids[0].name)} שומר/ת על ${esc(S.kids[1].name)}, ואפשר לנוח בבית.`:'אפשר כששני הילדים בבית: אחרי 16:00 בימי חול, או בבוקר בסוף השבוע, ועד 17:30.'}</small></div><button class="btn" data-a="kidsPark" ${can?'':'disabled'}>לשלוח</button></div>`,()=>kidsSheet()); }
+function kidsBedSheet(){ const inBed=S.kids.every(k=>k.place==='bed'),here=S.kids.filter(k=>k.place==='home'||k.place==='with').length,eve=S.min>=18.5*60;
+  sheet('מיטות הילדים',S.kids.map(k=>esc(k.name)+': '+PLACE(k)).join(' · '),inBed?'<div class="note">הילדים ישנים. לילה טוב! עכשיו אפשר לנוח על הספה, ואחר כך ללכת לישון במיטה שלך.</div>':
+   `<div class="item"><div class="t"><b>סיפור לפני השינה</b><small>20 דקות יחד, מעלה את השמחה. פעם ביום.</small></div><button class="btn sec" data-a="story" ${S.story||!eve||here<2?'disabled':''}>${S.story?'קראנו היום':'לקרוא'}</button></div>
+    <div class="item"><div class="t"><b>להשכיב את הילדים לישון</b><small>${eve?'עד 20:30 הם קמים רעננים. אחרי 21:30 הם יהיו עייפים מחר.':'מוקדם מדי. משכיבים לישון אחרי 18:30.'}</small></div><button class="btn" data-a="kidsBed" ${eve&&here===2?'':'disabled'}>לילה טוב</button></div>
+    ${here<2?'<div class="note">שני הילדים צריכים להיות בבית.</div>':''}`,()=>kidsBedSheet()); }
+function sportSheet(b){ const k=b.id,kw=kidsWith().length;
+  sheet(b.name,'בפארק העירוני, בחינם',`<div class="note">${nbrHere()?'מאיה ועומר ממשפחת כהן כאן, ורוצים לשחק יחד.':'ילדי השכנים מגיעים לפארק אחרי 16:00, ובסופי שבוע מ-10:00.'}</div>
+   <div class="item"><div class="t"><b>${k==='foot'?'בעיטות לשער':'קליעה לסל'}</b><small>${kw?'45 דקות של משחק. מעלה שמחה וכושר.':'הילדים לא איתך. אפשר לקחת אותם מהבית.'}</small></div><button class="btn" data-a="game:${k}" ${S.games[k]||!kw?'disabled':''}>${S.games[k]?'שיחקנו היום':'לשחק'}</button></div>`,()=>sportSheet(b)); }
+function hotelSheet(){ const fam=S.kids.every(k=>k.place==='with'),wk=dom()>=5,ok=fam&&wk&&S.min<20*60;
+  sheet('מלון הים','קבלה · חופשה משפחתית',`<div class="grid"><div class="stat"><span>קופת חופשה</span><b>${money(S.vac||0)}</b></div><div class="stat"><span>בחשבון</span><b>${money(S.bank)}</b></div></div>
+   ${ok?'':`<div class="note warn">${!wk?'צ׳ק־אין רק בימי ו׳ ושבת.':!fam?'כל המשפחה מגיעה יחד. צריך להביא את שני הילדים.':'הקבלה נסגרת ב-20:00.'}</div>`}
+   <h3>חבילות</h3>${PKG.map(p=>`<div class="item"><div class="t"><b>${p[1]}</b><small>${money(p[3])}, או 3 תשלומים של ${money(p[3]*1.04/3)}</small></div><button class="btn" data-a="book:${p[0]}:pay" ${ok?'':'disabled'}>לשלם</button><button class="btn sec" data-a="book:${p[0]}:inst" ${ok?'':'disabled'}>תשלומים</button></div>`).join('')}
+   <div class="note">"לשלם" משתמש קודם בקופת החופשה ואז בחשבון. "תשלומים" עולה 4% יותר, ויורד מהחשבון בשלושת החודשים הבאים. חופשה ארוכה שנמשכת ליום א׳ פירושה יום עבודה בלי שכר.</div>`,()=>hotelSheet()); }
+function playGame(kind){ const nb=kind==='break'||nbrHere(); closeSheet();
+  const done=(sc,tot)=>{ const r=sc/tot; happy(2+Math.round(r*5)); S.fit=clamp((S.fit||50)+3,0,100); if(nb)S.friend=clamp((S.friend||0)+4+Math.round(r*3),0,100); S.games[kind]=1; did('sport'); if(nb&&kind!=='break')did('friends'); sfx.ok();
+    toast(`${sc} מתוך ${tot}! `+(kind==='break'?'הפסקה מעולה עם החברים מהכיתה.':nb?'הילדים שיחקו יחד עם מאיה ועומר.':'היה כיף גדול.'),'good'); if(kind!=='break')mission('park'); if(advance(kind==='break'?15:45)){ hud(); save(); } };
+  ({foot:gameFoot,bask:gameBask,rope:gameRope,break:gameRope})[kind](done); }
+function arcade(o){
+  mgOpen(`<div class="mgTop"><span>${o.title}</span><span class="n" id="arS"></span></div><p class="mgSub">${o.sub}</p><canvas id="arC" width="680" height="460" style="position:static;inset:auto;width:100%;height:auto;border-radius:16px;touch-action:manipulation"></canvas><div class="opts" id="arB" style="margin-top:12px;grid-template-columns:repeat(${o.btns.length},1fr)">${o.btns.map((b,i)=>`<button data-b="${i}">${b}</button>`).join('')}</div><div id="arM" class="note" style="text-align:center;font-weight:700;min-height:44px;margin-top:10px"></div>`);
+  const g=$('#arC').getContext('2d'),st={n:0,score:0,t0:performance.now(),lock:0,res:null}; let alive=true;
+  const end=()=>{ alive=false; mgClose(); o.done(st.score,o.rounds); };
+  const result=(hit,msg)=>{ st.res={hit,t:performance.now()}; st.lock=1; if(hit){ st.score++; sfx.coin(); } else sfx.bad(); $('#arM').textContent=msg||''; setTimeout(()=>{ if(!alive)return; st.n++; st.lock=0; st.res=null; if(st.n>=o.rounds||st.over)end(); else $('#arM').textContent=''; },st.over?1400:(o.pause||1100)); };
+  $('#arB').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(st.lock||!alive)return; const r=o.press(+b.dataset.b,st,(performance.now()-st.t0)/1000); if(r)result(r.hit,r.msg); });
+  const loop=()=>{ if(!alive||!$('#arC'))return; const t=(performance.now()-st.t0)/1000; g.clearRect(0,0,680,460); o.draw(g,t,st); $('#arS').textContent=st.score+' / '+o.rounds; if(o.tick&&!st.lock){ const r=o.tick(st,t); if(r)result(r.hit,r.msg); } requestAnimationFrame(loop); }; loop(); }
+function kidFig(g,x,y,c,s){ s=s||1; g.fillStyle='rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x,y+2,22*s,7*s,0,0,7); g.fill(); g.fillStyle='#34435a'; g.fillRect(x-12*s,y-26*s,10*s,26*s); g.fillRect(x+2*s,y-26*s,10*s,26*s);
+  g.fillStyle=c; g.beginPath(); g.roundRect(x-18*s,y-66*s,36*s,44*s,10*s); g.fill(); g.fillStyle=SKINS[S.skin]; g.beginPath(); g.arc(x,y-84*s,19*s,0,7); g.fill(); g.fillStyle='#3a2618'; g.beginPath(); g.arc(x,y-88*s,19.5*s,Math.PI,0); g.fill(); }
+function gameFoot(done){ arcade({title:'בעיטות לשער',sub:'השוער זז מצד לצד. בוחרים לאן לבעוט, כשהוא רחוק משם. 5 בעיטות.',rounds:5,btns:['ימין','אמצע','שמאל'],
+  draw(g,t,st){ g.fillStyle='#6cc04a'; g.fillRect(0,0,680,460); g.fillStyle='#62b542'; for(let i=0;i<7;i+=2)g.fillRect(0,i*66,680,66);
+    g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.5; for(let x=150;x<540;x+=26){ g.beginPath(); g.moveTo(x,64); g.lineTo(x,250); g.stroke(); } for(let y=64;y<250;y+=26){ g.beginPath(); g.moveTo(140,y); g.lineTo(540,y); g.stroke(); }
+    g.strokeStyle='#fff'; g.lineWidth=9; g.strokeRect(140,60,400,192); g.lineWidth=4; g.strokeRect(60,252,560,150);
+    if(!st.lock)st.kx=340+Math.sin(t*(2+st.n*.3))*150; kidFig(g,st.kx,250,'#f2a61e',1.15);
+    let bx=340,by=410,r=17; if(st.res){ const p=Math.min(1,(performance.now()-st.res.t)/320); bx=340+(st.aim-340)*p; by=410-(410-(st.res.hit?150:215))*p; r=17-5*p; }
+    g.fillStyle='#fff'; g.beginPath(); g.arc(bx,by,r,0,7); g.fill(); g.strokeStyle='#1c2733'; g.lineWidth=2; g.stroke(); g.fillStyle='#1c2733'; g.beginPath(); g.arc(bx,by,r*.35,0,7); g.fill(); },
+  press(i,st){ st.aim=[480,340,200][i]; const hit=Math.abs(st.kx-st.aim)>64; return {hit,msg:hit?'גוווול!':'השוער עצר. לבעוט כשהוא בצד השני.'}; },done}); }
+function gameBask(done){ arcade({title:'קליעה לסל',sub:'המחוג זז על הסרגל. לוחצים "לזרוק" כשהוא בתוך האזור הירוק. 5 זריקות.',rounds:5,btns:['לזרוק'],
+  draw(g,t,st){ g.fillStyle='#bfe6f5'; g.fillRect(0,0,680,300); g.fillStyle='#e0a56a'; g.fillRect(0,300,680,160); g.strokeStyle='#fff'; g.lineWidth=4; g.beginPath(); g.arc(340,300,130,0,Math.PI); g.stroke();
+    g.fillStyle='#7b8794'; g.fillRect(334,60,12,240); g.fillStyle='#fff'; g.fillRect(270,40,140,90); g.strokeStyle='#e2574c'; g.lineWidth=4; g.strokeRect(312,74,56,40); g.strokeStyle='#f08a24'; g.lineWidth=7; g.beginPath(); g.ellipse(340,138,40,10,0,0,7); g.stroke();
+    const w=170-st.n*22,zx=340-w/2+(st.n%2?70:-70); st.z=[zx,zx+w]; g.fillStyle='#e9e4d8'; g.beginPath(); g.roundRect(90,404,500,30,15); g.fill(); g.fillStyle='#1c9552'; g.beginPath(); g.roundRect(zx,404,w,30,15); g.fill();
+    if(!st.lock)st.mx=90+(Math.sin(t*(2.5+st.n*.3))+1)/2*500; g.fillStyle='#1c2733'; g.fillRect(st.mx-4,394,8,50);
+    let bx=340,by=350,r=24; if(st.res){ const p=Math.min(1,(performance.now()-st.res.t)/520); bx=340+(st.res.hit?0:90)*p; by=350-(350-(st.res.hit?150:110))*p-Math.sin(p*Math.PI)*110; r=24-8*p; }
+    g.fillStyle='#f08a24'; g.beginPath(); g.arc(bx,by,r,0,7); g.fill(); g.strokeStyle='#7a3d0c'; g.lineWidth=2; g.stroke(); g.beginPath(); g.moveTo(bx-r,by); g.lineTo(bx+r,by); g.stroke(); },
+  press(i,st){ const hit=st.mx>=st.z[0]&&st.mx<=st.z[1]; return {hit,msg:hit?'סל! שתי נקודות.':'החטאה. לחכות שהמחוג ייכנס לירוק.'}; },done}); }
+function gameRope(done){ arcade({title:'קפיצה בחבל',sub:'החבל מסתובב. לוחצים "לקפוץ" רגע לפני שהוא מגיע לרגליים. המטרה: 10 קפיצות ברצף.',rounds:10,btns:['לקפוץ'],pause:120,
+  draw(g,t,st){ const dt=t-(st.lt===undefined?t:st.lt); st.lt=t; if(st.ph===undefined)st.ph=.2; if(!st.over)st.ph+=dt*(.75+st.n*.05);
+    g.fillStyle='#bfe6f5'; g.fillRect(0,0,680,330); g.fillStyle='#9bdc74'; g.fillRect(0,330,680,130);
+    const a=st.ph*2*Math.PI,cy=250+Math.cos(a)*230,front=Math.sin(a)<0; const rope=()=>{ g.strokeStyle='#e2574c'; g.lineWidth=6; g.beginPath(); g.moveTo(130,250); g.quadraticCurveTo(340,cy,550,250); g.stroke(); };
+    if(!front)rope(); kidFig(g,110,400,'#3f6fc5',1.1); kidFig(g,570,400,'#c05aa8',1.1);
+    const j=st.jt!==undefined?Math.min(1,(t-st.jt)/.5):1,jy=Math.sin(j*Math.PI)*78; kidFig(g,340,400-jy,'#e2574c',1.1); if(front)rope(); },
+  tick(st,t){ const c=Math.floor(st.ph); if(st.lc===undefined)st.lc=c; if(c>st.lc){ st.lc=c; const ok=st.jt!==undefined&&t-st.jt<.45; if(!ok)st.over=true; return {hit:ok,msg:ok?'':'החבל נתפס ברגליים. כל הכבוד על הקפיצות!'}; } return null; },
+  press(i,st,t){ if(st.jt===undefined||t-st.jt>.5){ st.jt=t; sfx.step(); } return null; },done}); }
+/* ============ משמרות חיות: קופה, כיתה, תמיכה בהייטק ============ */
+const wkOn=()=>!!(FX.shift&&FX.shift.job!=='cook');
+function wkPanel(head,text,opts){ const p=$('#shiftPanel'); if(!head){ p.style.display='none'; p.innerHTML=''; return; }
+  p.innerHTML=`<b>${head}</b>${text?`<p>${text}</p>`:''}${(opts||[]).map(o=>`<button class="btn ${o[2]===''?'go':'sec'} wide" data-w="${o[1]}">${o[0]}</button>`).join('')}`; p.style.display='block'; }
+function wkBar(){ const F=FX.shift; if(!F)return; const J=WK[F.job]; $('#shiftTxt').innerHTML=`${F.train?'יום חניכה · ':''}${J.unit} ${F.i} מתוך ${F.total}<small>הצלחות עד עכשיו: ${F.score}</small>`; }
+function wkBusy(d,fin){ FX.shift.busy={t:0,d,fin}; }
+function wkStart(job){ const train=!(S.xp[job]>0),J=WK[job],F=FX.shift={job,train,total:J.total(train),i:0,score:0,ph:'',t:0,busy:null,done:false,fx:0,c:null};
+  document.body.classList.add('inShift'); room.act=null; room.px=room.tx=J.px; $('#shiftBar').style.display='flex'; hud(); say(4,J.hello[train?0:1]); J.next(F); wkBar(); }
+function wkTick(F,dt){ F.t+=dt; F.fx=Math.max(0,F.fx-dt); if(F.busy){ F.busy.t+=dt; if(F.busy.t>=F.busy.d){ const b=F.busy; F.busy=null; b.fin(); } } const J=WK[F.job]; if(J.tick&&FX.shift===F)J.tick(F,dt); }
+function wkOverlay(F){ const b=(k,t)=>{ const q=C3.whoPos[k]; if(q&&t)bubble(clamp(q.x,80,W-80),q.y,t,1.1); };
+  if(F.job==='cashier'&&F.c&&F.c.st==='at'){ b('c0',F.ph==='scan'?'שלום!':F.c.bill+' ₪, בבקשה'); const q=C3.whoPos.c0; if(q&&!F.train){ const x=clamp(q.x,80,W-80); cx.fillStyle='#e4dccb'; cx.fillRect(x-30,q.y+10,60,6); cx.fillStyle=F.c.pat>.4?'#1c9552':'#c23b2a'; cx.fillRect(x-30,q.y+10,60*Math.max(0,F.c.pat),6); } }
+  if(F.job==='teacher'&&F.stu!=null)b('s'+F.stu,F.stuSay);
+  if(F.job==='support'){ if(F.ph==='ring')b(0,'מצלצל…'); if(F.co!=null)b('w'+F.co,'קיבלתי, אני בודק'); } }
+function wkEnd(){ const F=FX.shift; if(!F||F.done)return; F.done=true; FX.shift=null; document.body.classList.remove('inShift'); wkPanel(); $('#shiftBar').style.display='none'; const J=WK[F.job]; finishShift(F.score,F.total);
+  sheet(F.train?'סוף יום החניכה':'סוף המשמרת',JOBS[F.job].t,`<div class="grid"><div class="stat"><span>${J.unit}</span><b>${F.i} מתוך ${F.total}</b></div><div class="stat"><span>הצלחות</span><b>${F.score}</b></div></div>
+    <div class="note">${F.score/F.total>=.8?'משמרת מצוינת. בונוס של 150 ₪ יתווסף למשכורת.':'כדי לקבל בונוס צריך להצליח ב-80% לפחות.'}</div><div class="note"><b>מה לוקחים מזה לחיים:</b> ${J.lesson}</div>
+    <button class="btn wide" data-a="closeS">סיימתי</button>`,null); }
+const GOODS=[['חלב',7],['לחם',9],['ביצים',14],['גבינה',12],['עגבניות',8],['אורז',11],['קפה',24],['שמן',19],['יוגורט',5],['עוף',38],['תפוחים',13],['פסטה',6]];
+const STU=[['נועם','male-a',0],['תמר','female-b',1],['איתי','male-f',0]];
+const DISR=[[['מדבר עם חבר באמצע ההסבר','מדברת עם חברה באמצע ההסבר'],['ניגשים בשקט, מבקשים להקשיב ונותנים תפקיד בשיעור','צועקים מול כל הכיתה','מתעלמים וממשיכים']],
+  [['אומר: "אני גרוע בחשבון, אני לא מבין כלום"','אומרת: "אני גרועה בחשבון, אני לא מבינה כלום"'],['מעודדים, ומסבירים שוב בדרך אחרת ובקצב רגוע','אומרים שצריך להתאמץ יותר, וממשיכים','מציעים לוותר על חשבון']],
+  [['שכח את המחברת בבית','שכחה את המחברת בבית'],['נותנים דף לכתוב עליו, ומזכירים בנעימות להביא מחר','שולחים החוצה מהכיתה','מורידים ציון מיד']]];
+const TICKETS=[['שכחתי את הסיסמה ואני לא מצליח להיכנס לחשבון.',['שולחים קישור לאיפוס סיסמה ומוודאים שהצליח להיכנס','אומרים לו לנסות שוב מחר','מבקשים שיגיד את הסיסמה הישנה בטלפון'],'סיסמה לא מבקשים ולא מוסרים בטלפון. מאפסים בקישור מאובטח.','קודם מזהים את הלקוח, ואז מאפסים'],
+  ['האפליקציה נתקעת בכל פעם שאני פותח אותה.',['שואלים איזה מכשיר ואיזו גרסה, ומבקשים לעדכן ולהפעיל מחדש','אומרים שאצלנו הכול עובד','ממליצים לקנות טלפון חדש'],'קודם אוספים פרטים, ורק אז מציעים פתרון.','שואלים שאלות לפני שמציעים פתרון'],
+  ['חייבו אותי פעמיים על אותו חודש! זה לא ייאמן!',['מתנצלים, בודקים את החיוב ופותחים בקשה להחזר','מסבירים שזו לא אשמתנו','מנתקים, הוא כועס מדי'],'לקוח כועס רוצה קודם כול שיקשיבו לו. התנצלות ופתרון מרגיעים.','לקוח כועס: קודם מקשיבים ומתנצלים'],
+  ['כל הנתונים שלי נמחקו אחרי העדכון האחרון.',['מרגיעים, אוספים את הפרטים ומעבירים למתכנת בצוות','מנסים לנחש פתרון לבד','אומרים שאין מה לעשות'],'תקלה מורכבת מעבירים למי שיודע לטפל בה. לבקש עזרה זו מקצועיות.','זו תקלה מורכבת. לא מנחשים, מעבירים למתכנת',1],
+  ['איך מוסיפים עוד משתמש לחשבון שלי?',['מסבירים צעד אחר צעד ונשארים על הקו עד שהצליח','שולחים אותו לחפש בגוגל','מוסיפים במקומו בלי לבקש אישור'],'הסבר סבלני, צעד אחר צעד, חוסך ללקוח פנייה נוספת.','מסבירים לאט, צעד אחר צעד'],
+  ['מישהו התקשר וביקש את הקוד שקיבלתי בהודעה. לתת לו?',['לא. קוד אימות לא מוסרים לאף אחד, גם לא למי שמציג עצמו כנציג','כן, אם הוא נשמע אמין','תלוי כמה זה דחוף לו'],'קוד אימות הוא כמו מפתח לבית. מי שמבקש אותו בטלפון הוא כנראה נוכל.','זו כנראה הונאה. קוד אימות לא מוסרים'],
+  ['האתר שלכם לא עולה לי בכלל כבר שעה.',['בודקים אם יש תקלה כללית, מעדכנים את הלקוח ומדווחים לצוות הטכני','אומרים לו לחכות בסבלנות','מציעים לכבות ולהדליק את המחשב שוב ושוב'],'כשיש תקלה כללית מדווחים מיד לצוות, ונותנים ללקוח מידע אמיתי.','ייתכן שזו תקלה כללית. בודקים ומדווחים לצוות',1],
+  ['אני רוצה לבטל את המנוי שלי.',['מכבדים את הבקשה, מבטלים ושולחים אישור בכתב','מעבירים אותו מנציג לנציג עד שיתייאש','אומרים שאי אפשר לבטל'],'לקוח רשאי לבטל עסקה מתמשכת. מבקשים תמיד אישור ביטול בכתב.','מכבדים את הבקשה ונותנים אישור בכתב']];
+function lessonQ(){ const r=Math.random(); if(r<.5){ const a=rnd(3,9),b=rnd(3,9); return {q:`${a} × ${b} = ?`,a:a*b,w:a*b+(Math.random()<.5?a:-b),full:`${a} × ${b} = ${a*b}`}; }
+  if(r<.8){ const a=rnd(12,48),b=rnd(11,39); return {q:`${a} + ${b} = ?`,a:a+b,w:a+b+(Math.random()<.5?10:-1),full:`${a} + ${b} = ${a+b}`}; }
+  const e=[['apple','תפוח','אגס'],['dog','כלב','חתול'],['house','בית','דלת'],['water','מים','חלב'],['book','ספר','מחברת']][rnd(0,4)]; return {q:`${e[0]} = ?`,a:e[1],w:e[2],full:`${e[0]} = ${e[1]}`}; }
+const WK={
+ cashier:{px:290,unit:'לקוחות',total:t=>t?3:6,title:'משמרת בקופה',hello:['שלום, אני דנה, אחראית הקופות. היום לומדים','בוקר טוב! פותחים קופה'],
+  intro:['לקוחות מגיעים לקופה עם סל מוצרים.','לוחצים <b>לסרוק מוצר</b> על כל מוצר, ורואים איך החשבון גדל.','הלקוח משלם בשטר. מחשבים <b>שטר פחות סכום הקנייה</b> ובוחרים את העודף הנכון.'],intro1:['היום <b>יום חניכה</b> עם דנה: שלושה לקוחות, בלי לחץ זמן.'],intro2:['במשמרת שישה לקוחות, ולכל אחד פס סבלנות. חמישה עודפים מדויקים נותנים <b>בונוס של 150 ₪</b>.'],
+  lesson:'תמיד סופרים עודף, גם כשממהרים. ובתור הלקוח: כדאי לבדוק את הקבלה ואת העודף לפני שיוצאים מהחנות.',
+  next(F){ F.ph='wait'; F.t=0; wkPanel('הקופה פתוחה','מחכים ללקוח הבא…'); },
+  tick(F,dt){ if(F.ph==='wait'&&F.t>1.2){ F.c={kind:CUST[(S.day*3+F.i*5)%CUST.length],st:'coming',t:0,items:shuf(GOODS.slice()).slice(0,rnd(3,4)),n:0,pat:1}; F.ph='come'; sfx.door(); }
+   const c=F.c; if(!c)return; c.t+=dt;
+   if(c.st==='coming'&&c.t>1.6){ c.st='at'; F.ph='scan'; this.show(F); if(F.train&&F.i===0)say(4,'מעבירים כל מוצר מול הסורק'); }
+   else if(c.st==='at'&&!F.train){ c.pat-=dt/55; if(c.pat<=0){ c.st='leaving'; c.t=0; F.ph='leave'; sfx.bad(); toast('הלקוח התייאש מהתור והלך.','bad'); wkPanel('הלקוח עזב','הוא חיכה יותר מדי זמן.'); } }
+   else if(c.st==='leaving'&&c.t>1.6){ F.c=null; F.i++; wkBar(); if(F.i>=F.total)wkEnd(); else this.next(F); } },
+  show(F){ const c=F.c,done=c.items.slice(0,c.n),sum=done.reduce((a,b)=>a+b[1],0);
+   if(F.ph==='scan')wkPanel(`סורקים את הסל · ${c.n} מתוך ${c.items.length}`,c.n?`${done.map(x=>x[0]+' '+x[1]+' ₪').join(' · ')}<br>סה״כ עד עכשיו: ${sum} ₪`:'הלקוח הניח את המוצרים על הדלפק.',[['לסרוק מוצר','scan','']]);
+   else wkPanel('כמה עודף מחזירים?',`סה״כ לתשלום ${c.sum} ₪. הלקוח נותן שטר של ${c.bill} ₪.`,c.opts.map(v=>[v+' ₪','p'+v])); },
+  pick(F,k){ const c=F.c; if(!c||c.st!=='at')return;
+   if(k==='scan'&&F.ph==='scan'){ c.n++; F.fx=.5; sfx.beep(); if(c.n>=c.items.length){ c.sum=c.items.reduce((a,b)=>a+b[1],0); c.bill=[20,50,100,200].find(b=>b>c.sum); c.change=c.bill-c.sum; c.opts=shuf([c.change,c.change+10,c.change>10?c.change-10:c.change+5]); F.ph='pay'; if(F.train&&F.i===0)say(4,'שטר פחות הסכום. זה העודף'); } this.show(F); }
+   else if(F.ph==='pay'&&k[0]==='p'){ if(+k.slice(1)===c.change){ F.score++; sfx.coin(); toast('עודף מדויק. הלקוח מרוצה.','good'); } else { sfx.bad(); toast(`טעות: ${c.bill} פחות ${c.sum} שווה ${c.change} ₪. חוסר בקופה נרשם על הקופאי.`,'bad'); }
+     c.st='leaving'; c.t=0; F.ph='leave'; wkPanel('הלקוח ארז והלך','נותנים קבלה ומאחלים יום טוב.'); wkBar(); } } },
+ teacher:{px:140,unit:'שלבים בשיעור',total:t=>t?4:7,title:'שיעור בכיתה',hello:['שלום, אני רותי, המנהלת. היום אני איתך בכיתה','בוקר טוב! הכיתה מחכה'],
+  intro:['התלמידים יושבים בכיתה. כותבים <b>תרגיל על הלוח</b>.','תלמיד מצביע ועונה. מחליטים אם התשובה <b>נכונה</b>, או שצריך לבדוק אותה יחד.','לפעמים תלמיד מפריע או מתקשה. בוחרים איך להגיב כמו מורה טוב.'],intro1:['היום <b>יום חניכה</b> עם רותי המנהלת: שיעור קצר של ארבעה שלבים.'],intro2:['בשיעור שבעה שלבים. שש החלטות נכונות נותנות <b>בונוס של 150 ₪</b>.'],
+  lesson:'מי שמתקשה לא צריך צעקות. הוא צריך הסבר אחר, סבלנות ומילה טובה. זה נכון גם עם הילדים בבית.',
+  next(F){ F.plan=F.plan||(F.train?'qdqq':'qqdqqdq'); F.stu=null; F.who=F.who==null?0:(F.who+1)%3; const st=STU[F.who];
+   if(F.plan[F.i]==='q'){ F.ph='write'; F.q=lessonQ(); wkPanel('תרגיל חדש','כותבים תרגיל על הלוח, והתלמידים חושבים.',[['לכתוב תרגיל על הלוח','write','']]); }
+   else { F.ph='dis'; F.d=DISR[(S.day+F.i)%3]; F.stu=F.who; F.stuSay='…'; wkPanel(`${st[0]} ${F.d[0][st[2]]}`,'איך מגיבים?',shuf(F.d[1].map((t,i)=>[t,'d'+i]))); if(F.train)say(4,'בשקט ובכבוד, זה עובד הכי טוב'); } },
+  pick(F,k){ const st=STU[F.who],n=st[0];
+   if(k==='write'&&F.ph==='write'){ F.ph='writing'; wkPanel('כותבים על הלוח…'); wkBusy(1.4,()=>{ F.board=F.q.q; F.ph='hand'; F.stu=F.who; F.stuSay=st[2]?'אני יודעת!':'אני יודע!'; sfx.tap(); wkPanel(`${n} ${st[2]?'מצביעה':'מצביע'}`,'נותנים לתלמידים לענות, לא עונים במקומם.',[[`${n}, בבקשה`,'ask','']]); }); }
+   else if(k==='ask'&&F.ph==='hand'){ F.ok=Math.random()<.55; F.stuSay=String(F.ok?F.q.a:F.q.w); F.ph='judge'; wkPanel(`${n} ${st[2]?'עונה':'עונה'}: ${F.stuSay}`,`על הלוח: <bdi>${F.q.q}</bdi>`,[['נכון, כל הכבוד!','j1'],['לא מדויק. נבדוק יחד על הלוח','j0']]); }
+   else if(F.ph==='judge'&&k[0]==='j'){ F.board=F.q.full; if((k==='j1')===F.ok){ F.score++; sfx.ok(); toast(F.ok?'נכון. מילה טובה נותנת לתלמיד ביטחון.':'טוב שעצרת. פתרתם יחד, והתלמיד הבין איפה טעה.','good'); F.stuSay=F.ok?'יש!':'אה, הבנתי'; } else { sfx.bad(); toast(`התשובה הנכונה: ${F.q.full}. מורה בודק לפני שהוא מאשר.`,'bad'); F.stuSay='?'; } this.after(F); }
+   else if(F.ph==='dis'&&k[0]==='d'){ if(k==='d0'){ F.score++; sfx.ok(); toast('בדיוק. יחס מכבד מחזיר תלמיד לשיעור.','good'); F.stuSay='טוב, המורה'; } else { sfx.bad(); toast('זה לא עוזר לתלמיד ללמוד. עדיף לגשת בשקט ובכבוד.','bad'); F.stuSay='…'; } this.after(F); } },
+  after(F){ F.ph='pause'; wkPanel('ממשיכים בשיעור…'); wkBusy(2.4,()=>{ F.i++; wkBar(); if(F.i>=F.total)wkEnd(); else this.next(F); }); } },
+ support:{px:250,unit:'פניות',total:t=>t?3:6,title:'משמרת בתמיכה',hello:['היי, אני נועה, החונכת שלך. אני לידך בכל פנייה','בוקר טוב! הקו פתוח'],
+  intro:['יושבים בעמדה, ליד שאר חברי הצוות. כשהמסך מהבהב, <b>לקוח מחכה על הקו</b>.','עונים, שומעים מה הבעיה, ובוחרים את <b>הפתרון המקצועי</b>.','תקלה מורכבת <b>מעבירים למתכנת</b> בצוות. בסוף כל פנייה <b>מתעדים</b> אותה במערכת.'],intro1:['היום <b>יום חניכה</b> עם נועה: שלוש פניות, והיא נותנת טיפ לפני כל תשובה.'],intro2:['במשמרת שש פניות. חמש תשובות נכונות נותנות <b>בונוס של 150 ₪</b>.'],
+  lesson:'גם כשאתה הלקוח: מתארים את הבעיה בבירור, לא מוסרים סיסמה או קוד אימות לאף אחד, ומבקשים אישור בכתב.',
+  next(F){ F.ph='wait'; F.t=0; F.co=null; wkPanel('העמדה מוכנה','מחכים לפנייה הבאה…'); },
+  tick(F){ if(F.ph==='wait'&&F.t>1.6){ F.ph='ring'; F.pool=F.pool||shuf(TICKETS.slice()); F.tk=F.pool[F.i%F.pool.length]; sfx.ring(); wkPanel('פנייה נכנסת','לקוח מחכה על הקו.',[['לענות לפנייה','ans','']]); } },
+  pick(F,k){ const tk=F.tk;
+   if(k==='ans'&&F.ph==='ring'){ F.ph='talk'; wkPanel(`הלקוח: "${tk[0]}"`,'מה עושים?',shuf(tk[1].map((t,i)=>[t,'t'+i]))); if(F.train)say(4,tk[3]); }
+   else if(F.ph==='talk'&&k[0]==='t'){ if(k==='t0'){ F.score++; sfx.ok(); toast('פתרון מקצועי. '+tk[2],'good'); if(tk[4])F.co=F.i%2; } else { sfx.bad(); toast('לא כך. '+tk[2],'bad'); }
+     F.ph='doc'; wkPanel('מתעדים את הפנייה','כותבים במערכת מה הייתה הבעיה ומה נעשה, כדי שכל הצוות ידע.',[['לתעד במערכת','doc','']]); }
+   else if(k==='doc'&&F.ph==='doc'){ F.ph='typing'; F.fx=1.3; wkPanel('מקלידים…'); const iv=setInterval(()=>{ if(!FX.shift||FX.shift.ph!=='typing'){ clearInterval(iv); return; } sfx.tap(); },140); wkBusy(1.3,()=>{ F.i++; wkBar(); if(F.i>=F.total)wkEnd(); else this.next(F); }); } } }
+};
+ROOMS.tech={wall:'#e8f1f7',floor:'#aab4bd',draw(){},spots:[
+  {label:()=>FX.shift||FX.intv?null:'העמדה שלי · עבודה',box:[240,214,70,158],act:()=>openSheetB(byId('tech'),'work')},
+  {label:()=>FX.shift||FX.intv?null:'חדר הישיבות · ראיונות',box:[20,392,110,66],pk:[-1.5,2.6,2.2],act:()=>openSheetB(byId('tech'),'work')}]};
+ROOM_TIPS.tech=['<b>חדר הישיבות:</b> כאן יושבת ועדת הקבלה. שלושה מראיינים, שלוש שאלות.','<b>העמדה שלי:</b> אחרי שהתקבלת, כאן מתחילים משמרת. ביום הראשון נועה החונכת מלווה אותך.','ליד העמדה שלך יושבים שאר חברי הצוות. תקלות מורכבות מעבירים אליהם.'];
+$('#shiftPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-w]'); if(b&&wkOn()){ sfx.tap(); WK[FX.shift.job].pick(FX.shift,b.dataset.w); } });
+const DOOR={label:'יציאה',box:[326,215,63,155],act:()=>leaveRoom()};
+const spotLabel=s=>typeof s.label==='function'?s.label():s.label;
+function fade(fn){ const f=$('#fade'); f.classList.add('on'); setTimeout(()=>{ fn(); f.classList.remove('on'); },200); }
+function enterRoom(id){ fade(()=>{ room=mkRoom(id,345); mapMode=false; hud(); if(!S.seen[id]){ S.seen[id]=1; save(); setTimeout(()=>{ if(!sheetOpen)roomTips(id); },500); } if(id==='home'&&partnerHome()&&S.min>=16*60)say(1,'איך היה היום?'); }); }
+function leaveRoom(){ if(FX.shift){ toast('באמצע משמרת. אפשר לסיים בכפתור "לסיים משמרת".'); return; } fade(()=>{ const d=doorOf(byId(room.id)); room=null; FX.carry=false; pl.x=d.x;pl.y=d.y;pl.fx=d.x+.5;pl.fy=d.y+.5;pl.path=[]; kd.forEach(q=>{q.fx=pl.fx;q.fy=pl.fy;}); cam.x=pl.fx;cam.y=pl.fy; sfx.door(); hud(); if(!S.seen.city){ S.seen.city=1; save(); setTimeout(()=>{ if(!sheetOpen)roomTips('city'); },600); } }); }
+function updateRoom(dt){ if(FX.shift)shiftTick(dt); const d=room.tx-room.px;
+  if(Math.abs(d)>2){ room.px+=Math.sign(d)*Math.min(Math.abs(d),dt*190); room.dir=Math.sign(d); pl.walk=true; pl.ph+=dt*12; room.st=(room.st||0)+dt; if(room.st>.3){ room.st=0; sfx.step(); } }
+  else { pl.walk=false; if(room.act){ const a=room.act; room.act=null; a(); if(!room)return; } }
+  let n=0; S.kids.forEach((q,i)=>{ if(q.place!=='with')return; n++; const dd=room.px-room.dir*44*n-room.kx[i];
+    if(Math.abs(dd)>3){ room.kx[i]+=Math.sign(dd)*Math.min(Math.abs(dd),dt*215); kd[i].walk=true; kd[i].ph+=dt*14; } else kd[i].walk=false; }); }
+function roomTap(e){ if(wkOn()||FX.intv)return; if(window.C3&&C3.ready){ const r=C3.roomPick(e.clientX,e.clientY); if(!r)return; if(r.spot){ room.tx=clamp(r.spot.box[0]+r.spot.box[2]/2,25,375); room.act=r.spot.act; } else { room.tx=clamp(r.px,25,375); room.act=null; } return; }
+  const x=(e.clientX-rox)/rs,y=(e.clientY-roy)/rs; if(x<0||x>RW||y<0||y>RH)return;
+  const s=ROOMS[room.id].spots.concat(DOOR).find(s=>spotLabel(s)&&x>=s.box[0]-6&&x<=s.box[0]+s.box[2]+6&&y>=s.box[1]-28&&y<=s.box[1]+s.box[3]);
+  if(s){ room.tx=clamp(s.box[0]+s.box[2]/2,25,375); room.act=s.act; } else { room.tx=clamp(x,25,375); room.act=null; } }
+function renderRoom(night){ const R=ROOMS[room.id],top=142,bot=78; rs=Math.min(W/RW,(H-top-bot)/RH); rox=(W-RW*rs)/2; roy=top+((H-top-bot)-RH*rs)/2;
+  cx.fillStyle='#231d1a'; cx.fillRect(0,0,W,H);
+  cx.setTransform(DPR*rs,0,0,DPR*rs,rox*DPR,roy*DPR); cx.save(); rr(0,0,RW,RH,18); cx.clip();
+  F(0,0,RW,370,R.wall); F(0,356,RW,14,shade(R.wall,-.16));
+  F(0,370,RW,150,R.floor); cx.strokeStyle='rgba(0,0,0,.09)'; cx.lineWidth=1;
+  for(let i=-8;i<=8;i++){ cx.beginPath(); cx.moveTo(200+i*50,370); cx.lineTo(200+i*110,520); cx.stroke(); }
+  for(const y of [398,436,484]){ cx.beginPath(); cx.moveTo(0,y); cx.lineTo(RW,y); cx.stroke(); }
+  F(326,211,63,159,'#6b4a33',4); F(331,216,53,154,night?'#2b3a5e':'#bfe3f2',2); F(355,216,4,154,'#6b4a33'); F(331,290,53,4,'#6b4a33'); F(362,296,5,14,'#f2c14e',2);
+  R.draw(night);
+  const A=[];
+  if(room.id==='home'){ if(partnerHome())A.push({x:112,y:394,sc:2.3,o:look(1),who:1}); S.kids.forEach((q,i)=>{ if(q.place==='home')A.push({x:170+i*50,y:486,sc:2.5*KS[i],o:look(2+i),who:2+i}); }); }
+  S.kids.forEach((q,i)=>{ if(q.place==='with')A.push({x:room.kx[i],y:FY+8+i*7,sc:2.5*KS[i],o:Object.assign(look(2+i),{walk:kd[i].walk,ph:kd[i].ph}),who:2+i}); });
+  A.push({x:room.px,y:FY,sc:2.5,o:Object.assign(look(0),{walk:pl.walk,ph:pl.ph}),who:0});
+  A.sort((a,b)=>a.y-b.y).forEach(a=>person(a.x,a.y,a.sc,a.o));
+  R.spots.concat(DOOR).forEach(s=>{ const t=spotLabel(s); if(t)pill(s.box[0]+s.box[2]/2,s.box[1]-14,t,1.05); });
+  if(bub){ const a=A.find(a=>a.who===bub.who); if(a){ cx.font='600 14.4px Rubik,Arial'; const hw=cx.measureText(bub.text).width/2+14; bubble(clamp(a.x,hw,RW-hw),a.y-53*a.sc-4,bub.text,1.2); } }
+  cx.restore(); cx.setTransform(DPR,0,0,DPR,0,0);
+  if(night){ cx.fillStyle='rgba(255,190,110,.07)'; cx.fillRect(0,0,W,H); } }
+
+/* ============ mini games ============ */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function mgOpen(html){ $('#mgIn').innerHTML=html; $('#mg').style.display='block'; paused=true; }
+function mgClose(){ $('#mg').style.display='none'; paused=false; }
+function quiz(o){ let i=0,score=0; const show=()=>{ const q=o.qs[i];
+    mgOpen(`<div class="mgTop"><span>${o.title}</span><span class="n">${i+1} / ${o.qs.length}</span></div><p class="mgSub">${o.sub||''}</p>${q.pre?`<div class="note">${q.pre}</div>`:''}<div class="mgQ">${q.q}</div><div class="opts">${q.opts.map((t,j)=>`<button data-q="${j}">${t}</button>`).join('')}</div><div id="mgFb" class="note" style="display:none;margin-top:14px"></div>`);
+    let done=false; $('#mgIn').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ if(done)return; done=true; const ok=+b.dataset.q===q.a; if(ok){score++;sfx.coin();}else sfx.bad();
+      b.classList.add(ok?'right':'wrong'); b.parentNode.children[q.a].classList.add('right'); const fb=$('#mgFb'); fb.style.display='block'; fb.innerHTML=(ok?'נכון! ':'לא מדויק. ')+(q.why||'');
+      setTimeout(()=>{ i++; if(i<o.qs.length)show(); else { mgClose(); o.done(score,o.qs.length); } },ok?900:2100); }); };
+  show(); }
+function optsNum(c,ds){ const set=new Set([c]); for(const d of shuf(ds)){ if(set.size>=4)break; if(c+d>0)set.add(c+d); } let q=1; while(set.size<4)set.add(c+10+q++); const arr=shuf([...set]); return {opts:arr.map(v=>`<span class="n">${v}</span>`),a:arr.indexOf(c)}; }
+function qCashier(){ const total=rnd(12,180),paid=[20,50,100,200].find(p=>p>total),c=paid-total; return Object.assign({pre:`הקנייה עלתה <span class="n">${total} ₪</span>. הלקוח נתן שטר של <span class="n">${paid} ₪</span>.`,q:'כמה עודף מחזירים?',why:`<span class="n">${paid} − ${total} = ${c}</span>`},optsNum(c,[1,-1,10,-10,5,-5,2])); }
+function qTeacher(){ const a=rnd(3,9),b=rnd(3,9),right=Math.random()<.5,shown=right?a*b:a*b+[1,-1,a,-b,10][rnd(0,4)]; return {pre:'תלמיד כתב במחברת:',q:`<span class="n">${a} × ${b} = ${shown}</span>`,opts:['נכון','לא נכון'],a:right?0:1,why:`<span class="n">${a} × ${b} = ${a*b}</span>`}; }
+const EN=[['apple','תפוח'],['house','בית'],['school','בית ספר'],['money','כסף'],['bread','לחם'],['water','מים'],['family','משפחה'],['work','עבודה'],['bank','בנק'],['friend','חבר'],['book','ספר'],['car','מכונית']];
+function qLesson(){ if(Math.random()<.5){ const a=rnd(2,9),b=rnd(2,9); return Object.assign({q:`<span class="n">${a} × ${b} = ?</span>`,why:`<span class="n">${a} × ${b} = ${a*b}</span>`},optsNum(a*b,[a,-a,b,-b,1,10])); }
+  const w=shuf(EN).slice(0,4),c=w[0],arr=shuf(w); return {q:`מה הפירוש של <span class="n">${c[0]}</span>?`,opts:arr.map(x=>x[1]),a:arr.indexOf(c),why:`<span class="n">${c[0]}</span> זה ${c[1]}`}; }
+const ING=['לחמנייה','קציצה','חסה','עגבנייה','גבינה','בצל','מלפפון','רוטב'];
+function cookGame(done){ const train=!(S.xp.cook>0),total=5,T0=55; let n=0,score=0,left=T0,timer=null,order=[],pos=0,miss=false;
+  const end=()=>{ clearInterval(timer); mgClose(); done(score,total); };
+  const next=()=>{ if(n>=total){ end(); return; } order=shuf(ING).slice(0,train?3:4); pos=0; miss=false; draw(); };
+  const draw=()=>{ mgOpen(`<div class="mgTop"><span>משמרת במטבח</span><span class="n">${n+1} / ${total}</span></div>
+    <p class="mgSub">${train?'יום הדרכה, בלי שעון. מרכיבים כל מנה בדיוק לפי סדר ההזמנה.':'מרכיבים כל מנה לפי הסדר, לפני שהזמן נגמר. טעות אחת והמנה לא נספרת.'}</p>
+    ${train?'':`<div class="timer"><u id="tm" style="width:${left/T0*100}%"></u></div>`}
+    <h3>ההזמנה</h3><div class="order">${order.map((t,i)=>`<span class="chip ${i<pos?'done':''}">${i+1}. ${t}</span>`).join('')}</div>
+    <h3>המרכיבים במטבח</h3><div class="opts">${ING.map((t,i)=>`<button data-g="${i}">${t}</button>`).join('')}</div>`);
+    $('#mgIn').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ if(ING[+b.dataset.g]===order[pos]){ pos++; sfx.tap(); if(pos>=order.length){ if(!miss)score++; n++; sfx.coin(); next(); } else draw(); } else { miss=true; sfx.bad(); b.classList.add('wrong'); } }); };
+  if(!train)timer=setInterval(()=>{ left--; const u=$('#tm'); if(u)u.style.width=left/T0*100+'%'; if(left<=0)end(); },1000);
+  next(); }
+const raise=k=>Math.min(3,Math.floor(((S.xp||{})[k]||0)/4))*.04;
+function finishShift(score,total){ const k=S.p[0].job,j=JOBS[k]; S.worked[0]++; S.workedToday=true; S.energy=clamp(S.energy-40,0,100); S.min+=480; S.kids.forEach(q=>{ if(q.place==='school'&&S.min>=960)q.place='home'; });
+  let msg=`סיימת משמרת. הרווחת היום ${Math.round(j.g*(1+raise(k))/5).toLocaleString('en-US')} ₪ ברוטו, ישולם במשכורת.`,cls='good';
+  if(total){ if(score/total>=.8){ S.bonus+=150; S.xp[k]=(S.xp[k]||0)+1; msg=`משמרת מצוינת: ${score} מתוך ${total}. בונוס של 150 ₪ יתווסף למשכורת.`; if(S.xp[k]%4===0&&S.xp[k]<=12)msg+=' וגם קיבלת העלאה של 4% בשכר!'; }
+    else { msg=`המשמרת הסתיימה: ${score} מתוך ${total}. מי שמצליח ב-80% מקבל בונוס.`; cls=''; } }
+  cnt('shift'); gain(total&&score/total>=.8?30:20); sfx.ok(); toast(msg,cls); mission('work'); did('work'); hud(); save(); }
+let last=0; function loop(t){ const dt=Math.min(.05,(t-last)/1000||0); last=t; if(S&&!paused)update(dt); render(); requestAnimationFrame(loop); }
+let paused=true;
+
+/* ============ input ============ */
+cv.addEventListener('pointerdown',e=>{ if(!S||paused||sheetOpen||FX.play||FX.cook)return; sfx.tap();
+  if(room){ roomTap(e); return; }
+  if(window.C3&&C3.ready){ const r=C3.pick(e.clientX,e.clientY),wasM=mapMode; mapMode=false; if(wasM)hud(); if(!r)return;
+    if(r.b){ const d=doorOf(r.b); goTo(d.x,d.y,()=>{sfx.door();openB(r.b);}); return; } if(wasM)return; if(canWalk(r.x,r.y))goTo(r.x,r.y); return; }
+  const c=iso(cam.x,cam.y),wx=(e.clientX-W/2)/Zc+c.X,wy=(e.clientY-H*.58)/Zc+c.Y;
+  let hit=null,hd=-1; B.forEach(b=>{ if(b.deco)return; const A=iso(b.x,b.y),C=iso(b.x+b.w,b.y+b.h),D=iso(b.x,b.y+b.h),Bp=iso(b.x+b.w,b.y),top=A.Y-(b.H||30)-30;
+    if(wx>=D.X&&wx<=Bp.X&&wy>=top&&wy<=C.Y){ const d=b.x+b.w+b.y+b.h; if(d>hd){hd=d;hit=b;} } });
+  const wasMap=mapMode; mapMode=false; if(wasMap)hud();
+  if(hit){ const d=doorOf(hit); goTo(d.x,d.y,()=>{sfx.door();openB(hit);}); return; }
+  if(wasMap)return;
+  const a=(wx-N*32)/32,b=wy/16,x=Math.floor((a+b)/2),y=Math.floor((b-a)/2);
+  if(canWalk(x,y))goTo(x,y);
+});
+
+/* ============ UI ============ */
+function hud(){ if(!S)return; hudLv();
+  const hr=S.min/60,part=hr<5?'לילה':hr<11?'בוקר':hr<14?'צהריים':hr<18?'אחר הצהריים':hr<21?'ערב':'לילה',nx=nextUp(),ha=(S.min%720)/720*360,ma=(S.min%60)/60*360;
+  $('#clock').innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#1c2733" stroke-width="2.5"/>${[0,90,180,270].map(a=>`<line x1="20" y1="4.5" x2="20" y2="7.5" stroke="#1c2733" stroke-width="2" transform="rotate(${a} 20 20)"/>`).join('')}<line x1="20" y1="20" x2="20" y2="10.5" stroke="#1c2733" stroke-width="3" stroke-linecap="round" transform="rotate(${ha} 20 20)"/><line x1="20" y1="20" x2="20" y2="6.5" stroke="#f08a24" stroke-width="2" stroke-linecap="round" transform="rotate(${ma} 20 20)"/><circle cx="20" cy="20" r="2" fill="#1c2733"/></svg><div class="ct"><b class="n">${hhmm(S.min)}</b><span>${part} · יום ${DAYS[dom()]} · חודש ${month()}</span></div><div class="nx ${nx[1]?'late':''}">${nx[0]}</div>`;
+  $('#hCash').innerHTML=money(S.cash); $('#hBank').innerHTML=money(S.bank); $('#hCred').innerHTML=money(S.credit);
+  const bar=(id,v)=>{ const el=$(id); el.querySelector('u').style.width=clamp(v,0,100)+'%'; el.classList.toggle('low',v<25); };
+  bar('#bE',S.energy); bar('#bH',S.happy); bar('#bF',S.food/7*100);
+  $('#bF').firstChild.textContent=`אוכל: ${S.food} ימים`;
+  const left=MISSIONS.filter(m=>!S.mis[m[0]]).length+(S.daily||[]).filter(k=>!S.today[k]).length; $('#mCount').textContent=left||''; $('#mCount').style.display=left?'':'none';
+  $('#snd').textContent=S.sound?'צליל':'שקט'; $('#snd').style.opacity=S.sound?1:.6;
+  hint();
+}
+const SCHOOL_IN=510, SCHOOL_OUT=780, GAN_OUT=840, CARE_OUT=960;
+function nextUp(){ const m=S.min, atS=S.kids.filter(k=>k.place==='school');
+  if(S.vacN>0)return ['חופשה! אין לוח זמנים היום',0];
+  if(workday()&&!S.kids.every(k=>k.went)&&m<SCHOOL_OUT)return m<=SCHOOL_IN?['עד 08:30: להביא את הילדים לבית הספר ולגן',0]:['איחור! בית הספר והגן התחילו ב-08:30',1];
+  if(workday()&&!S.workedToday&&m<=630)return ['עד 10:30: להתחיל משמרת בעבודה',0];
+  if(atS.length)return m<SCHOOL_OUT?['13:00: סוף הלימודים. הצהרון עד 16:00',0]:[`אפשר לאסוף את הילדים. ב-16:00 ${esc(S.p[1].name)} אוסף/ת`,0];
+  if(S.kidsBack)return [`${hhmm(S.kidsBack)}: הילדים חוזרים מהפארק`,0];
+  if(m>=19*60&&S.kids.some(k=>k.place==='home'||k.place==='with'))return m<=20.5*60?['עד 20:30: להשכיב את הילדים לישון',0]:['הילדים עוד ערים! כבר אחרי 20:30',1];
+  if(m>=21.5*60)return ['מאוחר! ב-23:00 נרדמים. כדאי ללכת לישון',1];
+  if(m>=19.5*60)return ['ערב. זמן לחזור הביתה ולישון',0];
+  if(nbrHere())return ['עד 19:00: ילדי השכנים בפארק',0];
+  return [workday()?'16:00: סוף הצהרון, והשכנים מגיעים לפארק':'סוף שבוע: אין עבודה ואין בית ספר',0]; }
+function schedSheet(){ const wk=workday(), rows=wk?[[390,'06:30','קמים בבית'],[420,'07:00','בית הספר והגן נפתחים. מביאים את הילדים עד 08:30'],[510,'08:30','תחילת הלימודים. מי שמגיע אחר כך מאחר'],[630,'10:30','השעה האחרונה להתחיל משמרת (8 שעות)'],[780,'13:00','סוף הלימודים בבית הספר. אפשר לאסוף'],[840,'14:00','סוף היום בגן. אפשר לאסוף'],[960,'16:00',`סוף הצהרון. ${esc(S.p[1].name)} אוסף/ת את מי שנשאר. ילדי השכנים מגיעים לפארק`],[1020,'17:00','הבנק נסגר. הכספומט פתוח תמיד'],[1140,'19:00','ילדי השכנים חוזרים הביתה'],[1230,'20:30','שעת השינה של הילדים. משכיבים אותם במיטות שלהם'],[1260,'21:00','החנויות נסגרות'],[1380,'23:00','חייבים להיות במיטה']]
+    :[[390,'06:30','קמים בבית. אין עבודה ואין בית ספר'],[540,'09:00','אפשר לשלוח את הילדים לפארק'],[600,'10:00','ילדי השכנים מגיעים לפארק'],[1140,'19:00','ילדי השכנים חוזרים הביתה'],[1200,'20:00','הקבלה במלון הים נסגרת'],[1230,'20:30','שעת השינה של הילדים'],[1260,'21:00','החנויות נסגרות'],[1380,'23:00','חייבים להיות במיטה']];
+  let cur=0; rows.forEach((r,i)=>{ if(S.min>=r[0])cur=i; });
+  sheet('לוח הזמנים של היום',`עכשיו ${hhmm(S.min)} · יום ${DAYS[dom()]}${wk?'':' · סוף שבוע'}`,rows.map((r,i)=>`<div class="sch ${i===cur?'now':i<cur?'past':''}"><b class="n">${r[1]}</b><span>${r[2]}</span></div>`).join('')+`<div class="note">הזמן מתקדם לאט גם כשעומדים במקום, ומהר יותר כשהולכים, עובדים או קונים. לחיצה על השעון למעלה פותחת את הלוח הזה.</div>`,null); }
+function hint(){ let t='לחצו על בניין או על המדרכה כדי ללכת לשם';
+  if(FX.shift){ if(FX.shift.job==='cook')$('#hint span').textContent=shiftHint(); return; }
+  if(mapMode){ $('#hint span').textContent='מפת העיר: לחצו על המקום שרוצים להגיע אליו'; return; }
+  if(room){ $('#hint span').textContent=room.id==='home'&&S.min<420?'בוקר טוב! יוצאים מהדלת עם הילדים':'לחצו על חפץ בחדר, או על הדלת כדי לצאת'; return; }
+  const next=MISSIONS.find(m=>!S.mis[m[0]]);
+  if(S.kids.some(k=>k.place==='with')&&workday()&&S.min<600&&!S.kids.every(k=>k.went))t='בוקר: קודם מביאים את הילדים לבית הספר ולגן';
+  else if(workday()&&!S.workedToday&&S.min<630)t='עכשיו הולכים לעבודה: '+byId(JOBS[S.p[0].job].b).name;
+  else if(S.food<1)t='המקרר ריק. צריך לקנות אוכל בסופר או בשוק';
+  else if(S.min>=20*60)t='מאוחר. כדאי לחזור הביתה ולישון';
+  else if(next)t='משימה: '+next[1];
+  $('#hint span').textContent=t; }
+function toast(msg,cls){ const d=document.createElement('div'); if(cls)d.className=cls; d.textContent=msg; $('#toast').appendChild(d); if(cls==='bad')sfx.bad(); setTimeout(()=>d.remove(),3200); }
+let sheetOpen=false,curSheet=null;
+function sheet(title,sub,html,re){ $('#sT').textContent=title; $('#sS').textContent=sub||''; $('#sS').style.display=sub?'':'none'; $('#body').innerHTML=html; $('#sheet').classList.add('on'); $('#shade').style.display='block'; sheetOpen=true; curSheet=re||null; }
+function closeSheet(){ if(lockSheet)return; if(!FX.shift)FX.fridge=false; FX.intv=false; $('#sheet').classList.remove('on'); $('#shade').style.display='none'; sheetOpen=false; curSheet=null; hud(); }
+let lockSheet=false;
+function refresh(){ hud(); save(); if(curSheet){ const y=$('#body').scrollTop; curSheet(); $('#body').scrollTop=y; } }
+$('#x').onclick=()=>{ if(lockSheet){ lockSheet=false; } closeSheet(); };
+$('#shade').onclick=()=>closeSheet();
+$('#snd').onclick=()=>{ S.sound=!S.sound; hud(); save(); sfx.tap(); };
+
+const kidsWith=()=>S.kids.filter(k=>k.place==='with');
+function workHTML(b){ let h=''; const mine=JOBS[S.p[0].job];
+  if(mine.b===b.id){ let why='';
+    if(!workday())why='סוף שבוע. אין עבודה היום.'; else if(S.workedToday)why='כבר עבדת היום.'; else if(S.min>630)why='איחרת. משמרת מתחילה עד 10:30.'; else if(kidsWith().length)why='אי אפשר להביא ילדים לעבודה. קודם בית ספר וגן.'; else if(S.energy<40)why='אין מספיק אנרגיה. צריך לנוח בבית.';
+    h+=`<h3>העבודה שלי</h3><div class="item"><div class="t"><b>${mine.t}</b><small>שכר ברוטו ${money(mine.g)} לחודש · עבדת ${S.worked[0]} מתוך 5 ימים החודש · משמרות מצוינות: ${S.xp[S.p[0].job]||0}${raise(S.p[0].job)?' · העלאה שצברת: '+Math.round(raise(S.p[0].job)*100)+'%':''}</small></div></div><div class="note">כל 4 משמרות מצוינות מעלות את השכר ב-4%.</div>
+      ${why?`<div class="note">${why}</div>`:''}<button class="btn wide" data-a="shift" ${why?'disabled':''}>להתחיל משמרת של 8 שעות</button>`; }
+  const offers=Object.entries(JOBS).filter(([k,j])=>j.b===b.id&&k!==S.p[0].job);
+  if(offers.length){ h+='<h3>משרות פנויות כאן</h3>'; offers.forEach(([k,j])=>{ const tk=k===S.p[1].job;
+    h+=`<div class="item"><div class="t"><b>${j.t}</b><small>ברוטו ${money(j.g)} · נטו בערך ${money(slip(j.g).net)}${j.lock?' · '+j.lock+' (ייפתח בשלב הלימודים)':''}${tk?' · כאן עובד/ת '+esc(S.p[1].name):''}</small></div><button class="btn sec" data-a="job:${k}" ${j.lock?'disabled':''}>להתקבל</button></div>`; }); }
+  return h; }
+function shopHTML(id){ const sh=SHOPS[id]; const mode=sh.cashOnly?'cash':S.payMode;
+  let h=`<h3>איך משלמים</h3><div class="seg"><button data-a="mode:cash" class="${mode==='cash'?'on':''}">מזומן (${S.cash.toLocaleString('en-US')} ₪)</button><button data-a="mode:credit" class="${mode==='credit'?'on':''}" ${sh.cashOnly?'disabled':''}>אשראי</button></div>`;
+  if(sh.cashOnly)h+='<div class="note">בשוק מקבלים רק מזומן. אם חסר, יש כספומט ליד הקניון.</div>';
+  h+='<h3>מה קונים</h3>';
+  sh.items.forEach(([k,n,d,p,e])=>{ const done=e.happy&&S.bought[k]; h+=`<div class="item"><div class="t"><b>${n}</b><small>${d?d+' · ':''}${money(p)}</small></div><button class="btn" data-a="buy:${id}:${k}" ${done?'disabled':''}>${done?'נקנה היום':'לקנות'}</button></div>`; });
+  return h; }
+function openB(b){ if(ROOMS[b.id]&&(b.id!=='hotel'||S.vacN>0)&&(b.id!=='tech'||(window.C3&&C3.ready)))enterRoom(b.id); else openSheetB(b); }
+function openSheetB(b,part){ const re=()=>openSheetB(b,part); const open=S.min>=420&&S.min<=21*60;
+  if(b.id==='home'){ const kw=kidsWith().length, kh=S.kids.filter(k=>k.place==='home').length;
+    sheet('הבית שלנו',`משפחת ${S.fam} · שכר דירה ${RENT.toLocaleString('en-US')} ₪ לחודש`,
+    `<div class="grid"><div class="stat"><span>אוכל במקרר</span><b>${S.food} ימים</b></div><div class="stat"><span>אנרגיה</span><b>${Math.round(S.energy)}%</b></div></div>
+     ${S.food<1?'<div class="note warn">המקרר ריק. בלי אוכל המשפחה תהיה עצובה מחר.</div>':''}
+     <h3>הילדים</h3>
+     <div class="item"><div class="t"><b>${S.kids.map(k=>esc(k.name)).join(' ו')}</b><small>${S.kids.map(k=>esc(k.name)+': '+({with:'איתך',home:'בבית',school:k.inst==='gan'?'בגן':'בבית הספר'})[k.place]).join(' · ')}</small></div>
+     ${kw?`<button class="btn sec" data-a="kids:home">להשאיר בבית</button>`:kh?`<button class="btn sec" data-a="kids:with">לקחת איתי</button>`:''}</div>
+     <h3>מנוחה</h3>
+     <div class="item"><div class="t"><b>מנוחה של שעה</b><small>מחזירה 20% אנרגיה</small></div><button class="btn sec" data-a="rest">לנוח</button></div>
+     <button class="btn wide" data-a="sleep">לישון עד מחר בבוקר</button>`,re); return; }
+  if(b.id==='school'||b.id==='gan'){ const k=S.kids.find(k=>k.inst===b.id); let h='';
+    if(k.place==='with'&&workday()&&S.min<13*60)h+=`<div class="item"><div class="t"><b>${esc(k.name)}</b><small>${b.id==='gan'?'בן/בת 4, הולך/ת לגן':'בן/בת 9, כיתה ד׳'}</small></div><button class="btn" data-a="drop:${b.id}">להכניס ${b.id==='gan'?'לגן':'לשיעור'}</button></div>`;
+    else if(k.place==='school')h+=(S.min>=(b.id==='gan'?GAN_OUT:SCHOOL_OUT)?`<div class="item"><div class="t"><b>לאסוף את ${esc(k.name)}</b><small>${b.id==='gan'?'היום בגן נגמר ב-14:00':'הלימודים נגמרו ב-13:00'}. הצהרון ממשיך עד 16:00.</small></div><button class="btn" data-a="pick:${b.id}">לאסוף</button></div>`:`<div class="note">${esc(k.name)} ${b.id==='gan'?'בגן עד 14:00':'בכיתה עד 13:00'}. אחר כך אפשר לאסוף, או להשאיר בצהרון עד 16:00, ואז ${esc(S.p[1].name)} אוסף/ת.</div>`)+(b.id==='school'?`<div class="item"><div class="t"><b>הפסקה בחצר</b><small>קפיצה בחבל עם החברים מהכיתה</small></div><button class="btn" data-a="game:break" ${S.games.break?'disabled':''}>${S.games.break?'שיחקנו היום':'לשחק'}</button></div>`:'');
+    else if(!workday())h+='<div class="note">סגור בסוף השבוע.</div>'; else h+=`<div class="note">${esc(k.name)} לא כאן עכשיו.</div>`;
+    h+=`<h3>לימודים</h3><div class="kv"><span>התקדמות של ${esc(k.name)}</span><span class="n">${k.edu}%</span></div><div class="meter"><u style="width:${k.edu}%"></u></div><div class="note">כל יום לימודים מעלה את ההתקדמות. יום שמפספסים מוריד אותה. בשלב הבא ההשכלה תפתח עבודות טובות יותר.</div>`;
+    sheet(b.name,b.id==='gan'?'גילאי 3 עד 6':'כיתות א׳ עד ו׳',part==='work'?workHTML(b):part==='kid'?h:h+workHTML(b),re); return; }
+  if(b.id==='bank'){ const isOpen=workday()&&S.min>=510&&S.min<=17*60;
+    let h=`<div class="grid"><div class="stat"><span>עובר ושב</span><b>${money(S.bank)}</b></div><div class="stat"><span>פיקדון (4% בשנה)</span><b>${money(S.sav)}</b></div></div>`;
+    if(!isOpen)h+='<div class="note warn">הסניף פתוח בימים א׳ עד ה׳, 8:30 עד 17:00. מזומן אפשר למשוך בכספומט בכל שעה.</div>';
+    else h+=`<h3>מזומן</h3>
+      <div class="item"><div class="t"><b>להפקיד מזומן בחשבון</b><small>יש בארנק ${money(S.cash)}</small></div><button class="btn sec" data-a="dep:200" ${S.cash<200?'disabled':''}>200</button><button class="btn sec" data-a="dep:all" ${S.cash<1?'disabled':''}>הכול</button></div>
+      <h3>פיקדון חיסכון</h3>
+      <div class="item"><div class="t"><b>להעביר לפיקדון</b><small>הכסף מרוויח ריבית כל יום</small></div><button class="btn" data-a="sav:500" ${S.bank<500?'disabled':''}>500</button><button class="btn" data-a="sav:1000" ${S.bank<1000?'disabled':''}>1,000</button></div>
+      <div class="item"><div class="t"><b>למשוך מהפיקדון</b><small>חוזר לעובר ושב</small></div><button class="btn sec" data-a="unsav:500" ${S.sav<500?'disabled':''}>500</button><button class="btn sec" data-a="unsav:all" ${S.sav<1?'disabled':''}>הכול</button></div>
+      <h3>קופת חופשה</h3>
+      <div class="item"><div class="t"><b>לחסוך לחופשה</b><small>בקופה יש ${money(S.vac||0)}. חופשה שחסכו אליה לא משאירה חובות.</small></div><button class="btn" data-a="vac:500" ${S.bank<500?'disabled':''}>500</button><button class="btn sec" data-a="unvac" ${(S.vac||0)<1?'disabled':''}>למשוך</button></div>
+      <div class="note">הלוואות ומשכנתא ייפתחו בשלב הבא של המשחק.</div>`;
+    sheet('בנק',`מינוס מותר עד ${Math.abs(OD_LIM).toLocaleString('en-US')} ₪, בריבית של 12% בשנה`,h,re); return; }
+  if(b.kind==='atm'){ let h=`<div class="grid"><div class="stat"><span>בחשבון</span><b>${money(S.bank)}</b></div><div class="stat"><span>בארנק</span><b>${money(S.cash)}</b></div></div>
+      ${b.fee?`<div class="note warn">כספומט פרטי: עמלה של ${b.fee} ₪ על כל משיכה. בכספומט של הבנק זה חינם.</div>`:'<div class="note">משיכה בלי עמלה.</div>'}<h3>כמה למשוך</h3><div class="grid">`;
+    [100,200,500,1000].forEach(a=>h+=`<button class="btn" data-a="atm:${a}:${b.fee}">${a.toLocaleString('en-US')} ₪</button>`);
+    sheet(b.name,'פתוח 24 שעות',h+'</div>',re); return; }
+  if(b.kind==='sport'){ sportSheet(b); return; }
+  if(b.id==='hotel'){ hotelSheet(); return; }
+  if(b.id==='play'){ sheet('גן שעשועים','בפארק העירוני, בחינם',
+    `<div class="item"><div class="t"><b>שעה של משחק</b><small>${kidsWith().length?'הילדים איתך, יהיה כיף':'בלי הילדים זה פחות שמח. אפשר לקחת אותם מהבית.'}</small></div><button class="btn" data-a="play" ${S.played?'disabled':''}>${S.played?'שיחקנו היום':'לשחק'}</button></div>
+     <div class="item"><div class="t"><b>קפיצה בחבל</b><small>${kidsWith().length?'משחק קצב: קופצים רגע לפני שהחבל מגיע.':'הילדים לא איתך.'}</small></div><button class="btn" data-a="game:rope" ${S.games.rope||!kidsWith().length?'disabled':''}>${S.games.rope?'קפצנו היום':'לקפוץ'}</button></div>
+     ${nbrHere()?'<div class="note">מאיה ועומר ממשפחת כהן כאן, ורוצים לשחק יחד.</div>':''}
+     <div class="note">לא כל כיף עולה כסף. בילוי בפארק מעלה את השמחה במשפחה בלי להוציא שקל.</div>`,re); return; }
+  if(b.id==='city'){ sheet('עירייה ובורסה','ייפתח בשלב 2',`<div class="note">כאן ייפתחו בשלב הבא: קניית מניות, קרקעות ודירות, תשלומי מיסים ודוחות שנתיים.</div>`,re); return; }
+  let h='';
+  if(SHOPS[b.id]&&part!=='work') h+= open?shopHTML(b.id):'<div class="note warn">סגור עכשיו. פתוח בין 7:00 ל-21:00.</div>';
+  if(part!=='shop')h+=workHTML(b);
+  if(!h)h='<div class="note">אין כאן מה לעשות כרגע.</div>';
+  sheet(b.name,({super:'אוכל ומוצרים לבית',market:'פירות וירקות טריים, מזומן בלבד',mall:'בגדים, נעליים וצעצועים',rest:'אוכל טוב ואווירה',hosp:'קופת חולים וביטוחים ייפתחו בשלב 2',tech:'חברת תוכנה',logi:'משאיות ומחסנים'})[b.id]||'',h,re);
+}
+
+/* ============ actions ============ */
+const ACT={
+  mode(m){ S.payMode=m; refresh(); },
+  buy(shop,key){  const sh=SHOPS[shop],it=sh.items.find(i=>i[0]===key),[k,n,d,p,e]=it; const mode=sh.cashOnly?'cash':S.payMode;
+    if(e.food&&S.food+e.food>7){ toast('המקרר מלא. אין מקום לעוד אוכל.'); return; }
+    if(mode==='cash'){ if(S.cash<p){ toast('אין מספיק מזומן בארנק. אפשר למשוך בכספומט.','bad'); return; } S.cash-=p; spend(p); }
+    else { if(S.credit+p>CREDIT_LIM){ toast('הגעתם למסגרת האשראי. החיוב יורד ביום ג׳.','bad'); return; } S.credit+=p; }
+    if(e.food)S.food+=e.food; let hp=e.happy||0; if(e.kids&&!kidsWith().length)hp=0; if(e.kidsBonus&&kidsWith().length)hp+=e.kidsBonus; if(hp){happy(hp);S.bought[k]=1;}
+    if(e.ate)S.ateOut=true; if(e.food&&shop==='super')FX.carry=true; sfx.register(); toast(`${n}: שולם ${p.toLocaleString('en-US')} ₪ ${mode==='cash'?'במזומן':'באשראי'}`);
+    if(shop==='market')mission('market'); if(mode==='cash'&&e.food)did('cash'); if(shop==='super'&&mode==='credit')mission('card');
+    if(advance(e.time||20))refresh(); },
+  atm(a,fee){ a=+a;fee=+fee; if(S.bank-a-fee<OD_LIM){ toast('אי אפשר למשוך. הגעתם לגבול המינוס.','bad'); return; }
+    S.bank-=a+fee; S.cash+=a; tx('משיכה מכספומט',-a); S.out-=a; if(fee)tx('עמלת כספומט פרטי',-fee); sfx.atm(); setTimeout(sfx.coin,350); toast(`נמשכו ${a.toLocaleString('en-US')} ₪`+(fee?`, עמלה ${fee} ₪`:'')); mission('atm'); if(advance(5))refresh(); },
+  dep(a){ a=a==='all'?S.cash:+a; S.cash-=a; S.bank+=a; tx('הפקדת מזומן',a); sfx.coin(); if(advance(10))refresh(); },
+  sav(a){ a=+a; S.bank-=a; S.sav+=a; did('save'); tx('העברה לפיקדון',-a); S.out-=a; sfx.coin(); if(S.sav>=1000)mission('save'); if(advance(10))refresh(); },
+  unsav(a){ a=a==='all'?S.sav:+a; S.sav-=a; S.bank+=a; tx('משיכה מהפיקדון',a); sfx.coin(); if(advance(10))refresh(); },
+  drop(inst){ const k=S.kids.find(k=>k.inst===inst); k.place='school'; k.went=true; k.late=S.min>SCHOOL_IN; if(k.late)setTimeout(()=>toast(`${k.name} איחר/ה היום. מחר כדאי להגיע עד 08:30.`,'bad'),1500); if(inst==='school')sfx.bell(); else sfx.ok(); toast(`${k.name} נכנס/ה ${inst==='gan'?'לגן':'לכיתה'}. יום טוב!`,'good'); if(S.kids.every(k=>k.went)){ mission('drop'); did('drop'); } if(!advance(5))return; refresh();
+    if(inst==='school'){ closeSheet(); quiz({title:'שיעור עם '+esc(k.name),sub:'עוזרים לענות על שלוש שאלות. כל תשובה נכונה מקדמת בלימודים.',qs:[qLesson(),qLesson(),qLesson()],done:(sc,t)=>{ k.edu=clamp(k.edu+sc,0,100); toast(`${k.name}: ${sc} תשובות נכונות מתוך ${t}`,sc?'good':''); hud(); save(); }}); } },
+  kids(w){ S.kids.forEach((k,i)=>{ if(w==='with'&&k.place==='home'){k.place='with';kd[i].fx=pl.fx;kd[i].fy=pl.fy;if(room)room.kx[i]=170+i*50;} if(w==='home'&&k.place==='with')k.place='home'; }); refresh(); },
+  rest(){ S.energy=clamp(S.energy+20,0,100); closeSheet(); if(room&&room.id==='home')sit(false); toast('שעה של מנוחה על הספה. האנרגיה עלתה.'); if(advance(60)){ hud(); save(); } },
+  tv(){ S.tv=true; did('tv'); happy(S.dreams.tv?7:4); S.energy=clamp(S.energy+8,0,100); closeSheet(); sit(true); sfx.tv(); toast('שעה מול הטלוויזיה עם המשפחה.','good'); if(advance(60)){ hud(); save(); } },
+  cook(){ sheet('מה מבשלים היום?','בוחרים מנה, ורואים את הבישול ואת הארוחה',Object.entries(DISH).map(([k,d])=>`<div class="item"><div class="t"><b>${d[0]}</b><small>${d[1]}</small></div><button class="btn" data-a="dish:${k}">לבשל</button></div>`).join(''),null); },
+  dish(d){ const D=DISH[d]; S.cooked=true; cnt('cook'); did('cook'); happy(3); closeSheet(); if(!room||room.id!=='home'){ if(advance(40)){ hud(); save(); } return; }
+    const n=1+(partnerHome()?1:0)+S.kids.filter(k=>k.place==='home'||k.place==='with').length; FX.cook={dish:d,t0:performance.now(),eat:0,n}; room.px=room.tx=102; room.act=null;
+    sfx.sizzle(); const iv=setInterval(()=>{ d==='salad'?sfx.step():sfx.sizzle(); },800); toast(`${D[2]}…`);
+    setTimeout(()=>{ clearInterval(iv); if(!FX.cook||!room)return; FX.cook.eat=1; room.px=room.tx=318; sfx.ok(); toast(`בתיאבון! ${D[0]} לכל המשפחה.`,'good'); const nm=setInterval(()=>tone(300+Math.random()*120,.06,{type:'triangle',v:.025}),420); setTimeout(()=>clearInterval(nm),5200); },4800);
+    setTimeout(()=>{ FX.cook=null; if(room){ room.px=room.tx=290; } if(advance(40)){ hud(); save(); } },11000); },
+  closeS(){ closeSheet(); },
+  story(){ S.story=true; happy(3); sfx.tv(); toast('סיפור לפני השינה. הילדים מקשיבים בעיניים עצומות.','good'); if(advance(20))refresh(); },
+  kidsBed(){ S.kids.forEach(k=>k.place='bed'); S.bedMin=S.min; if(S.min<=20.5*60)did('bed'); sfx.sleep(); closeSheet(); toast(`לילה טוב, ${S.kids.map(k=>k.name).join(' ו')}!`,'good'); hud(); save(); },
+  hw(){ const k=S.kids[0]; closeSheet(); quiz({title:'שיעורי בית עם '+esc(k.name),sub:'עוזרים לענות על שלוש שאלות. כל תשובה נכונה מקדמת בלימודים.',qs:[qLesson(),qLesson(),qLesson()],done:(sc,t)=>{ S.hw=true; k.edu=clamp(k.edu+sc,0,100); did('hw'); toast(`שיעורי הבית מוכנים: ${sc} מתוך ${t} נכונות.`,'good'); if(advance(30)){ hud(); save(); } }}); },
+  chars(){ sheet('בוחרים דמויות','גוללים הצידה ולוחצים על דמות',charRows(S.chars,true)+'<button class="btn wide" data-a="closeS">סיימתי</button>',()=>ACT.chars()); },
+  setchar(m,c){ S.chars[+m]=c; refresh(); },
+  sched(){ schedSheet(); },
+  pick(inst){ const i=S.kids.findIndex(k=>k.inst===inst),k=S.kids[i]; k.place='with'; kd[i].fx=pl.fx; kd[i].fy=pl.fy; if(room)room.kx[i]=room.px+30; sfx.ok(); toast(`${k.name} איתך. איך היה היום?`,'good'); if(advance(5))refresh(); },
+  game(k){ if(k==='break'){ playGame(k); return; } closeSheet(); toast(({foot:'הילדים רצים אחרי הכדור…',bask:'זורקים לסל…',rope:'קופצים בחבל…'})[k]); sfx.ok(); playScene(k,5200,()=>playGame(k)); },
+  kidsPark(){ S.kids.forEach(k=>{ if(k.place==='home')k.place='park'; }); S.kidsBack=S.min+120; happy(4); S.friend=clamp((S.friend||0)+(nbrHere()?4:1),0,100); closeSheet(); toast('הילדים יצאו לשחק בפארק לשעתיים. אפשר לנוח בינתיים על הספה.','good'); hud(); save(); },
+  vac(a){ a=+a; S.bank-=a; S.vac=(S.vac||0)+a; tx('הפקדה לקופת חופשה',-a); S.out-=a; did('save'); sfx.coin(); if(advance(5))refresh(); },
+  unvac(){ const a=S.vac||0; S.vac=0; S.bank+=a; tx('משיכה מקופת החופשה',a); sfx.coin(); if(advance(5))refresh(); },
+  book(id,mode){ const p=PKG.find(x=>x[0]===id);
+    if(mode==='inst'){ S.inst.push({a:p[3]*1.04/3,left:3}); }
+    else { const use=Math.min(S.vac||0,p[3]),rest=p[3]-use; if(S.bank-rest<OD_LIM){ toast('אין מספיק כסף. אפשר לחסוך עוד בקופת החופשה.','bad'); return; } S.vac-=use; S.bank-=rest; if(rest)tx('חופשה במלון הים',-rest); S.out+=use; }
+    S.vacN=p[2]; S.vacDone=true; S.ateOut=true; happy(Math.round(p[4]/2)); S.vacBonus=Math.round(p[4]/2); closeSheet(); sfx.ok(); toast('ההזמנה אושרה. חופשה נעימה!','good'); save(); enterRoom('hotel'); },
+  hotelDo(k){ S.vu[k]=1; closeSheet(); if(k==='pool'){ happy(6+(S.vacBonus?4:0)); S.energy=clamp(S.energy+12,0,100); hiss(.9,{f:900,fto:300,v:.05}); setTimeout(()=>hiss(.6,{f:1400,v:.03}),500); toast('שעה וחצי בבריכה. כולם קופצים למים!','good'); if(advance(90)){ hud(); save(); } }
+    else { happy(4); S.ateOut=true; sfx.register(); toast('ארוחת מלון מפנקת לכל המשפחה.','good'); if(advance(45)){ hud(); save(); } } },
+  tips(){ roomTips(room?room.id:'city'); },
+  music(){ S.music=S.music===false; save(); ACT.help(); },
+  play(){ const kw=kidsWith().length; if(kw&&!FX.play&&!room&&window.C3&&C3.ready&&!ACT.play.go){ closeSheet(); toast('הילדים על הנדנדות ועל המגלשה…'); sfx.ok(); playScene('swing',6500,()=>{ ACT.play.go=1; ACT.play(); ACT.play.go=0; }); return; } happy(kw?8:3); S.energy=clamp(S.energy-5,0,100); S.played=true; sfx.ok(); toast(kw?'שעה נהדרת בגן השעשועים':'טיול קצר בפארק'); if(kw)mission('park'); if(advance(60))refresh(); },
+  job(k){ closeSheet(); interview(k); },
+  shiftEnd(){ shiftEnd(); },
+  shift(){ const k=S.p[0].job,j=JOBS[k]; closeSheet();
+    if(WK[k]&&room&&room.id===j.b&&window.C3&&C3.ready){ const tr=!(S.xp[k]>0); mgIntro(WK[k].title,WK[k].intro.concat(tr?WK[k].intro1:WK[k].intro2),()=>{ mgClose(); wkStart(k); }); return; }
+    if(k==='cook'&&room&&room.id==='rest'&&window.C3&&C3.ready){ const tr=!(S.xp.cook>0); mgIntro('משמרת במטבח',['לקוחות נכנסים למסעדה ומתיישבים. לוחצים על <b>השולחן</b> כדי לקחת הזמנה.','מכינים את המנה לפי הסדר: <b>מקרר</b>, <b>קרש חיתוך</b>, ואז <b>כיריים</b>. לסלט אין צורך בכיריים.','כשהמנה מוכנה לוחצים שוב על <b>השולחן</b> כדי להגיש.','לקוח מרוצה משלם ומשאיר <b>טיפ במזומן</b>. לקוח שחיכה יותר מדי קם והולך.',tr?'היום <b>יום חניכה</b> עם מוטי השף: שני לקוחות, בלי לחץ זמן.':'במשמרת חמישה לקוחות. מי שמשרת ארבעה ומעלה מקבל <b>בונוס של 150 ₪</b>.'],()=>{ mgClose(); shiftStart(); }); return; }
+    if(k==='cook'){ mgIntro('משמרת במטבח',['למעלה מופיעה <b>הזמנה</b> עם מרכיבים ממוספרים.','לוחצים על המרכיבים למטה <b>בדיוק לפי הסדר</b>. מרכיב נכון נצבע בירוק.','טעות אחת, והמנה לא נספרת.','במשמרת יש 5 מנות. במשמרת הראשונה אין שעון, אחר כך יש 55 שניות.','4 מנות נכונות ומעלה נותנות <b>בונוס של 150 ₪</b>.'],()=>{ sfx.sizzle(); cookGame(finishShift); }); return; }
+    if(k==='cashier'){ mgIntro('משמרת בקופה',['כל לקוח משלם בשטר אחד.','מחשבים: <b>השטר פחות מחיר הקנייה</b>, ולוחצים על העודף הנכון.','במשמרת יש 6 לקוחות, בלי שעון.','5 תשובות נכונות ומעלה נותנות <b>בונוס של 150 ₪</b>.'],()=>quiz({title:'משמרת בקופה',sub:(S.xp[k]>0?'':'יום הדרכה: ')+'מחזירים לכל לקוח עודף מדויק.',qs:Array.from({length:6},qCashier),done:finishShift})); return; }
+    if(k==='teacher'){ mgIntro('בודקים מחברות',['בכל מחברת תלמיד פתר תרגיל כפל.','בודקים את החשבון ולוחצים <b>נכון</b> או <b>לא נכון</b>.','במשמרת יש 6 מחברות, בלי שעון.','5 תשובות נכונות ומעלה נותנות <b>בונוס של 150 ₪</b>.'],()=>quiz({title:'בודקים מחברות',sub:(S.xp[k]>0?'':'יום הדרכה: ')+'מסמנים אם התלמיד צדק או טעה.',qs:Array.from({length:6},qTeacher),done:finishShift})); return; }
+    paused=true; $('#work').style.display='grid'; $('#workT').textContent='במשמרת: '+j.t; $('#workS').textContent='8 שעות עוברות… משחקון למקצוע הזה יגיע בצעד הבא';
+    setTimeout(()=>{ $('#work').style.display='none'; paused=false; finishShift(0,0); },1700); },
+  map(){ if(room){ toast('קודם יוצאים מהבניין דרך הדלת'); return; } mapMode=!mapMode; hud(); },
+  sleep(){ closeSheet(); sfx.sleep(); const inRoom=room&&(room.id==='home'||room.id==='hotel'); if(inRoom){ clearTimeout(sit.t); FX.tv=false; FX.pose={x:4.2,y:1.25,z:-1.3,lie:1}; room.px=290; room.tx=290; } setTimeout(()=>fade(()=>{ FX.pose=null; endDay(false); }),inRoom?1500:0); },
+  missions(){ const mk=(done,t)=>`<div class="mis ${done?'done':''}"><i>${done?'✓':''}</i><span>${t}</span></div>`, tut=MISSIONS.filter(m=>!S.mis[m[0]]);
+    sheet('משימות',`⭐ ${S.stars||0} כוכבים · חברות עם השכנים ${S.friend||0}%`,
+     `<h3>משימות היום</h3>${S.daily.map(k=>mk(S.today[k],DAILY[k])).join('')}<div class="note">כל משימה נותנת כוכב ומעלה את השמחה. שלוש ביום אחד נותנות שני כוכבים נוספים.</div>
+      <h3>יעדים גדולים</h3>${mk(S.bank>=0,'לסיים את החודש בפלוס (3 כוכבים ביום א׳)')}${mk(S.sav>=3000,'קרן חירום של 3,000 ₪ בפיקדון')}${mk(S.vacDone,'חופשה משפחתית ראשונה במלון הים')}${mk((S.friend||0)>=50,'חברות טובה עם משפחת כהן (50%)')}${mk(S.kids.every(k=>k.edu>=80),'שני הילדים עם 80% בלימודים')}
+      <h3>לומדים את המשחק${tut.length?'':' · הושלם'}</h3>${MISSIONS.map(([id,t])=>mk(S.mis[id],t)).join('')}`,()=>ACT.missions()); },
+  family(){ const row=(p,i)=>{ const j=JOBS[p.job]; return `<div class="item"><div class="t"><b>${esc(p.name)}${i?'':' (את/ה)'}</b><small>${j.t} · ברוטו ${money(j.g)} · עבד/ה ${S.worked[i]} מתוך 5 ימים החודש</small></div></div>`; };
+    sheet('משפחת '+S.fam,`חודש ${month()}, יום ${DAYS[dom()]}`,
+     `<h3>הורים</h3>${S.p.map(row).join('')}
+      <h3>ילדים</h3>${S.kids.map(k=>`<div class="item"><div class="t"><b>${esc(k.name)}, ${k.age}</b><small>${k.inst==='gan'?'גן ילדים':'בית ספר'} · התקדמות בלימודים ${k.edu}%</small><div class="meter"><u style="width:${k.edu}%"></u></div></div></div>`).join('')}
+      <button class="btn sec wide" data-a="chars">להחליף דמויות</button>
+      <h3>שמחה במשפחה</h3><div class="meter"><u style="width:${S.happy}%"></u></div>
+      <div class="note">${esc(S.p[1].name)} יוצא/ת לעבודה לבד בכל יום חול ואוסף/ת את הילדים ב-16:00. בשלב הבא גם הילדים יגדלו ויוכלו לעבוד בעבודות נוער.</div>`,()=>ACT.family()); },
+  account(){ const net=S.bank+S.cash+S.sav-S.credit;
+    sheet('החשבון שלי','אפליקציית הבנק',
+     `<div class="grid"><div class="stat"><span>עובר ושב</span><b>${money(S.bank)}</b></div><div class="stat"><span>פיקדון</span><b>${money(S.sav)}</b></div><div class="stat"><span>חוב באשראי</span><b>${money(S.credit)}</b></div><div class="stat"><span>שווי נקי</span><b>${money(net)}</b></div></div>
+      <h3>לוח תשלומים קבוע</h3>
+      <div class="kv"><span>יום א׳: משכורות נכנסות, שכר דירה יורד</span>${money(-RENT)}</div>
+      <div class="kv"><span>יום ג׳: חיוב כרטיס האשראי</span>${money(-S.credit)}</div>
+      <div class="kv"><span>יום ה׳: חשבונות הבית</span>${money(-BILLS.reduce((a,b)=>a+b[1],0))}</div>
+      <div class="kv"><span>הוצאות החודש עד עכשיו</span>${money(S.out)}</div>
+      ${S.slips?'<button class="btn sec wide" data-a="payslip">תלוש השכר האחרון</button>':''}
+      <h3>תנועות אחרונות</h3>${S.tx.length?S.tx.slice(0,14).map(t=>`<div class="kv"><span>${t.t} <small style="color:var(--muted)">· יום ${t.d+1}</small></span>${money(t.a)}</div>`).join(''):'<div class="note">עדיין אין תנועות בחשבון. משיכה בכספומט או משכורת יופיעו כאן.</div>'}`,()=>ACT.account()); },
+  payslip(){ const s=S.slips[0],o=S.slips[1]; mission('salary');
+    sheet('תלוש שכר',`${S.p[0].name} · ${JOBS[S.p[0].job].t}`,
+     `<div class="kv"><span>שכר ברוטו (${s.days} ימי עבודה מתוך 5)</span>${money(s.g)}</div>
+      ${s.bonus?`<div class="kv"><span>מתוכו בונוסים על משמרות מצוינות</span>${money(s.bonus)}</div>`:''}
+      <div class="kv"><span>מס הכנסה</span>${money(-s.tax)}</div>
+      <div class="kv"><span>ביטוח לאומי ומס בריאות</span>${money(-s.bl)}</div>
+      <div class="kv"><span>הפרשה לפנסיה (6%)</span>${money(-s.pen)}</div>
+      <div class="kv tot"><span>נטו לבנק</span>${money(s.net)}</div>
+      <div class="note">מתוך כל 100 ₪ ברוטו נשארו לך ${s.g?Math.round(s.net/s.g*100):0} ₪. הפנסיה היא חיסכון שלך לעתיד, והמיסים מממנים בריאות, חינוך וביטחון. החישוב במשחק מפושט.</div>
+      <h3>${esc(S.p[1].name)}</h3><div class="kv"><span>ברוטו</span>${money(o.g)}</div><div class="kv tot"><span>נטו לבנק</span>${money(o.net)}</div>`,null); },
+  help(){ sheet('איך משחקים','כל שבוע במשחק הוא חודש בחיים',
+     `<button class="btn wide" data-a="tips" style="margin-top:0">מה עושים במקום שבו אני נמצא/ת</button>
+      <h3>תנועה</h3><ul class="lines">
+      <li><b>הולכים</b> בלחיצה על בניין, שלט או מדרכה. כפתור <b>מפה</b> מראה את כל העיר.</li>
+      <li><b>נכנסים</b> לבניין כשמגיעים לדלת. בפנים לוחצים על רהיט או על השלט שמעליו.</li></ul>
+      <h3>בבית</h3><ul class="lines">
+      <li><b>מקרר:</b> לחיצה פותחת אותו. אפשר לבשל ארוחה.</li>
+      <li><b>ספה:</b> מתיישבים, נחים או מדליקים טלוויזיה.</li>
+      <li><b>מיטות הילדים:</b> סיפור לפני השינה, ולילה טוב עד 20:30.</li>
+      <li><b>המיטה שלך:</b> הולכים לישון, והיום נגמר.</li>
+      <li><b>שטיח:</b> לוקחים את הילדים או משאירים אותם בבית.</li></ul>
+      <h3>סדר היום</h3><ul class="lines">
+      <li><b>בבוקר</b> מביאים את הילדים לבית הספר ולגן, ואז הולכים לעבודה עד 10:30.</li>
+      <li><b>בעבודה</b> לוחצים על עמדת העבודה ואז על "להתחיל משמרת". לפני כל משמרת מופיעות הוראות.</li>
+      <li><b>אחר הצהריים</b> קונים אוכל, מבלים בפארק, מסדרים בבנק.</li></ul>
+      <h3>כסף</h3><ul class="lines">
+      <li><b>משכורת</b> נכנסת לבנק ביום א׳, אחרי מיסים.</li>
+      <li><b>מזומן</b> מושכים בכספומט. <b>אשראי</b> מצטבר ויורד מהחשבון ביום ג׳.</li>
+      <li><b>שכר דירה</b> יורד ביום א׳, <b>חשבונות</b> ביום ה׳. מינוס עולה ריבית.</li></ul>
+      <div class="item"><div class="t"><b>מוזיקת רקע</b><small>${S.music===false?'כבויה':'פועלת'}. כפתור "צליל" למעלה משתיק הכול.</small></div><button class="btn sec" data-a="music">${S.music===false?'להפעיל':'לכבות'}</button></div>
+      <div class="note">המשחק נשמר אוטומטית במכשיר הזה.</div>
+      <button class="btn sec wide" data-a="reset">להתחיל משחק חדש</button>`,null); },
+  reset(){ sheet('משחק חדש','המשפחה הנוכחית תימחק','<div class="note warn">ההתקדמות של המשחק הנוכחי תימחק ואי אפשר יהיה לשחזר אותה.</div><button class="btn wide" data-a="reset2">למחוק ולהתחיל מחדש</button>',null); },
+  reset2(){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); },
+  ok(){ lockSheet=false; closeSheet(); if(S.slips&&S.showSlip){ S.showSlip=false; ACT.payslip(); } else if(room&&!S.seen[room.id]){ S.seen[room.id]=1; save(); roomTips(room.id); } }
+};
+/* ============ התקדמות: רמות, חלומות, אלבום מדבקות, חנות כוכבים, כלב ============ */
+const LV=['מתחילים','מסתדרים','מאורגנים','אחראים','חסכנים','מקצוענים','מנוסים','משפחה לדוגמה','אלופי החיים'];
+const UNLOCK={2:'נפתחה חנות הכוכבים: מעצבים את הבית בכוכבים שצברתם.',3:'אפשר לאמץ כלב למשפחה.',4:'נפתחו חלומות גדולים: מחשב לילדים ומכונית משפחתית.'};
+const lvNeed=n=>60*n*(n+1), lvOf=x=>{ let n=1; while(n<LV.length&&x>=lvNeed(n))n++; return n; }, lvNow=()=>lvOf(S.lxp||0);
+const cnt=(k,n)=>{ S.cnt[k]=(S.cnt[k]||0)+(n||1); };
+function hudLv(){ const el=$('#lvl'); if(!el||!S||S.lxp==null)return; const n=lvNow(),a=n>1?lvNeed(n-1):0,b=lvNeed(n),pc=n>=LV.length?100:clamp((S.lxp-a)/(b-a)*100,0,100),dk=S.dream&&DREAMS[S.dream];
+  el.innerHTML=`<span class="n">${n}</span><span class="t">${LV[n-1]}${dk?` · ${dk[0]} ${Math.min(100,Math.round(S.jar/dk[1]*100))}%`:''}<i><u style="width:${pc}%"></u></i></span><span class="s">⭐ ${S.stars||0}</span><span id="xpPop"></span>`; }
+function gain(n){ if(!S||S.lxp==null)return; const a=lvNow(); S.lxp+=n; const b=lvNow(); hudLv(); const el=$('#lvl'),pp=$('#xpPop'); if(pp){ pp.textContent='+'+n; pp.classList.add('on'); } el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  if(b>a){ S.stars=(S.stars||0)+2; setTimeout(()=>celebrate('עליתם רמה','רמה '+b,LV[b-1],(UNLOCK[b]||'ממשיכים לצבור ניסיון.')+' קיבלתם 2 כוכבים.'),1500); } }
+let celQ=[],celOn=false;
+function celebrate(k,t,s,n){ celQ.push([k,t,s,n]); if(!celOn)celNext(); }
+function celNext(){ const c=celQ.shift(); if(!c){ celOn=false; $('#cele').style.display='none'; return; } celOn=true; $('#celK').textContent=c[0]; $('#celT').textContent=c[1]; $('#celS').textContent=c[2]||''; $('#celN').textContent=c[3]||''; $('#cele').style.display='grid'; sfx.fanfare(); confetti(); hudLv(); }
+$('#cele').addEventListener('click',()=>{ sfx.tap(); celNext(); });
+function confetti(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return; const c=$('#fxc'),g=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,col=['#f08a24','#0e8f73','#e2574c','#3f88c5','#f2c14e','#8e6bbf'];
+  const ps=Array.from({length:110},(_,i)=>({x:w/2+(Math.random()-.5)*w*.5,y:h*.42,vx:(Math.random()-.5)*9,vy:-5-Math.random()*9,r:4+Math.random()*5,c:col[i%6],a:Math.random()*6,va:(Math.random()-.5)*.4})); c.style.display='block'; let t0=performance.now();
+  (function step(now){ const t=(now-t0)/1000; g.clearRect(0,0,w,h); ps.forEach(p=>{ p.vy+=.28; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; g.save(); g.translate(p.x,p.y); g.rotate(p.a); g.globalAlpha=Math.max(0,1-t/2.6); g.fillStyle=p.c; g.fillRect(-p.r,-p.r/2,p.r*2,p.r); g.restore(); }); if(t<2.6)requestAnimationFrame(step); else c.style.display='none'; })(t0); }
+const DREAMS={bikes:['אופניים לילדים',1200,1,'זוג אופניים מחכה ליד מיטות הילדים. כל בוקר המשפחה מתחילה שמחה יותר.'],tv:['טלוויזיה גדולה',2500,1,'מסך גדול בסלון. ערב מול הטלוויזיה משמח הרבה יותר.'],pc:['מחשב לילדים',3500,4,'פינת מחשב בבית. הילדים מתקדמים בלימודים קצת בכל יום.'],car:['מכונית משפחתית',18000,4,'מכונית חונה ליד הבית. מגיעים לכל מקום מהר יותר ומתעייפים פחות.']};
+const DECO={plant:['עציץ גדול',3],pic:['תמונה מעל הטלוויזיה',3],rug:['שטיח לסלון',4],shelf:['מדף ספרים',5],chair:['כורסה',6],cab:['שידה מעוצבת',6]};
+const WALLS={sky:['קירות בתכלת',2,'#62adf2'],mint:['קירות במנטה',2,'#66cf8e'],peach:['קירות באפרסק',2,'#ff9460'],lilac:['קירות בלילך',2,'#a884f0']};
+const DOGS=['לאקי','שוקו','בל','רקסי'];
+const ACH=[['job1','👔','משמרת ראשונה','לסיים יום עבודה',()=>(S.cnt.shift||0)>=1],['job10','💼','עובד מסור','10 משמרות',()=>(S.cnt.shift||0)>=10],['bonus','🏅','משמרת מצוינת','לקבל בונוס בעבודה',()=>Object.values(S.xp||{}).some(v=>v>0)],['jobs3','🧰','רב מקצועי','להצליח ב-3 מקצועות',()=>Object.keys(S.xp||{}).length>=3],
+  ['sav1','🐖','חיסכון ראשון','לפתוח פיקדון',()=>S.sav>0],['sav3k','🛟','קרן חירום','3,000 ₪ בפיקדון',()=>S.sav>=3000],['sav10k','🏦','חוסך רציני','10,000 ₪ בפיקדון',()=>S.sav>=10000],['plus','📈','חודש בפלוס','לסיים חודש בלי מינוס',()=>(S.cnt.plus||0)>=1],
+  ['cook1','🍲','ארוחה ביתית','לבשל למשפחה',()=>(S.cnt.cook||0)>=1],['cook7','👨‍🍳','שף הבית','7 ארוחות ביתיות',()=>(S.cnt.cook||0)>=7],['bed3','🌙','לילה טוב','3 לילות של שינה בזמן',()=>(S.cnt.bed||0)>=3],['edu80','🎓','תלמידים מצטיינים','שני הילדים עם 80%',()=>S.kids.every(k=>k.edu>=80)],
+  ['full1','✅','יום מלא','כל משימות היום',()=>(S.cnt.full||0)>=1],['str3','🔥','רצף של 3','3 ימים מלאים ברצף',()=>(S.streak||0)>=3],['str7','⚡','שבוע מושלם','7 ימים מלאים ברצף',()=>(S.streak||0)>=7],['fr50','🤝','שכנים טובים','50% חברות עם משפחת כהן',()=>(S.friend||0)>=50],
+  ['vac','🏖️','חופשה משפחתית','לנפוש במלון הים',()=>!!S.vacDone],['dream1','🌟','חלום ראשון','להגשים חלום משפחתי',()=>Object.keys(S.dreams).length>=1],['car','🚗','על גלגלים','מכונית משפחתית',()=>!!S.dreams.car],['deco3','🛋️','בית מעוצב','3 פריטים מחנות הכוכבים',()=>Object.keys(S.deco).length>=3],
+  ['pet','🐶','חבר חדש','לאמץ כלב',()=>!!S.pet],['lv5','🏆','רמה 5','להגיע לרמה 5',()=>lvNow()>=5],['day28','📅','חודש שלם','28 ימים במשחק',()=>S.day>=28]];
+function checkAch(){ if(!S||!S.ach||!S.cnt||!S.dreams)return; let q=0; ACH.forEach(a=>{ if(S.ach[a[0]])return; let ok=false; try{ ok=a[4](); }catch(e){} if(!ok)return; S.ach[a[0]]=S.day+1; S.lxp+=30; const i=q++; setTimeout(()=>{ sfx.ok(); toast(`מדבקה חדשה באלבום: ${a[2]} ${a[1]}`,'good'); hudLv(); },800+i*1100); }); }
+Object.assign(ACT,{
+  progress(){ const n=lvNow(),a=n>1?lvNeed(n-1):0,b=lvNeed(n),max=n>=LV.length,got=ACH.filter(x=>S.ach[x[0]]).length,nx=Object.keys(UNLOCK).map(Number).find(k=>k>n),dk=S.dream,D=dk&&DREAMS[dk];
+    const dreamHtml=D?`<div class="item"><div class="t"><b>${D[0]}</b><small>${D[3]}</small></div></div><div class="prog or"><u style="width:${Math.min(100,S.jar/D[1]*100)}%"></u></div><div class="kv"><span>בקופת החלום</span><span>${money(S.jar)} מתוך ${money(D[1])}</span></div>
+       ${S.jar>=D[1]?`<button class="btn wide" data-a="fulfil">להגשים את החלום</button>`:`<div class="grid"><button class="btn sec" data-a="jar:100" ${S.bank<100?'disabled':''}>להפקיד 100 ₪</button><button class="btn sec" data-a="jar:500" ${S.bank<500?'disabled':''}>להפקיד 500 ₪</button></div>`}
+       <button class="btn sec wide" style="margin-block-start:8px" data-a="dream:">לבחור חלום אחר</button>`
+      :Object.entries(DREAMS).filter(([k])=>!S.dreams[k]).map(([k,d])=>`<div class="item"><div class="t"><b>${d[0]} · ${money(d[1])}</b><small>${n<d[2]?'נפתח ברמה '+d[2]:d[3]}</small></div><button class="btn" data-a="dream:${k}" ${n<d[2]?'disabled':''}>לבחור</button></div>`).join('')||'<div class="note">הגשמתם את כל החלומות. כל הכבוד!</div>';
+    sheet('ההתקדמות שלנו',`משפחת ${S.fam} · יום ${S.day+1} במשחק`,`<div class="grid"><div class="stat"><span>רמה</span><b>${n} · ${LV[n-1]}</b></div><div class="stat"><span>כוכבים</span><b>⭐ ${S.stars||0}</b></div></div>
+     <div class="prog or"><u style="width:${max?100:(S.lxp-a)/(b-a)*100}%"></u></div><div class="note">${max?'הגעתם לרמה הגבוהה ביותר.':`עוד ${b-S.lxp} נקודות ניסיון לרמה ${n+1}.`}${nx?` ברמה ${nx}: ${UNLOCK[nx]}`:''}</div>
+     <h3>${D?'החלום שלנו':'בוחרים חלום משפחתי'}</h3>${D||!Object.keys(DREAMS).some(k=>!S.dreams[k])?'':'<div class="note">בוחרים חלום, מפקידים לקופה קצת בכל פעם, וכשהיא מתמלאת מגשימים אותו. כך חוסכים למטרה גם בחיים האמיתיים.</div>'}${dreamHtml}
+     ${Object.keys(S.dreams).length?`<h3>חלומות שהגשמנו</h3><div class="note">${Object.keys(S.dreams).map(k=>DREAMS[k][0]).join(' · ')}</div>`:''}
+     <h3>עוד</h3><div class="item"><div class="t"><b>אלבום המדבקות</b><small>${got} מתוך ${ACH.length} מדבקות</small></div><button class="btn sec" data-a="album">לפתוח</button></div>
+     <div class="item"><div class="t"><b>חנות הכוכבים</b><small>${n<2?'נפתחת ברמה 2':'מעצבים את הבית בכוכבים'}</small></div><button class="btn sec" data-a="starshop" ${n<2?'disabled':''}>לפתוח</button></div>
+     <div class="item"><div class="t"><b>${S.pet?esc(S.pet.name)+' הכלב':'כלב למשפחה'}</b><small>${S.pet?'מחכה לכם בבית':n<3?'נפתח ברמה 3':'אימוץ מעמותה: 400 ₪, ועוד 150 ₪ בחודש לאוכל וטיפול'}</small></div>${S.pet?'':`<button class="btn sec" data-a="petSheet" ${n<3?'disabled':''}>לאמץ</button>`}</div>
+     <h3>איך צוברים ניסיון</h3><div class="note">משימות היום, משמרות בעבודה, שינה בזמן לילדים, חודש בפלוס ומדבקות חדשות. כל רמה פותחת משהו חדש.</div>`,()=>ACT.progress()); },
+  dream(k){ S.dream=k||null; sfx.tap(); refresh(); },
+  jar(a){ a=+a; if(S.bank<a)return; S.bank-=a; S.jar+=a; tx('הפקדה לקופת החלום',-a); S.out-=a; sfx.coin(); refresh(); },
+  fulfil(){ const k=S.dream,D=DREAMS[k]; if(!D||S.jar<D[1])return; S.jar-=D[1]; spend(D[1]); S.dreams[k]=1; S.dream=null; happy(10); closeSheet(); gain(120); celebrate('חלום הוגשם',D[0],'כל המשפחה חוגגת',D[3]); save(); hud(); },
+  album(){ sheet('אלבום המדבקות',`${ACH.filter(x=>S.ach[x[0]]).length} מתוך ${ACH.length}`,`<div class="alb">${ACH.map(a=>`<div class="stk ${S.ach[a[0]]?'':'no'}"><i>${S.ach[a[0]]?a[1]:'?'}</i><b>${a[2]}</b><small>${a[3]}</small></div>`).join('')}</div><button class="btn sec wide" style="margin-block-start:14px" data-a="progress">חזרה</button>`,()=>ACT.album()); },
+  starshop(){ const st=S.stars||0; sheet('חנות הכוכבים',`⭐ ${st} כוכבים`,`<div class="note">כוכבים מקבלים על משימות היום, על עלייה ברמה ועל חודש בפלוס. מה שקונים כאן מופיע בבית.</div><h3>רהיטים וקישוטים</h3>
+     ${Object.entries(DECO).map(([k,d])=>`<div class="item"><div class="t"><b>${d[0]}</b><small>${S.deco[k]?'כבר בבית':'⭐ '+d[1]}</small></div>${S.deco[k]?'':`<button class="btn" data-a="deco:${k}" ${st<d[1]?'disabled':''}>לקנות</button>`}</div>`).join('')}
+     <h3>צבע הקירות</h3><div class="item"><div class="t"><b>קרם (המקורי)</b></div><button class="btn sec" data-a="wall:" ${S.wall?'':'disabled'}>${S.wall?'לצבוע':'נבחר'}</button></div>
+     ${Object.entries(WALLS).map(([k,d])=>`<div class="item"><div class="t"><b>${d[0]}</b><small>${S.walls[k]?'כבר שלכם':'⭐ '+d[1]}</small></div><button class="btn ${S.walls[k]?'sec':''}" data-a="wall:${k}" ${S.wall===k||(!S.walls[k]&&st<d[1])?'disabled':''}>${S.wall===k?'נבחר':S.walls[k]?'לצבוע':'לקנות'}</button></div>`).join('')}
+     <button class="btn sec wide" style="margin-block-start:14px" data-a="progress">חזרה</button>`,()=>ACT.starshop()); },
+  deco(k){ const d=DECO[k]; if(!d||S.deco[k]||(S.stars||0)<d[1])return; S.stars-=d[1]; S.deco[k]=1; sfx.coin(); toast(d[0]+' מחכה לכם בבית.','good'); refresh(); },
+  wall(k){ if(k&&!S.walls[k]){ const d=WALLS[k]; if((S.stars||0)<d[1])return; S.stars-=d[1]; S.walls[k]=1; } S.wall=k||''; sfx.coin(); if(window.C3&&C3.rebuild)C3.rebuild('home'); toast('הקירות בבית נצבעו מחדש.','good'); refresh(); },
+  petSheet(){ sheet('מאמצים כלב','עמותת בעלי החיים של העיר',`<div class="note">כלב הוא חבר למשפחה, וגם אחריות: דמי אימוץ וחיסונים 400 ₪, ובכל חודש 150 ₪ לאוכל וטיפול, שיורדים עם החשבונות.</div><h3>בוחרים שם</h3><div class="grid">${DOGS.map(n=>`<button class="btn sec" data-a="adopt:${n}" ${S.bank<400?'disabled':''}>${n}</button>`).join('')}</div>${S.bank<400?'<div class="note warn">אין מספיק כסף בחשבון הבנק.</div>':''}`,()=>ACT.petSheet()); },
+  adopt(n){ if(S.pet||S.bank<400||lvNow()<3)return; S.bank-=400; tx('אימוץ כלב וחיסונים',-400); S.pet={name:n}; happy(8); closeSheet(); sfx.bark(); gain(40); celebrate('חבר חדש למשפחה',n,'הכלב מחכה לכם בבית','לוחצים עליו בבית כדי לשחק איתו.'); save(); hud(); },
+  petPlay(){ closeSheet(); if(S.vu.pet){ toast(S.pet.name+' כבר שיחק היום, והוא עייף ומרוצה.'); return; } S.vu.pet=1; happy(4); FX.pet=2.4; sfx.bark(); setTimeout(sfx.bark,500); toast('שיחקתם עם '+S.pet.name+'. כולם שמחים.','good'); gain(5); if(advance(15)){ hud(); save(); } }
+});
+ROOMS.home.spots.push({label:()=>S.pet?S.pet.name:null,box:[262,452,44,56],pk:[2.3,.9,.9],act:()=>sheet(S.pet.name,'הכלב של המשפחה',`<div class="item"><div class="t"><b>לשחק עם ${esc(S.pet.name)}</b><small>רבע שעה של משחק משמחת את כולם. פעם ביום.</small></div><button class="btn" data-a="petPlay" ${S.vu.pet?'disabled':''}>${S.vu.pet?'שיחקנו היום':'לשחק'}</button></div><div class="note">האוכל והטיפול עולים 150 ₪ בחודש.</div>`,null)});
+document.addEventListener('click',e=>{ const el=e.target.closest('[data-a]'); if(!el||el.disabled||!S)return; const [a,...r]=el.dataset.a.split(':'); if(ACT[a]){ sfx.tap(); ACT[a](...r); } });
+
+/* ============ day cycle ============ */
+function direct(desc,a,lines){ S.bank-=a; tx(desc,-a); lines.push(`${desc}: ${a.toLocaleString('en-US')} ₪ ירדו מהחשבון`); }
+function endDay(forced){
+  const L=[]; const dn=(S.daily||[]).filter(k=>S.today&&S.today[k]).length, full=dn>0&&dn===(S.daily||[]).length, rate=1+(dn>=2?1:0)+(full?1:0);
+  S.streak=full?(S.streak||0)+1:0; if(full)cnt('full'); if(S.streak&&S.streak%3===0){ S.stars=(S.stars||0)+2; L.push(`${S.streak} ימים רצופים עם כל המשימות: 2 כוכבים נוספים ⭐⭐`); }
+  if(S.dreams.bikes||S.dreams.tv)happy((S.dreams.bikes?1:0)+(S.dreams.tv?1:0)); if(S.dreams.pc)S.kids.forEach(k=>k.edu=clamp(k.edu+1,0,100)); if(S.pet)happy(1);
+  if(S.ateOut){} else if(S.food>=1)S.food--; else { happy(-15); L.push('המקרר היה ריק אתמול בערב. המשפחה הלכה לישון רעבה ועצובה.'); }
+  happy(-3);
+  if(S.bank<0){ const i=-S.bank*.12/84; S.bank-=i; tx('ריבית על מינוס',-i); happy(-2); L.push(`החשבון במינוס. ריבית של ${i.toFixed(1)} ₪ ירדה הלילה.`); }
+  if(S.sav>0){ const i=S.sav*.04/84; S.sav+=i; if(i>=.5)L.push(`הפיקדון הרוויח ${i.toFixed(1)} ₪ ריבית.`); }
+  if(workday()){ S.worked[1]++; if(!S.workedToday)L.push('לא עבדת אתמול. יום העבודה הזה לא ישולם במשכורת.');
+    S.kids.forEach(k=>{ if(k.went)k.edu=clamp(k.edu+(k.late?1:2),0,100); else { k.edu=clamp(k.edu-4,0,100); L.push(`${k.name} לא הגיע/ה ${k.inst==='gan'?'לגן':'לבית הספר'} אתמול.`); } }); }
+  { const bm=S.bedMin||S.min; if(!S.vacN){ if(bm<=20.5*60){ happy(2); S.kids.forEach(k=>k.edu=clamp(k.edu+1,0,100)); L.push('הילדים הלכו לישון בזמן וקמו רעננים.'); cnt('bed'); gain(10); } else if(bm>21.5*60){ happy(-2); L.push('הילדים הלכו לישון מאוחר, והם עייפים הבוקר.'); } } }
+  S.day++; S.min=390; S.energy=forced?65:100; S.workedToday=false; S.ateOut=false; S.played=false; S.bought={}; S.tv=false; S.cooked=false; S.games={}; S.vu={}; S.kidsBack=0; S.bedMin=0; S.story=false; S.hw=false;
+  const d=dom(); S.showSlip=false; pickDaily();
+  if(d===0){ if(S.bank>=0){ S.stars=(S.stars||0)+3; cnt('plus'); gain(50); L.push('סיימתם את החודש בפלוס: 3 כוכבים ⭐'); } S.slips=[0,1].map(i=>{ const days=Math.min(5,S.worked[i]),bn=i?0:S.bonus,rz=i?0:raise(S.p[0].job),s=slip(JOBS[S.p[i].job].g*(1+rz)*days/5+bn); s.days=days; s.bonus=bn; S.bank+=s.net; tx('משכורת '+S.p[i].name,s.net); L.push(`משכורת של ${S.p[i].name}: ${Math.round(s.net).toLocaleString('en-US')} ₪ נטו נכנסו לבנק`); return s; });
+    S.worked=[0,0]; S.bonus=0; S.showSlip=true; S.lastOut=S.out; L.push(`בחודש שעבר הוצאתם ${Math.round(S.out).toLocaleString('en-US')} ₪ בסך הכול.`); S.out=0; direct('שכר דירה',RENT,L); }
+  if(d===2&&S.credit>0){ const c=S.credit; S.credit=0; S.bank-=c; S.tx.unshift({d:S.day,t:'חיוב כרטיס אשראי',a:-c}); S.out+=c; L.push(`חיוב כרטיס האשראי: ${Math.round(c).toLocaleString('en-US')} ₪ ירדו מהחשבון`); }
+  if(d===4){ BILLS.forEach(([n,a])=>direct(n,a,L)); if(S.pet)direct('אוכל וטיפול ל'+S.pet.name,150,L); }
+  if(d===2&&S.inst.length){ S.inst.forEach(i=>{ S.bank-=i.a; tx('תשלום על החופשה',-i.a); i.left--; L.push(`תשלום על החופשה: ${Math.round(i.a).toLocaleString('en-US')} ₪ ירדו מהחשבון (נשארו ${i.left} תשלומים)`); }); S.inst=S.inst.filter(i=>i.left>0); }
+  if(S.day>2&&!S.vacN&&S.day-(S.lastEv||0)>2&&Math.random()<.2){ S.lastEv=S.day; const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)]; if(ev[1]){ S.bank+=ev[1]; tx(ev[3],ev[1]); } happy(ev[2]); if(ev[4])S.friend=clamp((S.friend||0)+8,0,100); L.push(ev[0]);
+    if(ev[1]<0&&S.sav<1000)L.push('טיפ: קרן חירום בפיקדון עוזרת לעבור הפתעות כאלה בלי להיכנס למינוס.'); }
+  if(S.bank<OD_LIM){ S.bank-=60; tx('עמלת חריגה ממסגרת',-60); happy(-5); L.push('החשבון חרג מגבול המינוס. הבנק גבה עמלת חריגה של 60 ₪.'); }
+  S.kids.forEach(k=>{ k.went=false; k.place=workday()?'with':'home'; });
+  let wakeHotel=false; if(S.vacN>0){ S.vacN--; if(S.vacN>0){ wakeHotel=true; happy(4); S.ateOut=true; L.unshift(S.vacN===1?'בוקר במלון. נשאר עוד לילה אחד של חופשה.':`בוקר במלון. נשארו עוד ${S.vacN} לילות של חופשה.`); } else L.unshift('החופשה נגמרה. חזרתם הביתה רעננים ומלאי כוח.'); }
+  homeSpot(); if(wakeHotel){ room=mkRoom('hotel',285); room.kx=[236,200]; S.kids.forEach(k=>k.place='with'); }
+  save(); hud(); setTimeout(()=>{sfx.chirp();setTimeout(sfx.chirp,500);},600);
+  lockSheet=true;
+  sheet(`בוקר טוב, משפחת ${S.fam}`,`יום ${DAYS[d]}, חודש ${month()}${workday()?'':' · סוף שבוע'}`,
+   `<div class="daycard"><div>היום שעבר${S.streak>1?`<br><small style="font-weight:500;color:var(--muted)">רצף של ${S.streak} ימים מלאים</small>`:''}</div><span>${'★'.repeat(rate)}${'☆'.repeat(3-rate)}</span></div>${L.length?'<h3>מה קרה בלילה</h3><ul class="lines">'+L.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'<div class="note">לילה שקט. כולם ישנו טוב.</div>'}
+    <h3>טיפ להיום</h3><div class="note">${TIPS[S.day%TIPS.length]}</div>
+    <button class="btn wide" data-a="ok">${S.showSlip?'לצפות בתלוש השכר':'להתחיל את היום'}</button>`,null);
+}
+
+const CHAR_LIST=['female-a','female-b','female-c','female-d','female-e','female-f','male-a','male-b','male-c','male-d','male-e','male-f','male-g','worker'];
+function charRows(sel,act){ const who=['הדמות שלך','בן או בת הזוג','הילד/ה בבית הספר','הילד/ה בגן'];
+  return who.map((w,m)=>`<label>${w}</label><div class="chp">${CHAR_LIST.map((c,i)=>`<button type="button" data-m="${m}" data-c="${c}" ${act?`data-a="setchar:${m}:${c}"`:''} class="${sel[m]===c?'on':''}" aria-label="דמות ${i+1}"><img src="assets/mini/prev/${c}.png" alt=""></button>`).join('')}</div>`).join(''); }
+/* ============ intro ============ */
+function intro(){ const sv=load(); const jobs=Object.entries(JOBS).filter(([k,j])=>!j.lock).map(([k,j])=>`<option value="${k}">${j.t} · ${j.g.toLocaleString('en-US')} ₪</option>`).join('');
+  let skin=1; const ch=['female-f','male-a','female-b','male-f'];
+  $('#introCard').innerHTML=`<h1>החיים <span>שלי</span></h1>
+   <p class="lead">משחק חיים אמיתיים: משפחה, עבודה, בנק וקניות. מרוויחים, משלמים, חוסכים, ולומדים איך כסף עובד.</p>
+   ${sv?`<button class="btn wide" id="cont">להמשיך עם משפחת ${esc(sv.fam)} (חודש ${Math.floor(sv.day/7)+1})</button><h3 style="margin-top:22px">או משפחה חדשה</h3>`:''}
+   <form id="f" autocomplete="off">
+    <label for="fam">שם המשפחה</label><input id="fam" dir="auto" maxlength="14" value="ישראלי">
+    <div class="grid"><div><label for="p0">השם שלך</label><input id="p0" dir="auto" maxlength="10" value="דנה"></div><div><label for="p1">בן או בת הזוג</label><input id="p1" dir="auto" maxlength="10" value="יואב"></div></div>
+    <div class="grid"><div><label for="k0">ילד/ה בבית הספר</label><input id="k0" dir="auto" maxlength="10" value="נועה"></div><div><label for="k1">ילד/ה בגן</label><input id="k1" dir="auto" maxlength="10" value="איתי"></div></div>
+    <label for="j0">העבודה שלך</label><select id="j0">${jobs}</select>
+    <label for="j1">העבודה של בן או בת הזוג</label><select id="j1">${jobs}</select>
+    <div id="pick">${charRows(ch)}</div>
+    <button class="btn wide" type="submit">מתחילים את החיים</button>
+   </form>`;
+  $('#j0').value='cook'; $('#j1').value='teacher';
+  $('#pick').onclick=e=>{ const b=e.target.closest('[data-c]'); if(!b)return; ch[+b.dataset.m]=b.dataset.c; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); };
+  const v=id=>$('#'+id).value.trim()||$('#'+id).defaultValue;
+  $('#f').onsubmit=e=>{ e.preventDefault(); S=newState({fam:v('fam'),p0:v('p0'),p1:v('p1'),k0:v('k0'),k1:v('k1'),j0:$('#j0').value,j1:$('#j1').value,skin,hair:['long','short','long','short'],chars:ch.slice()}); start(true); };
+  if(sv)$('#cont').onclick=()=>{ S=sv; start(false); };
+}
+function start(fresh){ S.lxp=S.lxp||0; S.cnt=S.cnt||{}; S.ach=S.ach||{}; S.deco=S.deco||{}; S.walls=S.walls||{}; S.dreams=S.dreams||{}; S.jar=S.jar||0; S.streak=S.streak||0; S.chars=S.chars||['female-f','male-a','female-b','male-f']; S.seen=S.seen||{}; S.games=S.games||{}; S.vu=S.vu||{}; S.inst=S.inst||[]; S.today=S.today||{}; if(!S.daily)pickDaily(); S.hair=S.hair||['long','short','long','short']; S.xp=S.xp||{}; S.bonus=S.bonus||0;
+  $('#intro').style.display='none'; $('#hud').style.display='flex'; $('#nav').style.display='flex'; $('#hint').style.display='block';
+  homeSpot(); paused=false; hud(); save(); sfx.ok();
+  if(fresh){ lockSheet=true; sheet(`ברוכים הבאים, משפחת ${S.fam}`,'יום א׳ בבוקר, 06:30',
+   `<ul class="lines"><li>יש לכם ${money(S.bank)} בבנק ו-${money(S.cash)} בארנק. המשכורת הראשונה תגיע ביום א׳ הבא.</li>
+    <li>אתם בבית. לוחצים על רהיט כדי להשתמש בו. יוצאים מהדלת, והילדים הולכים אחריך. קודם מביאים את ${esc(S.kids[0].name)} לבית הספר ואת ${esc(S.kids[1].name)} לגן.</li>
+    <li>אחר כך הולכים לעבודה: <b>${byId(JOBS[S.p[0].job].b).name}</b>, מסומן בירוק על המפה.</li>
+    <li>במקרר יש אוכל ליומיים בלבד.</li></ul>
+    <button class="btn wide" data-a="ok">יוצאים לדרך</button>`,null); }
+}
+intro(); requestAnimationFrame(loop);
+</script>
+<script type="module" src="./js/city3d.js"></script>
+</body>
+</html>
