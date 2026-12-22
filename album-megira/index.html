@@ -215,9 +215,17 @@ header .film i:nth-child(2n){background:var(--ink)}
 #shOwnRow input{position:absolute;opacity:0;width:1px;height:1px}
 #shOwnRow label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 #shSetup small{color:#a9b5ac;font-size:13.5px;line-height:1.45}
+#shMsg{margin:0;min-height:24px;font-weight:700}
+#shMsg button{margin-inline-start:8px;min-height:44px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);padding:4px 16px;font-weight:700}
+#shRec{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:#0d110f;text-align:center}
+#shRec[hidden]{display:none}
+#shRec canvas{max-height:60%;max-width:100%;aspect-ratio:4/5;height:auto;width:auto;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#recPct{margin:0;font-weight:700;font-size:18px}
+#shRec small{color:#a9b5ac}
+#shRec .btn{background:#1a221d;border-color:#46524a;color:#f2f4f0}
 #shPlayer{position:absolute;inset:0}
 #shBg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.45)}
-#shStage{position:absolute;inset:0;overflow:hidden;cursor:pointer;z-index:0}
+#shStage{position:absolute;inset:0;overflow:hidden;cursor:pointer;z-index:0;perspective:1400px}
 #shBar,.shctl{z-index:3}
 #shStage>div{position:absolute;inset:0;opacity:0;display:grid;place-items:center}
 #shStage>div img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 10px 50px rgba(0,0,0,.6)}
@@ -241,11 +249,20 @@ header .film i:nth-child(2n){background:var(--ink)}
       <div class="opts" id="shSpeed" role="group" aria-labelledby="shSpeedL"><button type="button" data-v="3">3 שניות</button><button type="button" data-v="5">5 שניות</button><button type="button" data-v="8">8 שניות</button></div>
     </div>
     <div class="optrow"><span id="shTransL">מעבר בין עמודים</span>
-      <div class="opts" id="shTrans" role="group" aria-labelledby="shTransL"><button type="button" data-v="mix">מעורב</button><button type="button" data-v="fade">דהייה</button><button type="button" data-v="slide">החלקה</button><button type="button" data-v="zoom">זום</button></div>
+      <div class="opts" id="shTrans" role="group" aria-labelledby="shTransL"><button type="button" data-v="mix">מעורב</button><button type="button" data-v="fade">דהייה</button><button type="button" data-v="slide">החלקה</button><button type="button" data-v="zoom">זום</button><button type="button" data-v="flip">היפוך</button><button type="button" data-v="up">עלייה</button><button type="button" data-v="spin">סחרור</button></div>
     </div>
+    <small id="shLen"></small>
     <button class="btn primary" id="shStart" type="button">התחל מצגת</button>
+    <button class="btn" id="shVideo" type="button">שמור כסרטון לשליחה בוואטסאפ</button>
+    <p id="shMsg" role="status" aria-live="polite"></p>
     <button class="btn" id="shCancel" type="button">חזרה לאלבום</button>
     <small>אם לא שומעים את תיבת הנגינה באייפון, בדוק שמתג ההשתקה בצד הטלפון כבוי.</small>
+  </div>
+  <div id="shRec" hidden>
+    <canvas id="recCanvas" width="720" height="900"></canvas>
+    <p id="recPct" role="status"></p>
+    <small>השאר את המסך פתוח עד שההקלטה מסתיימת.</small>
+    <button class="btn" id="recCancel" type="button">בטל הקלטה</button>
   </div>
   <div id="shPlayer" hidden>
     <img id="shBg" alt="">
@@ -262,11 +279,12 @@ header .film i:nth-child(2n){background:var(--ink)}
 const $ = s => document.querySelector(s);
 const W = 1080, H = 1350;
 const state = { photos: [], title: 'האלבום של המשפחה', sub: '', theme: 'album', per: 1, show: { music: 'box', speed: 5, trans: 'mix' } };
-const PERS = [1, 2, 3, 4, 'mix'];
+const PERS = [1, 2, 3, 4, 'mix'], TRANS = ['fade', 'slide', 'zoom', 'flip', 'up', 'spin'];
+const transKind = i => state.show.trans === 'mix' ? TRANS[i % TRANS.length] : state.show.trans;
 function applySettings(s) {
   if (typeof s.title === 'string') state.title = s.title; if (typeof s.sub === 'string') state.sub = s.sub; if (THEMES[s.theme]) state.theme = s.theme;
   if (PERS.includes(s.per)) state.per = s.per;
-  const w = s.show; if (w && typeof w === 'object') { if (['box', 'own', 'none'].includes(w.music)) state.show.music = w.music === 'own' ? 'box' : w.music; if ([3, 5, 8].includes(w.speed)) state.show.speed = w.speed; if (['mix', 'fade', 'slide', 'zoom'].includes(w.trans)) state.show.trans = w.trans; }
+  const w = s.show; if (w && typeof w === 'object') { if (['box', 'own', 'none'].includes(w.music)) state.show.music = w.music === 'own' ? 'box' : w.music; if ([3, 5, 8].includes(w.speed)) state.show.speed = w.speed; if (['mix', ...TRANS].includes(w.trans)) state.show.trans = w.trans; }
 }
 let uid = 0;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -591,12 +609,14 @@ $('#pages').addEventListener('scroll', () => {
 /* ---------- שמירת קובץ ושיתוף ---------- */
 let dl = null; const dlP = Promise.resolve(window.claude && window.claude.use ? window.claude.use('downloads') : null).then(d => (dl = d)).catch(() => null);
 function say(msg, fn, label) {
-  const s = $('#status'); s.textContent = msg;
-  if (fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label || 'בטל מחיקה'; b.onclick = fn; s.append(b); }
+  for (const s of [$('#status'), $('#shMsg')]) {
+    s.textContent = msg;
+    if (fn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label || 'בטל מחיקה'; b.onclick = fn; s.append(b); }
+  }
 }
 const standalone = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
 function shareOrDownload(name, blob) {
-  const file = new File([blob], name, { type: name.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg' });
+  const ext = name.split('.').pop(), file = new File([blob], name, { type: { pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm' }[ext] || 'image/jpeg' });
   const run = async () => {
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); say('נפתח חלון השיתוף. בחר שם וואטסאפ.', run, 'שתף שוב'); return; } }
     catch (e) { if (e && e.name === 'AbortError') { say('השיתוף בוטל.', run, 'שתף שוב'); return; } }
@@ -812,7 +832,7 @@ $('#bkStage').addEventListener('pointerup', e => {
 /* ---------- מצגת עם מעברים ומוזיקה ---------- */
 const sh = $('#show'), shL = [$('#shA'), $('#shB')], shBg = $('#shBg');
 let slides = [], si = -1, shCur = 0, playing = false, shTimer = 0, endUrl = null, shBusy = false, wake = null, ownAudio = null, ownUrl = null;
-let actx = null, synT = 0, synNext = 0, synStep = 0, master = null;
+let actx = null, synT = 0, synNext = 0, synStep = 0, master = null, recDest = null;
 const PROG = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], PAT = [0, 1, 2, 3, 2, 1, 2, 3];
 function note(m, t, len, vol, type) {
   const o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'triangle'; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
@@ -828,10 +848,11 @@ function synTick() {
     synNext += .32; synStep++;
   }
 }
-function synStart() {
+function synStart(forRec) {
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = actx || new AC(); actx.resume();
     master = actx.createGain(); master.gain.value = .16; master.connect(actx.destination);
+    recDest = null; if (forRec) { try { recDest = actx.createMediaStreamDestination(); master.connect(recDest); } catch (e) { recDest = null; } }
     synNext = actx.currentTime + .1; synStep = 0; clearInterval(synT); synT = setInterval(synTick, 120);
   } catch (e) {}
 }
@@ -848,6 +869,8 @@ function paintShow() {
   const set = (id, v) => document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
   set('shMusic', state.show.music); set('shSpeed', state.show.speed); set('shTrans', state.show.trans);
   $('#shOwnRow').hidden = state.show.music !== 'own';
+  const sec = (pages.length + 1) * state.show.speed;
+  $('#shLen').textContent = 'אורך המצגת: ' + (sec >= 60 ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + ' דקות' : sec + ' שניות') + '. הקלטת הסרטון נמשכת אותו זמן.' + (state.show.music === 'own' ? ' עם שיר משלך הסרטון נשמר בלי מוזיקה.' : '');
 }
 $('#shMusic').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.show.music = b.dataset.v; paintShow(); saveSettings(); };
 $('#shSpeed').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.show.speed = +b.dataset.v; paintShow(); saveSettings(); };
@@ -860,7 +883,7 @@ $('#shOwn').onchange = e => {
 async function openShow() {
   if (!pages.length || timer) { say('מכין את האלבום…'); let ok = await renderAll(); if (!ok) await renderAll(); say(''); }
   if (!pages.length) return;
-  paintShow(); $('#shSetup').hidden = false; $('#shPlayer').hidden = true; sh.hidden = false; $('#shStart').focus();
+  paintShow(); say(''); $('#shSetup').hidden = false; $('#shPlayer').hidden = true; $('#shRec').hidden = true; sh.hidden = false; $('#shStart').focus();
 }
 function shLabel() {
   $('#shBar').firstElementChild.style.width = (slides.length ? (si + 1) / slides.length * 100 : 0) + '%';
@@ -876,11 +899,14 @@ async function goSlide(i) {
   const inc = shL[1 - shCur], out = shL[shCur], im = inc.firstElementChild;
   im.getAnimations().forEach(a => a.cancel()); im.src = slides[i]; try { await im.decode(); } catch (e) {}
   if (sh.hidden) { shBusy = false; return; }
-  const first = si < 0, quiet = calm(), kind = quiet || first ? 'fade' : state.show.trans === 'mix' ? ['fade', 'slide', 'zoom'][i % 3] : state.show.trans;
+  const first = si < 0, quiet = calm(), kind = quiet || first ? 'fade' : transKind(i);
   const sign = i < si ? 1 : -1, o = { duration: quiet ? 1 : 950, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'both' };
   const K = { fade: [[{ opacity: 0 }, { opacity: 1 }], [{ opacity: 1 }, { opacity: 0 }]],
     slide: [[{ transform: 'translateX(' + sign * 100 + '%)', opacity: 1 }, { transform: 'translateX(0)', opacity: 1 }], [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(' + -sign * 100 + '%)', opacity: 1 }]],
-    zoom: [[{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.85)', opacity: 0 }]] }[kind];
+    zoom: [[{ transform: 'scale(1.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.85)', opacity: 0 }]],
+    up: [[{ transform: 'translateY(100%)', opacity: 1 }, { transform: 'translateY(0)', opacity: 1 }], [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-100%)', opacity: 1 }]],
+    spin: [[{ transform: 'rotate(20deg) scale(.6)', opacity: 0 }, { transform: 'rotate(0deg) scale(1)', opacity: 1 }], [{ transform: 'rotate(0deg) scale(1)', opacity: 1 }, { transform: 'rotate(-14deg) scale(.7)', opacity: 0 }]],
+    flip: [[{ transform: 'rotateY(-90deg)', opacity: 0 }, { transform: 'rotateY(-90deg)', opacity: 1, offset: .5 }, { transform: 'rotateY(0deg)', opacity: 1 }], [{ transform: 'rotateY(0deg)', opacity: 1 }, { transform: 'rotateY(90deg)', opacity: 1, offset: .5 }, { transform: 'rotateY(90deg)', opacity: 0 }]] }[kind];
   inc.style.zIndex = 2; out.style.zIndex = 1;
   if (!quiet) im.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }], { duration: state.show.speed * 1000 + 2500, easing: 'linear', fill: 'forwards' });
   const a1 = inc.animate(K[0], o), a2 = first ? null : out.animate(K[1], o);
@@ -891,7 +917,7 @@ async function goSlide(i) {
 async function startShow() {
   musicStart();
   try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
-  try { const c = mk(W, H); drawEnd(c.getContext('2d')); const b = await toBlob(c, .9); free(c); if (endUrl) URL.revokeObjectURL(endUrl); endUrl = URL.createObjectURL(b); } catch (e) { endUrl = null; }
+  await makeEnd();
   slides = pages.map(p => p.url); if (endUrl) slides.push(endUrl);
   si = -1; playing = true; shL.forEach(l => { l.style.opacity = 0; l.getAnimations().forEach(a => a.cancel()); });
   $('#shSetup').hidden = true; $('#shPlayer').hidden = false; shLabel(); goSlide(0);
@@ -904,7 +930,7 @@ function toggleShow() {
   shLabel();
 }
 function closeShow() {
-  playing = false; clearTimeout(shTimer); musicStop(); sh.hidden = true;
+  recCancel = true; playing = false; clearTimeout(shTimer); musicStop(); sh.hidden = true;
   try { if (wake) wake.release(); } catch (e) {} wake = null;
 }
 $('#openShow').onclick = openShow; $('#shStart').onclick = startShow; $('#shPlay').onclick = toggleShow;
@@ -918,6 +944,89 @@ addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); toggleShow(); }
   if (e.key === 'ArrowLeft') goSlide(si + 1); if (e.key === 'ArrowRight') goSlide(si - 1);
 });
+/* ---------- שמירת המצגת כסרטון ---------- */
+const VW = 720, VH = 900, TR = .9;
+let recCancel = false, recOn = false;
+function pickMime() {
+  const c = ['video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  try { return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; }
+}
+function loadImg(url) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = url; }); }
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function drawSlide(x, img, alpha, tx, ty, sc, rot, sx) {
+  x.save(); x.globalAlpha = clamp(alpha, 0, 1); x.translate(VW / 2 + tx * VW, VH / 2 + ty * VH); if (rot) x.rotate(rot);
+  x.scale(sc * Math.max(.001, sx == null ? 1 : sx), sc); x.drawImage(img, -VW / 2, -VH / 2, VW, VH); x.restore();
+}
+function drawTrans(x, kind, p, prev, cur, kp, kc) {
+  if (kind === 'slide') { drawSlide(x, prev, 1, p, 0, kp); drawSlide(x, cur, 1, p - 1, 0, kc); }
+  else if (kind === 'up') { drawSlide(x, prev, 1, 0, -p, kp); drawSlide(x, cur, 1, 0, 1 - p, kc); }
+  else if (kind === 'zoom') { drawSlide(x, prev, 1 - p, 0, 0, kp * (1 - .15 * p)); drawSlide(x, cur, p, 0, 0, kc * (1.3 - .3 * p)); }
+  else if (kind === 'spin') { drawSlide(x, prev, 1 - p, 0, 0, kp * (1 - .3 * p), -.25 * p); drawSlide(x, cur, p, 0, 0, kc * (.6 + .4 * p), .35 * (1 - p)); }
+  else if (kind === 'flip') { if (p < .5) drawSlide(x, prev, 1, 0, 0, kp, 0, 1 - 2 * p); else drawSlide(x, cur, 1, 0, 0, kc, 0, 2 * p - 1); }
+  else { drawSlide(x, prev, 1, 0, 0, kp); drawSlide(x, cur, p, 0, 0, kc); }
+}
+async function makeEnd() {
+  try { const c = mk(W, H); drawEnd(c.getContext('2d')); const b = await toBlob(c, .9); free(c); if (endUrl) URL.revokeObjectURL(endUrl); endUrl = URL.createObjectURL(b); } catch (e) { endUrl = null; }
+  return endUrl;
+}
+async function recordVideo() {
+  if (recOn) return;
+  const mime = pickMime(), cv = $('#recCanvas');
+  if (!mime || !cv.captureStream) { say('הדפדפן הזה לא יודע להקליט סרטון. נסה לפתוח את הכלי בספארי או בכרום מעודכן.'); return; }
+  recOn = true; recCancel = false; say('');
+  const useBox = state.show.music === 'box'; if (useBox) synStart(true);
+  await makeEnd();
+  const urls = pages.map(p => p.url); if (endUrl) urls.push(endUrl);
+  const n = urls.length, D = state.show.speed, total = n * D;
+  cv.width = VW; cv.height = VH; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, VW, VH);
+  $('#shSetup').hidden = true; $('#shRec').hidden = false; $('#recPct').textContent = 'מתחיל…';
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  let r = null, blob = null, failed = false;
+  try {
+    const stream = cv.captureStream(30), tracks = [...stream.getVideoTracks()];
+    if (useBox && recDest) tracks.push(...recDest.stream.getAudioTracks());
+    const bps = Math.round(clamp(13e6 * 8 / total, 6e5, 2.5e6));
+    try { r = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: bps }); }
+    catch (e) { r = new MediaRecorder(stream, { videoBitsPerSecond: bps }); }
+    const chunks = []; r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(res => { r.onstop = res; r.onerror = () => { failed = true; res(); }; });
+    let prev = null, cur = await loadImg(urls[0]), next = null, nextFor = -1, ci = 0, lt = 0, last = performance.now();
+    const preload = i => { if (i < n && nextFor !== i) { nextFor = i; next = null; loadImg(urls[i]).then(im => { if (nextFor === i) next = im; }).catch(() => { if (nextFor === i) next = cur; }); } };
+    preload(1); r.start(1000);
+    await new Promise(resolve => {
+      const frame = now => {
+        if (recCancel) { resolve(); return; }
+        lt += Math.min(.1, (now - last) / 1000); last = now;
+        if (ci < n - 1 && lt >= (ci + 1) * D) {
+          if (next) { if (prev) prev.src = ''; prev = cur; cur = next; next = null; ci++; preload(ci + 1); }
+          else lt = (ci + 1) * D - .001;
+        }
+        if (lt >= total) { resolve(); return; }
+        const s = lt - ci * D, kc = 1 + .06 * s / D;
+        x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, VW, VH);
+        if (s < TR && ci > 0 && prev) drawTrans(x, transKind(ci), ease(s / TR), prev, cur, 1.06 + .06 * s / D, kc);
+        else drawSlide(x, cur, ci === 0 ? Math.min(1, s / TR) : 1, 0, 0, kc);
+        $('#recPct').textContent = 'מקליט את הסרטון… ' + Math.floor(lt / total * 100) + '%';
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    try { if (r.state !== 'inactive') r.stop(); } catch (e) {}
+    await Promise.race([done, wait(4000)]);
+    [prev, cur, next].forEach(im => { if (im) im.src = ''; });
+    if (!recCancel && !failed && chunks.length) blob = new Blob(chunks, { type: (r.mimeType || mime).split(';')[0] });
+  } catch (e) { console.error(e); failed = true; }
+  musicStop(); recDest = null; free(cv);
+  try { if (wake) wake.release(); } catch (e) {} wake = null;
+  $('#shRec').hidden = true; $('#shSetup').hidden = false; recOn = false;
+  if (recCancel) { say('ההקלטה בוטלה.'); return; }
+  if (!blob || blob.size < 2000) { say('ההקלטה לא הצליחה במכשיר הזה. אפשר לשלוח את האלבום כ-PDF או כתמונות.'); return; }
+  const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm';
+  await saveFile('album-video.' + ext, blob);
+  if (ext === 'webm') $('#shMsg').append(' שים לב: הקובץ בפורמט WebM, שלא תמיד מתנגן בוואטסאפ. באייפון הוא נשמר כ-MP4.');
+}
+$('#shVideo').onclick = recordVideo; $('#recCancel').onclick = () => { recCancel = true; };
+
 
 /* ---------- התחלה: קודם מה ששמור בטלפון, אחר כך מה ששמור בחשבון ---------- */
 (async function boot() {
