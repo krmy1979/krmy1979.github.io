@@ -273,6 +273,18 @@
       [[285,52,6],[312,78,5],[300,30,4],[338,55,5],[330,104,4],[355,88,3]].forEach(function (g) { h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" ' + W + ' opacity=".8"/>'; });
       return h;
     },
+    calendar: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="90" y="70" width="220" height="180" rx="14" ' + W + ' opacity=".25"/>' +
+        '<rect x="90" y="70" width="220" height="42" rx="14" ' + W + '/>' +
+        '<line x1="135" y1="55" x2="135" y2="88" ' + S + ' stroke-width="9"/><line x1="265" y1="55" x2="265" y2="88" ' + S + ' stroke-width="9"/>';
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 5; c++) {
+        var i = r * 5 + c, x = 120 + c * 40, y = 140 + r * 38;
+        h += i === 8 ? '<circle cx="' + x + '" cy="' + y + '" r="10" ' + S + ' stroke-width="4" opacity=".7"/>'
+                     : '<circle cx="' + x + '" cy="' + y + '" r="11" ' + W + ' opacity="' + (i < 12 ? 1 : .45) + '"/>';
+      }
+      return h;
+    },
     gift: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<rect x="115" y="140" width="170" height="110" rx="8" ' + W + '/>' +
