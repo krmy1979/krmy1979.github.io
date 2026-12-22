@@ -247,6 +247,13 @@
         '<g transform="rotate(-35 200 150)"><circle cx="150" cy="150" r="58" ' + W + '/><circle cx="250" cy="150" r="58" ' + W + '/><rect x="150" y="108" width="100" height="84" ' + W + '/></g>' +
         '<circle cx="85" cy="85" r="12" ' + W + ' opacity=".6"/><circle cx="320" cy="215" r="16" ' + W + ' opacity=".6"/><circle cx="330" cy="80" r="9" ' + W + ' opacity=".5"/>';
     },
+    pill: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<g transform="rotate(-30 200 150)"><rect x="95" y="105" width="210" height="90" rx="45" ' + W + '/>' +
+        '<path d="M200 105 h60 a45 45 0 0 1 0 90 h-60 Z" fill="#000" fill-opacity=".18"/></g>' +
+        '<circle cx="95" cy="225" r="26" ' + W + ' opacity=".85"/><line x1="77" y1="225" x2="113" y2="225" stroke="#000" stroke-opacity=".2" stroke-width="4"/>' +
+        '<circle cx="320" cy="70" r="18" ' + W + ' opacity=".6"/>';
+    },
     salt: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<g transform="rotate(35 200 150)">' +
