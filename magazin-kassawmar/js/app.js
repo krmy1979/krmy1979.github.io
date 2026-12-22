@@ -161,6 +161,15 @@
         '<circle cx="246" cy="128" r="9" fill="#000" fill-opacity=".35"/>';
       return h + '<path d="M128 96 L146 112 M124 190 L144 174 M136 142 H150" ' + S + ' stroke-width="5" opacity=".75"/>';
     },
+    balloon: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M40 300 C70 250 96 236 128 232 L150 300 Z" ' + W + ' opacity=".85"/>' +
+        '<path d="M214 176 C230 120 290 96 316 44 M214 176 C246 132 318 124 356 78 M214 176 C222 116 262 80 268 26" ' + S + ' stroke-width="3" opacity=".9"/>' +
+        '<path d="M186 196 L160 176 L146 196 M184 206 L156 204 L144 226 M190 214 L172 232 L168 254 M200 216 L200 240 L212 256" ' + S + ' stroke-width="5" stroke-linejoin="round"/>' +
+        '<ellipse cx="192" cy="200" rx="15" ry="12" ' + W + '/>' +
+        '<ellipse cx="216" cy="182" rx="21" ry="17" ' + W + ' transform="rotate(-38 216 182)"/>';
+      return h + '<path d="M70 60 V96 M56 78 H84 M110 130 V154 M98 142 H122 M330 190 V218 M316 204 H344" ' + S + ' stroke-width="4" opacity=".6"/>';
+    },
     snake: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<rect x="0" y="0" width="46" height="300" ' + W + ' opacity=".85"/>' +
