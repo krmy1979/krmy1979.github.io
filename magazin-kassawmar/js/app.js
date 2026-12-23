@@ -282,6 +282,16 @@
       [[285,52,6],[312,78,5],[300,30,4],[338,55,5],[330,104,4],[355,88,3]].forEach(function (g) { h += '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" ' + W + ' opacity=".8"/>'; });
       return h;
     },
+    clock: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<circle cx="200" cy="150" r="100" ' + W + '/>' +
+        '<path d="M200 150 L130.7 190 A80 80 0 1 1 269.3 190 Z" fill="#000" fill-opacity=".16"/>' +
+        '<line x1="200" y1="150" x2="200" y2="92" stroke="#000" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>' +
+        '<line x1="200" y1="150" x2="236" y2="171" stroke="#000" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>' +
+        '<circle cx="200" cy="150" r="9" fill="#000" fill-opacity=".45"/>';
+      [[200,62],[288,150],[200,238],[112,150]].forEach(function (t) { h += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="5" fill="#000" fill-opacity=".3"/>'; });
+      return h + '<circle cx="85" cy="70" r="11" ' + W + ' opacity=".6"/><circle cx="325" cy="235" r="14" ' + W + ' opacity=".6"/>';
+    },
     calendar: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<rect x="90" y="70" width="220" height="180" rx="14" ' + W + ' opacity=".25"/>' +
