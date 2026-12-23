@@ -321,6 +321,14 @@
       [[165.4,110],[234.6,110],[200,130],[165.4,190],[234.6,190],[200,170]].forEach(function (c) { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" ' + W + '/>'; });
       return h;
     },
+    ozone: function () {
+      return '<circle cx="200" cy="165" r="140" ' + W + ' opacity=".1"/>' +
+        '<circle cx="200" cy="165" r="70" ' + W + '/>' +
+        '<path d="M133 87 A105 105 0 1 0 267 87" ' + S + ' stroke-width="12" opacity=".7"/>' +
+        '<path d="M160 68 A105 105 0 0 1 240 68" ' + S + ' stroke-width="5" stroke-dasharray="3 13" opacity=".7"/>' +
+        '<circle cx="330" cy="50" r="18" ' + W + ' opacity=".85"/>' +
+        '<line x1="312" y1="64" x2="238" y2="118" ' + S + ' stroke-width="5" opacity=".6"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
