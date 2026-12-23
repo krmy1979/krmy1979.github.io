@@ -126,6 +126,18 @@
       });
       return h + '<circle cx="330" cy="70" r="10" ' + S + ' stroke-width="4" opacity=".7"/><circle cx="356" cy="40" r="6" ' + S + ' stroke-width="3" opacity=".6"/>';
     },
+    scallop: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<path d="M176 236 L224 236 L232 258 L168 258 Z" ' + W + ' opacity=".8"/>' +
+        '<path d="M200 244 C120 236 62 180 70 120 C96 70 150 52 200 52 C250 52 304 70 330 120 C338 180 280 236 200 244 Z" ' + W + '/>';
+      [[78, 128], [112, 84], [156, 62], [200, 56], [244, 62], [288, 84], [322, 128]].forEach(function (r) {
+        h += '<path d="M200 238 L' + r[0] + ' ' + r[1] + '" stroke="#000" stroke-opacity=".18" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      });
+      [[60, 150], [76, 100], [116, 62], [166, 40], [234, 40], [284, 62], [324, 100], [340, 150]].forEach(function (e) {
+        h += '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="9" ' + W + '/><circle cx="' + e[0] + '" cy="' + e[1] + '" r="4" fill="#000" fill-opacity=".4"/>';
+      });
+      return h;
+    },
     eyes: function () {
       var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>';
       [[-1, 150], [-1, 185], [1, 150], [1, 185]].forEach(function (l) {
