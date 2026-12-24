@@ -341,6 +341,13 @@
       [[165.4,110],[234.6,110],[200,130],[165.4,190],[234.6,190],[200,170]].forEach(function (c) { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" ' + W + '/>'; });
       return h;
     },
+    hat: function () {
+      var d = "M143 166.5 L86 199.4 L105 232.3 L181 232.3 L200 199.4 L257 232.3 L314 199.4 L295 166.5 L257 166.5 L257 100.6 L200 67.7 L181 100.6 L143 100.6 Z";
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path transform="translate(-150 -70) rotate(-60 200 150)" d="' + d + '" ' + S + ' stroke-width="5" stroke-linejoin="round" opacity=".45"/>' +
+        '<path transform="translate(150 70) rotate(120 200 150)" d="' + d + '" ' + S + ' stroke-width="5" stroke-linejoin="round" opacity=".45"/>' +
+        '<path d="' + d + '" ' + W + '/>';
+    },
     ozone: function () {
       return '<circle cx="200" cy="165" r="140" ' + W + ' opacity=".1"/>' +
         '<circle cx="200" cy="165" r="70" ' + W + '/>' +
