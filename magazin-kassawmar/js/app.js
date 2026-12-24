@@ -275,6 +275,14 @@
         '<circle cx="95" cy="225" r="26" ' + W + ' opacity=".85"/><line x1="77" y1="225" x2="113" y2="225" stroke="#000" stroke-opacity=".2" stroke-width="4"/>' +
         '<circle cx="320" cy="70" r="18" ' + W + ' opacity=".6"/>';
     },
+    cup: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M110 130 h160 v50 a80 80 0 0 1 -160 0 Z" ' + W + '/>' +
+        '<path d="M270 148 h18 a26 26 0 0 1 0 52 h-24" ' + S + ' stroke-width="12"/>' +
+        '<ellipse cx="190" cy="132" rx="72" ry="9" fill="#000" fill-opacity=".16"/>' +
+        '<rect x="90" y="264" width="200" height="10" rx="5" ' + W + ' opacity=".7"/>' +
+        '<path d="M160 104 C146 86 174 72 160 50 M192 104 C178 86 206 72 192 50 M224 104 C210 86 238 72 224 50" ' + S + ' stroke-width="6" opacity=".7"/>';
+    },
     can: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<g transform="rotate(-12 200 150)">' +
