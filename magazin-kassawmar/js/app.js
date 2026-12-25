@@ -377,6 +377,13 @@
         '<rect x="213" y="130" width="84" height="90" rx="22" ' + S + ' stroke-width="6" stroke-dasharray="4 14" opacity=".8"/>' +
         '<circle cx="320" cy="70" r="12" ' + W + ' opacity=".6"/><circle cx="85" cy="80" r="9" ' + W + ' opacity=".6"/>';
     },
+    envelope: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="90" y="95" width="220" height="140" rx="12" ' + W + '/>' +
+        '<path d="M96 104 L200 178 L304 104" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="310" cy="95" r="26" ' + W + ' opacity=".85"/><path d="M298 95 l9 9 l16 -18" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="80" cy="70" r="10" ' + W + ' opacity=".6"/><circle cx="330" cy="235" r="13" ' + W + ' opacity=".6"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
