@@ -395,6 +395,14 @@
       return h + '<path d="M200 250 C170 240 150 215 146 190" ' + S + ' stroke-width="6" opacity=".7"/>' +
         '<circle cx="90" cy="90" r="11" ' + W + ' opacity=".6"/><circle cx="318" cy="225" r="14" ' + W + ' opacity=".6"/>';
     },
+    note: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M160 215 V85 L270 62 V192" ' + S + ' stroke-width="10" stroke-linejoin="round"/>' +
+        '<path d="M160 112 L270 89" ' + S + ' stroke-width="10"/>' +
+        '<ellipse cx="136" cy="215" rx="28" ry="20" transform="rotate(-18 136 215)" ' + W + '/>' +
+        '<ellipse cx="246" cy="192" rx="28" ry="20" transform="rotate(-18 246 192)" ' + W + '/>' +
+        '<circle cx="85" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="325" cy="235" r="13" ' + W + ' opacity=".6"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
