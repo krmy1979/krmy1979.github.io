@@ -38,6 +38,18 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    star: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>', pts = [], tips = [];
+      for (var i = 0; i < 10; i++) {
+        var ang = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? 46 : 118;
+        var x = Math.round(200 + rad * Math.cos(ang)), y = Math.round(152 + rad * Math.sin(ang));
+        pts.push(x + "," + y);
+        if (!(i % 2)) tips.push([Math.round(200 + 100 * Math.cos(ang)), Math.round(152 + 100 * Math.sin(ang))]);
+      }
+      h += '<polygon points="' + pts.join(" ") + '" ' + W + ' stroke="#fff" stroke-width="26" stroke-linejoin="round"/>';
+      tips.forEach(function (t) { h += '<circle cx="' + t[0] + '" cy="' + t[1] + '" r="7" fill="#000" fill-opacity=".4"/>'; });
+      return h;
+    },
     brain: function () {
       var pts = [[200,150],[120,95],[285,90],[310,180],[230,235],[125,215],[70,150],[200,60]];
       var links = [[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[5,6],[1,7],[2,7],[2,3],[3,4],[4,5]];
