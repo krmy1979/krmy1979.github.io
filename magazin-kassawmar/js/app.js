@@ -384,6 +384,17 @@
         '<circle cx="310" cy="95" r="26" ' + W + ' opacity=".85"/><path d="M298 95 l9 9 l16 -18" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<circle cx="80" cy="70" r="10" ' + W + ' opacity=".6"/><circle cx="330" cy="235" r="13" ' + W + ' opacity=".6"/>';
     },
+    wheat: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M200 270 V70" ' + S + ' stroke-width="8"/>' +
+        '<ellipse cx="200" cy="52" rx="14" ry="26" ' + W + '/>';
+      [100, 140, 180].forEach(function (y) {
+        h += '<ellipse cx="174" cy="' + y + '" rx="13" ry="26" transform="rotate(-32 174 ' + y + ')" ' + W + '/>' +
+          '<ellipse cx="226" cy="' + y + '" rx="13" ry="26" transform="rotate(32 226 ' + y + ')" ' + W + '/>';
+      });
+      return h + '<path d="M200 250 C170 240 150 215 146 190" ' + S + ' stroke-width="6" opacity=".7"/>' +
+        '<circle cx="90" cy="90" r="11" ' + W + ' opacity=".6"/><circle cx="318" cy="225" r="14" ' + W + ' opacity=".6"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
