@@ -443,6 +443,17 @@
         '<circle cx="182" cy="132" r="9" ' + W + ' opacity=".9"/>' +
         '<path d="M92 84 L76 62 M150 56 L142 30 M250 56 L258 30 M308 84 L324 62" ' + S + ' stroke-width="7" opacity=".7"/>';
     },
+    led: function () {
+      var h = '<circle cx="200" cy="120" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M152 178 V118 A48 48 0 0 1 248 118 V178 Z" ' + W + '/>' +
+        '<rect x="138" y="178" width="124" height="18" rx="6" ' + W + '/>' +
+        '<path d="M178 196 V282 M222 196 V262" ' + S + ' stroke-width="9"/>' +
+        '<path d="M176 150 H192 V124 H224" fill="none" stroke="#000" stroke-opacity=".3" stroke-linecap="round" stroke-width="7"/>';
+      [[200,52,200,22],[136,74,114,52],[264,74,286,52],[112,128,82,128],[288,128,318,128]].forEach(function (r) {
+        h += '<line x1="' + r[0] + '" y1="' + r[1] + '" x2="' + r[2] + '" y2="' + r[3] + '" ' + S + ' stroke-width="8" opacity=".75"/>';
+      });
+      return h;
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
