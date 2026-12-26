@@ -426,6 +426,15 @@
       });
       return h;
     },
+    cigarette: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="104" y="150" width="88" height="28" rx="6" transform="rotate(14 192 178)" ' + W + '/>' +
+        '<rect x="104" y="150" width="30" height="28" rx="6" transform="rotate(14 192 178)" fill="#000" fill-opacity=".16"/>' +
+        '<rect x="208" y="150" width="88" height="28" rx="6" transform="rotate(-14 208 178)" ' + W + '/>' +
+        '<path d="M200 196 V222 M184 200 L174 220 M216 200 L226 220" ' + S + ' stroke-width="6" opacity=".8"/>' +
+        '<path d="M290 112 C276 94 304 82 290 62" ' + S + ' stroke-width="6" opacity=".5"/>' +
+        '<circle cx="110" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="285" cy="235" r="13" ' + W + ' opacity=".6"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
