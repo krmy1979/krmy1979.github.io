@@ -38,6 +38,18 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    trunk: function () {
+      var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
+        '<ellipse cx="96" cy="120" rx="62" ry="84" ' + W + ' opacity=".75"/><ellipse cx="304" cy="120" rx="62" ry="84" ' + W + ' opacity=".75"/>' +
+        '<ellipse cx="200" cy="112" rx="72" ry="78" ' + W + '/>' +
+        '<path d="M200 150 C200 210 196 236 226 250 C250 260 272 246 270 224" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round"/>' +
+        '<circle cx="172" cy="100" r="8" fill="#000" fill-opacity=".35"/><circle cx="228" cy="100" r="8" fill="#000" fill-opacity=".35"/>' +
+        '<path d="M184 178 H216 M182 200 H216 M186 222 H218" stroke="#000" stroke-opacity=".18" stroke-width="4" stroke-linecap="round" fill="none"/>';
+      [[300, 196], [318, 214], [296, 232], [330, 190], [322, 240]].forEach(function (d) {
+        h += '<rect x="' + d[0] + '" y="' + d[1] + '" width="11" height="11" rx="2" ' + W + ' opacity=".85"/>';
+      });
+      return h + '<path d="M282 206 L292 202 M284 222 L294 224" ' + S + ' stroke-width="4" opacity=".7"/>';
+    },
     star: function () {
       var h = '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>', pts = [], tips = [];
       for (var i = 0; i < 10; i++) {
