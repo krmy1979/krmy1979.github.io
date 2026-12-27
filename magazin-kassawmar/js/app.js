@@ -393,6 +393,17 @@
         '<circle cx="330" cy="50" r="18" ' + W + ' opacity=".85"/>' +
         '<line x1="312" y1="64" x2="238" y2="118" ' + S + ' stroke-width="5" opacity=".6"/>';
     },
+    jars: function () {
+      var jar = function (x, o) {
+        return '<g transform="translate(' + x + ' 0)" opacity="' + o + '">' +
+          '<rect x="-30" y="96" width="60" height="16" rx="5" ' + W + '/>' +
+          '<rect x="-36" y="116" width="72" height="104" rx="16" ' + W + '/>' +
+          '<rect x="-36" y="146" width="72" height="42" fill="#000" fill-opacity=".12"/></g>';
+      };
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<ellipse cx="200" cy="224" rx="150" ry="18" ' + W + ' opacity=".3"/>' +
+        jar(110, ".6") + jar(200, "1") + jar(290, ".6");
+    },
     sweet: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<ellipse cx="200" cy="222" rx="135" ry="20" ' + W + ' opacity=".3"/>' +
