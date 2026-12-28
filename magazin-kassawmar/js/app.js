@@ -511,6 +511,15 @@
         '<line x1="325" y1="232" x2="352" y2="150" ' + S + ' stroke-width="12" opacity=".7"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="62" cy="225" r="13" ' + W + ' opacity=".6"/>';
     },
+    pulsar: function () {
+      var h = '<circle cx="200" cy="120" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M200 120 L40 30 L70 4 Z" ' + W + ' opacity=".45"/>' +
+        '<path d="M200 120 L360 210 L330 236 Z" ' + W + ' opacity=".45"/>' +
+        '<ellipse cx="200" cy="120" rx="78" ry="20" fill="none" stroke="#fff" stroke-width="5" opacity=".6" transform="rotate(-30 200 120)"/>' +
+        '<circle cx="200" cy="120" r="34" ' + W + '/>' +
+        '<path d="M40 268 H90 L100 232 L110 268 H190 L200 232 L210 268 H290 L300 232 L310 268 H360" ' + S + ' stroke-width="7"/>';
+      return h;
+    },
     helix: function () {
       var h = '<circle cx="200" cy="150" r="130" ' + W + ' opacity=".1"/>', a = 'M', b = 'M', x, y1, y2, i;
       for (i = 0; i <= 60; i++) {
