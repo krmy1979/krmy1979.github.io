@@ -38,6 +38,20 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    chameleon: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M20 236 H380" ' + S + ' stroke-width="10" opacity=".7"/>' +
+        '<path d="M150 200 L138 232 M236 202 L248 232" ' + S + ' stroke-width="10"/>' +
+        '<path d="M112 172 C70 176 44 150 52 118 C58 94 88 88 100 106 C110 122 92 136 82 126" ' + S + ' stroke-width="12"/>' +
+        '<path d="M104 176 C112 120 170 92 226 102 C262 108 284 128 290 150 C292 180 262 206 222 208 C170 212 124 206 104 176 Z" ' + W + '/>' +
+        '<path d="M262 112 C276 84 304 74 322 82 C344 100 356 128 350 150 C334 170 302 172 282 162 Z" ' + W + '/>' +
+        '<circle cx="318" cy="120" r="15" fill="#000" fill-opacity=".3"/>' +
+        '<circle cx="321" cy="118" r="5" ' + W + '/>';
+      [[150, 140], [176, 128], [202, 140], [163, 160], [189, 152], [215, 162], [176, 180], [202, 176]].forEach(function (d) {
+        h += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="6" fill="#000" fill-opacity=".22"/>';
+      });
+      return h;
+    },
     nectar: function () {
       var h = '<circle cx="230" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<path d="M66 300 C68 256 74 232 84 214" ' + S + ' stroke-width="8" opacity=".7"/>' +
