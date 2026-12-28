@@ -472,6 +472,16 @@
         '<path d="M290 112 C276 94 304 82 290 62" ' + S + ' stroke-width="6" opacity=".5"/>' +
         '<circle cx="110" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="285" cy="235" r="13" ' + W + ' opacity=".6"/>';
     },
+    window: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="112" y="48" width="176" height="204" rx="10" ' + S + ' stroke-width="10"/>' +
+        '<path d="M200 48 V252 M112 150 H288" ' + S + ' stroke-width="6" opacity=".7"/>' +
+        '<path d="M96 262 H304" ' + S + ' stroke-width="10"/>' +
+        '<path d="M200 244 V170" ' + S + ' stroke-width="9"/>' +
+        '<circle cx="200" cy="128" r="44" ' + W + ' opacity=".9"/>' +
+        '<circle cx="166" cy="152" r="26" ' + W + ' opacity=".8"/><circle cx="234" cy="152" r="26" ' + W + ' opacity=".8"/>' +
+        '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="335" cy="225" r="13" ' + W + ' opacity=".6"/>';
+    },
     eye: function () {
       return '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
         '<path d="M56 150 Q200 36 344 150 Q200 264 56 150 Z" ' + W + '/>' +
