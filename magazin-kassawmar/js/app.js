@@ -501,6 +501,16 @@
       });
       return h;
     },
+    award: function () {
+      var pts = '', i, r, t;
+      for (i = 0; i < 10; i++) { r = i % 2 ? 19 : 44; t = -Math.PI / 2 + i * Math.PI / 5; pts += (200 + r * Math.cos(t)).toFixed(1) + ',' + (132 + r * Math.sin(t)).toFixed(1) + ' '; }
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="95" y="60" width="210" height="150" rx="14" ' + W + '/>' +
+        '<polygon points="' + pts + '" fill="#000" fill-opacity=".16"/>' +
+        '<path d="M176 210 L176 262 L200 244 L224 262 L224 210 Z" ' + W + ' opacity=".8"/>' +
+        '<line x1="325" y1="232" x2="352" y2="150" ' + S + ' stroke-width="12" opacity=".7"/>' +
+        '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="62" cy="225" r="13" ' + W + ' opacity=".6"/>';
+    },
     helix: function () {
       var h = '<circle cx="200" cy="150" r="130" ' + W + ' opacity=".1"/>', a = 'M', b = 'M', x, y1, y2, i;
       for (i = 0; i <= 60; i++) {
