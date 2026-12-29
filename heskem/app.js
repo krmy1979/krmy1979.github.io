@@ -11,8 +11,18 @@
     admin: 'מנהל מכשיר (הגנה מפני הסרה)',
     callScreening: 'סינון שיחות נכנסות',
     callRedirection: 'חסימת שיחות יוצאות',
-    location: 'מיקום (אפשר כל הזמן)'
+    location: 'מיקום (אפשר כל הזמן)',
+    notifications: 'גישה להתראות (הסתרת התראות של הודעות)'
   };
+  /* אפליקציות הודעות מוכרות. אותה רשימה נמצאת גם באפליקציה של הילד (Store.kt). */
+  var MESSAGING = [
+    'com,whatsapp', 'com,whatsapp,w4b', 'org,telegram,messenger', 'org,telegram,messenger,web',
+    'org,thunderdog,challegram', 'com,facebook,orca', 'com,facebook,mlite', 'org,thoughtcrime,securesms',
+    'com,viber,voip', 'com,discord', 'com,snapchat,android', 'com,google,android,apps,messaging',
+    'com,samsung,android,messaging', 'com,android,mms', 'com,google,android,talk',
+    'com,google,android,apps,dynamite', 'com,skype,raider', 'jp,naver,line,android', 'com,tencent,mm',
+    'kik,android', 'com,imo,android,imoim'
+  ];
 
   var state = { user: null, family: null, childId: null, signup: false, filter: '', loadError: null };
   var renderPending = false;
@@ -101,12 +111,14 @@
             allowed: { n1: { name: 'אבא', number: '050-0000001' }, n2: { name: 'אמא', number: '050-0000002' } } }
         },
         device: {
-          info: { lastSeen: Date.now() - 40000, model: 'Galaxy A15', perms: { accessibility: true, admin: true, callScreening: true, callRedirection: true } },
+          info: { lastSeen: Date.now() - 40000, model: 'Galaxy A15', smsPkg: 'com,samsung,android,messaging', features: { messages: true },
+            perms: { accessibility: true, admin: true, callScreening: true, callRedirection: true, notifications: true } },
           apps: {
             'com,google,android,youtube': { label: 'YouTube' }, 'com,zhiliaoapp,musically': { label: 'TikTok' },
             'com,roblox,client': { label: 'Roblox' }, 'com,whatsapp': { label: 'WhatsApp' },
             'com,android,chrome': { label: 'Chrome' }, 'com,google,android,apps,photos': { label: 'תמונות' },
-            'com,spotify,music': { label: 'Spotify' }
+            'com,spotify,music': { label: 'Spotify' }, 'com,samsung,android,messaging': { label: 'הודעות' },
+            'com,instagram,android': { label: 'Instagram' }
           },
           location: {
             last: { lat: 31.6688, lng: 34.5743, acc: 14, speed: 0.4, t: Date.now() - 50000 },
@@ -665,6 +677,59 @@
     return card;
   }
 
+  function messagesCard(child) {
+    var msgs = (child.policy && child.policy.messages) || {};
+    var extra = msgs.extra || {};
+    var info = (child.device && child.device.info) || {};
+    var deviceApps = (child.device && child.device.apps) || {};
+    function label(k) { return (deviceApps[k] && deviceApps[k].label) || k.replace(/,/g, '.'); }
+
+    var card = h('section', { class: 'card' },
+      h('h2', { text: 'הודעות' }),
+      h('p', { class: 'muted', text: 'נועל בלחיצה אחת את ה-SMS ואת כל אפליקציות ההודעות, ומסתיר את ההתראות שלהן. הנעילה נשארת גם אם נשאר זמן באפליקציה, וגם אחרי כיבוי והדלקה של הטלפון.' }));
+
+    if (child.device && child.device.info && !(info.features && info.features.messages)) {
+      card.appendChild(h('div', { class: 'notice-line', role: 'alert' },
+        h('p', { class: 'small', text: 'הטלפון של הילד עדיין לא עודכן לגרסה שתומכת בנעילת הודעות, ולכן המתג הזה עוד לא משפיע עליו. עד העדכון אפשר לנעול כל אפליקציית הודעות בנפרד בכרטיס "אפליקציות".' })));
+    }
+
+    card.appendChild(switchRow('נעילת הודעות עכשיו', 'אי אפשר לקרוא או לשלוח הודעות עד שתפתח. שיחות טלפון לא מושפעות.', !!msgs.locked,
+      function (v) {
+        setPolicy('messages/locked', v).then(function () { toast(v ? 'ההודעות ננעלו' : 'ההודעות נפתחו'); });
+      }));
+
+    /* מה נכלל בנעילה בטלפון הזה */
+    var covered = {};
+    if (info.smsPkg) covered[info.smsPkg] = true;
+    MESSAGING.forEach(function (k) { if (deviceApps[k]) covered[k] = true; });
+    var list = Object.keys(covered);
+    card.appendChild(h('h3', { text: 'מה נכלל בנעילה' }));
+    if (list.length) {
+      card.appendChild(h('p', { class: 'small', dir: 'auto', text: list.map(label).join(' · ') }));
+    } else {
+      card.appendChild(h('p', { class: 'muted small', text: 'SMS, וואטסאפ, טלגרם, מסנג\'ר, סנאפצ\'ט, דיסקורד ואפליקציות הודעות נוספות. הרשימה המדויקת תופיע אחרי שהטלפון יתחבר.' }));
+    }
+
+    /* אפליקציות שההורה הוסיף (למשל אינסטגרם או טיקטוק, שיש בהן הודעות פרטיות) */
+    Object.keys(extra).forEach(function (k) {
+      card.appendChild(h('div', { class: 'number-row' },
+        h('span', { class: 'grow' }, h('strong', { dir: 'auto', text: label(k) })),
+        h('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': 'הסר את ' + label(k),
+          onclick: function () { setPolicy('messages/extra/' + k, null); } }, 'הסר')));
+    });
+    var options = Object.keys(deviceApps).filter(function (k) { return !covered[k] && !extra[k]; })
+      .sort(function (a, b) { return label(a).localeCompare(label(b), 'he'); });
+    if (options.length) {
+      var pick = h('select', { id: 'msg-extra', 'aria-label': 'הוספת אפליקציה לנעילת ההודעות' },
+        h('option', { value: '', text: 'הוסף אפליקציה לנעילה...' }));
+      options.forEach(function (k) { pick.appendChild(h('option', { value: k, text: label(k) })); });
+      pick.addEventListener('change', function () { if (pick.value) setPolicy('messages/extra/' + pick.value, true); });
+      card.appendChild(h('div', { class: 'time-row' }, pick));
+      card.appendChild(h('p', { class: 'muted small', text: 'גם באינסטגרם, טיקטוק ופייסבוק יש הודעות פרטיות. אפשר להוסיף אותן כאן, ואז הן יינעלו יחד עם ההודעות.' }));
+    }
+    return card;
+  }
+
   function callsCard(child) {
     var calls = (child.policy && child.policy.calls) || {};
     var sched = calls.schedule || {};
@@ -738,7 +803,7 @@
         h('li', { text: 'פותחים אותה ומקלידים את הקוד הזה:' })),
       h('div', { class: 'pair-code', text: child.pairCode || '--------' }),
       h('ol', { class: 'steps', start: '3' },
-        h('li', { text: 'מאשרים את ארבע ההרשאות שהאפליקציה מבקשת.' }),
+        h('li', { text: 'מאשרים את ההרשאות שהאפליקציה מבקשת.' }),
         h('li', { text: 'חוזרים לכאן. רשימת האפליקציות תופיע בתוך דקה.' })));
   }
 
@@ -786,6 +851,7 @@
     quick.appendChild(switchRow('נעילת ההגדרות', 'מונע מהילד לבטל הרשאות או להסיר את האפליקציה. להפעיל אחרי שסיימת את ההתקנה.', !!policy.lockSettings,
       function (v) { setPolicy('lockSettings', v); }));
     frag.appendChild(quick);
+    frag.appendChild(messagesCard(child));
     frag.appendChild(downtimeCard(child));
 
     frag.appendChild(locationCard(child));
