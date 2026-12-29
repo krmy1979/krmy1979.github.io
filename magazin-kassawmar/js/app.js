@@ -525,6 +525,16 @@
         '<line x1="325" y1="232" x2="352" y2="150" ' + S + ' stroke-width="12" opacity=".7"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="62" cy="225" r="13" ' + W + ' opacity=".6"/>';
     },
+    tenfold: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' + '<circle cx="200" cy="150" r="16" ' + W + '/>';
+      for (var i = 0; i < 10; i++) {
+        var a = i * Math.PI / 5, b = a + Math.PI / 10;
+        h += '<circle cx="' + (200 + 62 * Math.cos(a)).toFixed(1) + '" cy="' + (150 + 62 * Math.sin(a)).toFixed(1) + '" r="10" ' + W + '/>';
+        h += '<circle cx="' + (200 + 105 * Math.cos(b)).toFixed(1) + '" cy="' + (150 + 105 * Math.sin(b)).toFixed(1) + '" r="7" ' + W + ' opacity=".75"/>';
+        h += '<circle cx="' + (200 + 132 * Math.cos(a)).toFixed(1) + '" cy="' + (150 + 132 * Math.sin(a)).toFixed(1) + '" r="4" ' + W + ' opacity=".5"/>';
+      }
+      return h;
+    },
     pulsar: function () {
       var h = '<circle cx="200" cy="120" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M200 120 L40 30 L70 4 Z" ' + W + ' opacity=".45"/>' +
