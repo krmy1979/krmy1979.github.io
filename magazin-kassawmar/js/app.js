@@ -38,6 +38,21 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    glide: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<rect x="0" y="0" width="40" height="300" ' + W + ' opacity=".85"/>' +
+        '<path d="M40 60 H96" ' + S + ' stroke-width="12" opacity=".85"/>' +
+        '<path d="M120 300 V250 M200 300 V262 M280 300 V250" ' + S + ' stroke-width="4" opacity=".6"/>' +
+        '<path d="M110 262 L120 248 L130 262 M190 274 L200 260 L210 274 M270 262 L280 248 L290 262" ' + S + ' stroke-width="4" opacity=".6"/>' +
+        '<path d="M176 128 L132 98 M176 160 L130 188 M244 132 L284 100 M244 160 L286 190" ' + S + ' stroke-width="11"/>' +
+        '<circle cx="128" cy="95" r="11" ' + W + '/><circle cx="126" cy="191" r="11" ' + W + '/>' +
+        '<circle cx="288" cy="97" r="11" ' + W + '/><circle cx="290" cy="193" r="11" ' + W + '/>' +
+        '<path d="M262 146 C300 140 322 162 344 146 S372 130 380 140" ' + S + ' stroke-width="14"/>' +
+        '<ellipse cx="212" cy="146" rx="56" ry="23" ' + W + '/>' +
+        '<ellipse cx="140" cy="146" rx="27" ry="21" ' + W + '/>' +
+        '<circle cx="130" cy="136" r="4" fill="#000" fill-opacity=".4"/><circle cx="130" cy="156" r="4" fill="#000" fill-opacity=".4"/>';
+      return h;
+    },
     chameleon: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<path d="M20 236 H380" ' + S + ' stroke-width="10" opacity=".7"/>' +
