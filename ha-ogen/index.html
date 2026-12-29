@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>העוגן</title>
+<meta name="claude:search" content="העוגן הוא מאמן אישי לתרגול עצמי: שנים־עשר כלים מודרכים צעד אחר צעד, חלקם על עקרונות CBT וחלקם תרגילים חווייתיים מעולם ה-NLP, תא מעבר קצר בין העבודה לבית, ומצב קולי בהדגמה שבו אפשר לשוחח עם העוגן ולקבל מדיטציה אישית מוקראת בקול. מסך רך בצבעי ערפל ים שמתחמם לגוון של חול בזריחה ככל שמתקדמים. כלי אימון אישי ו-calm tech, לא טיפול.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23e3eef0'/%3E%3Cg fill='none' stroke='%231c3237' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 22v30M23 30h18M13 38c0 10 9 15 19 15s19-5 19-15M9 43l4-6 5 5M46 42l5-5 4 6'/%3E%3C/g%3E%3Ccircle cx='32' cy='15' r='7' fill='%23eba552'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* תוכנית: נמל בזריחה. הדבר האחד שזוכרים הוא סצנת הים בפתיחה: שמש עולה מהאופק, גלים איטיים ועוגן במים. כל השאר שקט: עמודה אחת מיושרת לימין, רשימות בקווים דקים, ושאלה אחת בכל מסך. הרקע מתחמם מערפל ים לחול ככל שמתקדמים בכלי; בלילה אותו מהלך מכחול־ערב לאור מנורה. */
+:root{--cold:#e3eef0;--warm:#f8e8d4;--ink:#1c3237;--mist:#55707a;--lamp:#eba552;--on-lamp:#2a1c0c;--line:rgba(28,50,55,.15);--field:rgba(255,255,255,.6);--panel:rgba(255,255,255,.46);
+--sky1:#cfe6ea;--sky2:#fbe2c4;--sun:#f4a64b;--sea1:#9ccbd0;--sea2:#5fa3ad;--sea3:#2f7480;
+--display:"Frank Ruhl Libre","Times New Roman",serif;--body:"Assistant","Heebo",Arial,sans-serif;--w:0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#16212d;--sky2:#523322;--sun:#f0b56c;--sea1:#2b4b5c;--sea2:#1f3a4a;--sea3:#142a36;--cold:#17222e;--warm:#3b2619;--ink:#f3ece1;--mist:#a9b8c6;--lamp:#f0b56c;--on-lamp:#2a1a0e;--line:rgba(243,236,225,.18);--field:rgba(243,236,225,.07);--panel:rgba(243,236,225,.05);color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#16212d;--sky2:#523322;--sun:#f0b56c;--sea1:#2b4b5c;--sea2:#1f3a4a;--sea3:#142a36;--cold:#17222e;--warm:#3b2619;--ink:#f3ece1;--mist:#a9b8c6;--lamp:#f0b56c;--on-lamp:#2a1a0e;--line:rgba(243,236,225,.18);--field:rgba(243,236,225,.07);--panel:rgba(243,236,225,.05);color-scheme:dark}
+*{box-sizing:border-box}
+html{height:100%}
+body{min-height:100%;margin:0;background:color-mix(in oklab,var(--cold),var(--warm) calc(var(--w)*1%));color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;transition:background 1.8s ease-out;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- סמל העוגן: עוגן שהטבעת שלו היא שמש־מנורה, ואייקוני הכלים -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22v30M23 30h18M13 38c0 10 9 15 19 15s19-5 19-15M9 43l4-6 5 5M46 42l5-5 4 6"/></g><circle cx="32" cy="15" r="7" fill="var(--lamp)"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M4 6h16v10H10l-4 4v-4H4z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M12 20v-6M12 14L6 6M12 14l6-8M12 14V6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H6M11 7l-5 5 5 5"/></symbol>
+  <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M20 18h-5v-5h-5V8H4"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M8 15l3-4 2 2 3-4"/></symbol>
+  <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5 10l2 2M19 10l-2 2"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 11v2M8 8v8M12 5v14M16 8v8M20 11v2"/></symbol>
+</svg>
+
+<style>
+.col{max-width:480px;width:100%;margin-inline:auto;padding-inline:20px}
+.gauge{padding-top:18px}
+.gauge-labels{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mist)}
+.gauge-labels b{font-weight:600;color:var(--ink)}
+.gauge-track{position:relative;height:3px;background:var(--line);margin-top:10px;border-radius:3px}
+.gauge-fill{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--w)*1%);background:var(--lamp);border-radius:3px;transition:width 1.8s ease-out}
+.gauge-dot{position:absolute;top:50%;inset-inline-start:calc(var(--w)*1%);width:12px;height:12px;margin-top:-6px;margin-inline-start:-6px;border-radius:50%;background:var(--lamp);box-shadow:0 0 14px var(--lamp);transition:inset-inline-start 1.8s ease-out}
+</style>
+<div class="col bar" id="bar" hidden>
+  <span class="bar-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>העוגן</span>
+  <button class="btn ghost" id="bar-close" type="button">סגירה</button>
+</div>
+<header class="col gauge" id="gauge" hidden aria-label="התקדמות בכלי">
+  <div class="gauge-labels"><b id="g-from">עכשיו</b><span id="g-to">אחרי</span></div>
+  <div class="gauge-track"><div class="gauge-fill"></div><div class="gauge-dot"></div></div>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;padding-block:26px 24px;gap:18px}
+.screen{display:flex;flex-direction:column;gap:22px;animation:rise .5s ease-out}
+.screen.mid{flex:1;justify-content:center}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:14px;color:var(--mist)}
+h1{font-size:clamp(54px,18vw,76px);line-height:1}
+h2{font-size:29px;line-height:1.25}
+.lead{font-size:19px;max-width:32ch}
+.soft{color:var(--mist);font-size:15px}
+.btn{min-height:52px;padding:12px 28px;border-radius:999px;border:1px solid var(--lamp);background:var(--lamp);color:var(--on-lamp);font-weight:600;font-size:18px;cursor:pointer;align-self:flex-start;transition:transform .15s ease-out,filter .15s ease-out}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400;font-size:16px;min-height:44px;padding:8px 20px}
+.btn.ghost:hover{border-color:var(--mist);filter:none}
+.row-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;color:var(--mist)}
+.field input[type=text],.field textarea{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:48px;width:100%;resize:none}
+.field input::placeholder,.field textarea::placeholder{color:var(--mist);opacity:.75}
+</style>
+<main class="col">
+
+<style>
+.sun{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 42%,var(--lamp),color-mix(in oklab,var(--lamp) 18%,transparent) 72%);animation:calm 9s ease-in-out infinite}
+@keyframes calm{0%,100%{transform:scale(.9);opacity:.75}45%{transform:scale(1.08);opacity:1}}
+.hero{position:relative;height:300px;margin-inline:-8px;border-radius:34px;overflow:hidden;box-shadow:0 26px 50px -30px color-mix(in oklab,var(--sea3) 80%,transparent)}
+.hero .sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.s1{stop-color:var(--sky1)}.s2{stop-color:var(--sky2)}.sunf{fill:var(--sun)}.h1{stop-color:var(--sun);stop-opacity:.55}.h2{stop-color:var(--sun);stop-opacity:0}
+.w1 path{fill:var(--sea1)}.w2 path{fill:var(--sea2)}.w3 path{fill:var(--sea3)}
+.w1{animation:drift 26s linear infinite}.w2{animation:drift 19s linear infinite reverse}.w3{animation:drift 14s linear infinite}
+@keyframes drift{to{transform:translateX(200px)}}
+.hero-text{position:absolute;inset-inline:26px;top:24px}
+.hero h1{font-size:66px;line-height:1}
+.hero .tag{font-size:17px;margin-top:8px;max-width:17ch}
+.sunk{position:absolute;inset-inline-end:30px;bottom:14px;width:62px;height:62px;color:#fff;opacity:.92;animation:sway 9s ease-in-out infinite;transform-origin:50% 0}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.hello{font-family:var(--display);font-size:30px;line-height:1.25;margin-top:6px}
+.bar{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
+.bar-brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:21px}
+.bar-brand svg{width:26px;height:26px}
+.ico{grid-row:1/3;align-self:center;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--sea3);background:color-mix(in oklab,var(--sea2) 20%,transparent)}
+.nlp .ico{color:color-mix(in oklab,var(--sun) 60%,var(--ink));background:color-mix(in oklab,var(--sun) 22%,transparent)}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;text-align:start;padding:20px 22px;border-radius:24px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:transform .15s ease-out,border-color .15s ease-out;box-shadow:0 12px 30px -20px color-mix(in oklab,var(--ink) 40%,transparent)}
+.card>*{position:relative}
+.card.warm::before{content:"";position:absolute;inset-inline-end:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in oklab,var(--lamp) 70%,transparent),transparent 68%)}
+.card.warm{padding-block:26px}
+button.card:hover{border-color:var(--lamp);transform:translateY(-1px)}
+.card b{font-family:var(--display);font-weight:500;font-size:24px;line-height:1.25}
+.card.warm{border-color:var(--lamp);background:color-mix(in oklab,var(--lamp) 16%,transparent)}
+.group{display:flex;flex-direction:column;padding-top:10px}
+.group h2{font-size:25px}
+.group>.soft{margin-block:2px 10px}
+.tool{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;text-align:start;padding:14px 0;border:0;border-top:1px solid var(--line);background:transparent;cursor:pointer;min-height:44px}
+.tool:hover .tool-name{color:color-mix(in oklab,var(--lamp) 70%,var(--ink))}
+.tool-name{font-family:var(--display);font-size:20px;transition:color .15s ease-out}
+.tool-min{font-size:14px;color:var(--mist);font-variant-numeric:tabular-nums;align-self:center}
+.tool-blurb{grid-column:2/-1;font-size:15px;color:var(--mist)}
+</style>
+  <!-- בית -->
+  <section class="screen" id="s-home">
+    <div class="hero">
+      <svg class="sky" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset=".62" class="s2"/></linearGradient>
+          <radialGradient id="g-halo"><stop offset="0" class="h1"/><stop offset="1" class="h2"/></radialGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#g-sky)"/>
+        <circle cx="112" cy="176" r="120" fill="url(#g-halo)"/>
+        <circle cx="112" cy="176" r="38" class="sunf"/>
+        <g class="w1"><path d="M-400 182q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V300H-400z"/></g>
+        <g class="w2"><path d="M-400 210q50-14 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V300H-400z"/></g>
+        <g class="w3"><path d="M-400 244q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V300H-400z"/></g>
+      </svg>
+      <div class="hero-text">
+        <h1>העוגן</h1>
+        <p class="tag">מאמן אישי לרגעים שבין לבין</p>
+      </div>
+      <svg class="sunk" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg>
+    </div>
+    <p class="hello" id="greet">שלום</p>
+    <p class="lead">מקום שקט לעצור בו רגע. בוחרים כלי אחד, עוברים אותו בנחת, וחוזרים לחיים.</p>
+    <button class="card warm" type="button" data-tool="airlock">
+      <b>תא מעבר מהעבודה הביתה</b>
+      <span class="soft">שתי דקות: מניחים את היום, נושמים ונכנסים הביתה שלמים.</span>
+    </button>
+    <button class="card" type="button" data-screen="voice">
+      <b>העוגן הקולי</b>
+      <span class="soft">שיחה עם העוגן ומדיטציה אישית, מוקראות בקול.</span>
+      <span class="eyebrow" id="voice-tag">הדגמה, ללא חיוב</span>
+    </button>
+    <div class="group" id="g-cbt">
+      <h2>כלים לחשיבה ולפעולה</h2>
+      <p class="soft">מבוססים על עקרונות CBT, שיטה עם בסיס מחקרי רחב.</p>
+    </div>
+    <div class="group" id="g-nlp">
+      <h2>תרגילים חווייתיים</h2>
+      <p class="soft">מעולם ה-NLP. רבים נעזרים בהם, אבל הבסיס המחקרי שלהם מוגבל.</p>
+    </div>
+    <div class="field">
+      <label for="anchor">משפט העוגן שלי</label>
+      <input type="text" id="anchor" dir="auto" maxlength="60" value="אני כאן. היום הזה מאחוריי.">
+      <p class="soft" id="home-note">המשפט הוא דוגמה. אפשר לכתוב משפט משלך, והוא יישמר רק במכשיר הזה.</p>
+    </div>
+  </section>
+
+<style>
+.chamber{position:relative;width:min(62vw,240px);aspect-ratio:1;margin-inline:auto;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+.lung{width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--lamp),color-mix(in oklab,var(--lamp) 25%,transparent) 70%);opacity:.9;transition:transform 4s ease-in-out}
+.lung.in{transform:scale(2.05)}
+.lung.out{transform:scale(1);transition-duration:6s}
+.breath-word{position:absolute;font-family:var(--display);font-size:26px;color:var(--on-lamp)}
+.hold{width:min(56vw,210px);aspect-ratio:1;border-radius:50%;border:1px solid var(--lamp);background:conic-gradient(var(--lamp) calc(var(--p,0)*1%),color-mix(in oklab,var(--lamp) 10%,transparent) 0);display:grid;place-items:center;cursor:pointer;margin-inline:auto;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold span{width:86%;aspect-ratio:1;border-radius:50%;background:color-mix(in oklab,var(--cold),var(--warm) calc(var(--w)*1%));display:grid;place-items:center;font-size:17px;padding:14px;text-align:center;line-height:1.4}
+.quote{font-family:var(--display);font-size:26px;line-height:1.4;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-size:16px;text-align:start;transition:background .15s ease-out,border-color .15s ease-out}
+.chip:hover{border-color:var(--mist)}
+.chip[aria-pressed="true"]{background:color-mix(in oklab,var(--lamp) 26%,transparent);border-color:var(--lamp)}
+.rate{display:flex;align-items:center;gap:14px}
+.rate input{flex:1;accent-color:var(--lamp);min-height:44px}
+.rate output{font-family:var(--display);font-size:30px;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.sum{display:flex;flex-direction:column;gap:14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+.sum div{display:flex;flex-direction:column;gap:2px}
+.sum .k{font-size:14px;color:var(--mist)}
+.sum .v{overflow-wrap:anywhere}
+.care{border:1px solid var(--lamp);border-radius:18px;padding:14px 16px;font-size:16px;background:var(--panel)}
+.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.plain li{padding-inline-start:18px;position:relative}
+.plain li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:7px;height:7px;border-radius:50%;background:var(--lamp)}
+.msgs{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 16px;border-radius:20px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.coach{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:color-mix(in oklab,var(--lamp) 24%,transparent)}
+.center{text-align:center;align-items:center}
+.center .btn,.center .row-btns{align-self:center;justify-content:center}
+</style>
+  <!-- מסך דינמי: כלים, המצב הקולי, שיחה ומדיטציה -->
+  <section class="screen mid" id="s-stage" hidden></section>
+  <p class="care" id="care" hidden role="status">נשמע שעובר עליך עכשיו משהו כבד, וכלי תרגול לא מספיק לרגע כזה. אפשר לדבר כבר עכשיו עם ער"ן בטלפון <span dir="ltr">1201</span>, או לפנות לאדם קרוב.</p>
+
+</main>
+
+<style>
+footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
+</style>
+<footer class="col">העוגן הוא תוכנה לאימון ולתרגול עצמי. הוא לא אדם, לא מאבחן, לא מטפל ולא מחליף איש מקצוע. במצוקה אפשר לפנות לער"ן בטלפון <span dir="ltr">1201</span>.</footer>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'maavar.v1';
+  var DEFAULT_ANCHOR = 'אני כאן. היום הזה מאחוריי.';
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('s-stage');
+  var state = { anchor: '', tool: null, step: -1, a: {}, voiceDemo: false, voiceOn: true, chat: [] };
+  var cap = { tts: null, sample: null, dict: null, ready: false };
+  var timers = [], raf = 0, audio = null, runToken = 0, aborter = null, dictTarget = null;
+
+  /* ---------- הכלים ---------- */
+  var CBT_NOTE = 'מבוסס על עקרונות CBT.';
+  var NLP_NOTE = 'תרגיל חווייתי מעולם ה-NLP. הבסיס המחקרי שלו מוגבל.';
+  var DISTORTIONS = ['הכול או כלום', 'קריאת מחשבות', 'ניבוי אסון', 'הכללת יתר', 'צריך וחייב', 'רואה רק את השלילי', 'תיוג עצמי', 'האשמה עצמית'];
+
+  var TOOLS = [
+    { id: 'airlock', fam: 'top', name: 'תא מעבר', min: 2, from: 'עבודה', to: 'בית',
+      blurb: 'מניחים את היום, נושמים דקה ונכנסים הביתה שלמים.',
+      note: 'משלב נשימה איטית, עוגן אישי וכוונת "אם־אז". לא בזמן נהיגה: מתחילים רק אחרי שחנית.',
+      steps: [
+        { t: 'input', title: 'מה נשאר היום בעבודה?', body: 'דבר אחד שעדיין יושב עליך. כותבים אותו כאן, והוא נשאר מחוץ לדלת.', label: 'הדבר שאני מניח', ph: 'למשל: השיחה עם המנהל שלא נסגרה', optional: true },
+        { t: 'breath', title: 'משווים לחצים', count: 6 },
+        { t: 'hold', title: function () { return state.anchor; }, body: 'בזמן הלחיצה אומרים את המשפט בלב. אותו משפט, אותו צליל ואותה לחיצה בכל יום, עד שהגוף מזהה אותם לבד.' },
+        { t: 'chips', key: 'intent', sum: 'הכוונה שלי', title: 'כשאני נכנס הביתה, אני…', own: 'או במילים שלי',
+          opts: ['מניח את הטלפון ליד הדלת', 'מחבק את הילדים לפני הכול', 'שותה כוס מים בשקט', 'שואל מישהו איך עבר היום שלו'] }
+      ],
+      done: 'הגעת.',
+      close: function (a) { return 'כשאני נכנס הביתה, אני ' + a.intent + '.'; } },
+
+    { id: 'record', fam: 'cbt', name: 'יומן מחשבות', min: 6,
+      blurb: 'בודקים מחשבה מטרידה מול העובדות ומנסחים מחשבה מאוזנת.',
+      steps: [
+        { t: 'input', key: 'sit', sum: 'המצב', title: 'מה קרה?', body: 'רק העובדות, כמו שמצלמה הייתה רואה אותן.', label: 'המצב', ph: 'למשל: שלחתי הודעה ולא ענו לי כל היום' },
+        { t: 'input', key: 'thought', sum: 'המחשבה', title: 'איזו מחשבה עלתה?', body: 'המשפט שעבר לך בראש באותו רגע.', label: 'המחשבה', ph: 'למשל: הוא כועס עליי' },
+        { t: 'rate', key: 'before', sum: 'עוצמת הרגש לפני', title: 'כמה זה חזק עכשיו?', body: 'עוצמת הרגש שהמחשבה מעוררת, מ־0 עד 10.' },
+        { t: 'input', key: 'pro', sum: 'בעד', title: 'מה תומך במחשבה?', body: 'עובדות בלבד, לא תחושות.', label: 'ראיות בעד', ph: 'למשל: בדרך כלל הוא עונה מהר' },
+        { t: 'input', key: 'con', sum: 'נגד', title: 'מה לא מתיישב איתה?', body: 'מה היית אומר לחבר טוב שחושב ככה?', label: 'ראיות נגד', ph: 'למשל: הוא סיפר שיש לו שבוע עמוס' },
+        { t: 'input', key: 'bal', sum: 'מחשבה מאוזנת', title: 'מחשבה מאוזנת יותר', body: 'משפט אחד שמחזיק גם את הבעד וגם את הנגד.', label: 'המחשבה החדשה', ph: 'למשל: ייתכן שהוא פשוט עסוק, ואשאל אותו מחר' },
+        { t: 'rate', key: 'after', sum: 'עוצמת הרגש אחרי', title: 'וכמה זה חזק עכשיו?', body: 'אותו סולם, מ־0 עד 10.' }
+      ],
+      close: function (a) { return a.bal; } },
+
+    { id: 'distort', fam: 'cbt', name: 'איזה עיוות זה?', min: 3,
+      blurb: 'נותנים שם לדפוס החשיבה, וזה כבר מחליש אותו.',
+      steps: [
+        { t: 'input', key: 'thought', sum: 'המחשבה', title: 'מה המחשבה שתוקעת אותך?', label: 'המחשבה', ph: 'למשל: אני אף פעם לא מצליח בדברים כאלה' },
+        { t: 'chips', key: 'kind', sum: 'הדפוס', title: 'לאיזה דפוס היא הכי דומה?', body: 'כולנו חושבים ככה לפעמים. בוחרים את הקרוב ביותר.', opts: DISTORTIONS },
+        { t: 'input', key: 'fix', sum: 'ניסוח מדויק יותר', title: 'איך זה נשמע בלי העיוות?', body: function (a) { return 'אותה מחשבה, הפעם בלי "' + a.kind + '".'; }, label: 'ניסוח מדויק יותר', ph: 'למשל: הפעם זה לא הלך, ובפעמים אחרות כן הצלחתי' }
+      ],
+      close: function (a) { return a.fix; } },
+
+    { id: 'activate', fam: 'cbt', name: 'פעולה קטנה אחת', min: 3,
+      blurb: 'כשאין כוח לכלום: בוחרים פעולה קטנה וקובעים לה זמן.',
+      steps: [
+        { t: 'chips', key: 'act', sum: 'הפעולה', title: 'איזו פעולה קטנה תעשה לך טוב?', body: 'פעולה של עד עשר דקות. קודם עושים, ומצב הרוח בא אחר כך.', own: 'או פעולה אחרת',
+          opts: ['הליכה קצרה בחוץ', 'להתקשר לאדם קרוב', 'לסדר פינה אחת בבית', 'מקלחת ובגדים נקיים', 'לשמוע שיר שאני אוהב'] },
+        { t: 'input', key: 'when', sum: 'מתי', title: 'מתי בדיוק?', body: 'יום ושעה, או מיד אחרי משהו שקורה בכל מקרה.', label: 'מתי', ph: 'למשל: היום, מיד אחרי ארוחת הערב' },
+        { t: 'input', key: 'block', sum: 'מה עלול להפריע', title: 'מה עלול לעצור אותך?', label: 'המכשול', ph: 'למשל: אתיישב על הספה ואשאר שם' },
+        { t: 'input', key: 'plan', sum: 'מה אעשה אז', title: 'ואם זה יקרה, מה תעשה?', body: function (a) { return 'אם ' + a.block + ', אז…'; }, label: 'התוכנית שלי', ph: 'למשל: אנעל נעליים לפני שאני מתיישב' }
+      ],
+      close: function (a) { return a.when + ': ' + a.act + '.'; } },
+
+    { id: 'solve', fam: 'cbt', name: 'פותרים בעיה', min: 5,
+      blurb: 'מגדירים בעיה אחת, מעלים שלוש אפשרויות ובוחרים צעד ראשון.',
+      steps: [
+        { t: 'input', key: 'prob', sum: 'הבעיה', title: 'מה הבעיה, במשפט אחד?', body: 'בעיה אחת, מוגדרת. לא "הכול".', label: 'הבעיה', ph: 'למשל: אני לא מספיק לסיים את הדוח עד יום חמישי' },
+        { t: 'input', key: 'o1', sum: 'אפשרות א', title: 'אפשרות ראשונה', body: 'בשלב הזה לא שופטים. גם רעיון חלקי נחשב.', label: 'אפשרות א', ph: 'למשל: לבקש דחייה של יומיים' },
+        { t: 'input', key: 'o2', sum: 'אפשרות ב', title: 'אפשרות שנייה', label: 'אפשרות ב', ph: 'למשל: לחלק את העבודה עם עמית' },
+        { t: 'input', key: 'o3', sum: 'אפשרות ג', title: 'אפשרות שלישית', body: 'אפשר גם רעיון קצת משוגע.', label: 'אפשרות ג', ph: 'למשל: להגיש גרסה מקוצרת' },
+        { t: 'chips', key: 'pick', sum: 'הבחירה', title: 'איזו מהן מתחילים לנסות?', opts: function (a) { return [a.o1, a.o2, a.o3]; } },
+        { t: 'input', key: 'first', sum: 'הצעד הראשון', title: 'מה הצעד הראשון, וכמה זמן הוא לוקח?', label: 'הצעד הראשון', ph: 'למשל: לכתוב למנהל הודעה, חמש דקות' }
+      ],
+      close: function (a) { return a.first; } },
+
+    { id: 'ifthen', fam: 'cbt', name: 'תוכנית אם־אז', min: 2,
+      blurb: 'הופכים כוונה טובה לתוכנית שמופעלת מעצמה ברגע הנכון.',
+      steps: [
+        { t: 'input', key: 'goal', sum: 'המטרה', title: 'מה אתה רוצה שיקרה?', label: 'המטרה', ph: 'למשל: לקרוא עשר דקות בכל ערב' },
+        { t: 'input', key: 'cue', sum: 'הרגע', title: 'מה הרגע שמפעיל את זה?', body: 'רגע ברור שקורה בכל מקרה.', label: 'כש…', ph: 'למשל: אני מסיים לצחצח שיניים' },
+        { t: 'input', key: 'act', sum: 'הפעולה', title: 'ומה תעשה באותו רגע?', body: function (a) { return 'כש' + a.cue + ', אני…'; }, label: 'אני…', ph: 'למשל: פותח את הספר שליד המיטה' }
+      ],
+      close: function (a) { return 'כש' + a.cue + ', אני ' + a.act + '.'; } },
+
+    { id: 'tiny', fam: 'cbt', name: 'הצעד הקטן ביותר', min: 2,
+      blurb: 'נגד דחיינות: מקטינים את המשימה עד שאי אפשר לסרב לה.',
+      steps: [
+        { t: 'input', key: 'task', sum: 'המשימה', title: 'מה אתה דוחה?', label: 'המשימה', ph: 'למשל: למלא את הטופס של הביטוח' },
+        { t: 'input', key: 'step', sum: 'שתי הדקות הראשונות', title: 'מה שתי הדקות הראשונות שלה?', body: 'רק ההתחלה: לפתוח, להוציא, לכתוב שורה אחת.', label: 'הצעד הקטן', ph: 'למשל: לפתוח את הטופס ולמלא את השם' },
+        { t: 'chips', key: 'when', sum: 'מתי', title: 'מתי עושים את שתי הדקות האלה?', opts: ['עכשיו, מיד אחרי התרגיל', 'היום בערב', 'מחר בבוקר'] }
+      ],
+      close: function (a) { return a.when + ': ' + a.step + '.'; } },
+
+    { id: 'worry', fam: 'cbt', name: 'מפרקים דאגה', min: 4,
+      blurb: 'מפרידים בין מה שבשליטתך לבין מה שלא, ונשארים עם צעד אחד.',
+      steps: [
+        { t: 'input', key: 'worry', sum: 'הדאגה', title: 'מה מדאיג אותך?', label: 'הדאגה', ph: 'למשל: הבדיקה של האוטו תעלה הרבה כסף' },
+        { t: 'input', key: 'mine', sum: 'בשליטתי', title: 'מה כאן בשליטתך?', label: 'בשליטתי', ph: 'למשל: לבקש הצעת מחיר ממוסך נוסף' },
+        { t: 'input', key: 'not', sum: 'לא בשליטתי', title: 'ומה לא בשליטתך?', body: 'את החלק הזה כותבים כדי להניח אותו.', label: 'לא בשליטתי', ph: 'למשל: מה בדיוק יימצא בבדיקה' },
+        { t: 'breath', title: 'מניחים את מה שלא בשליטתך', count: 3 },
+        { t: 'input', key: 'step', sum: 'הצעד שלי', title: 'צעד אחד בחלק שבשליטתך', label: 'הצעד שלי', ph: 'למשל: להתקשר מחר בעשר למוסך השני' }
+      ],
+      close: function (a) { return a.step; } },
+
+    { id: 'resource', fam: 'nlp', name: 'עוגן של כוח', min: 4,
+      blurb: 'מקשרים תחושה טובה ללחיצה אחת, כדי לקרוא לה כשצריך.',
+      steps: [
+        { t: 'chips', key: 'feel', sum: 'התחושה', title: 'איזו תחושה אתה רוצה שתהיה זמינה לך?', opts: ['שלווה', 'ביטחון', 'שמחה', 'מיקוד', 'אומץ'], own: 'או תחושה אחרת' },
+        { t: 'info', title: function (a) { return 'רגע אחד של ' + a.feel; }, body: 'עוצמים עיניים ונזכרים ברגע אמיתי שבו הרגשת ככה. איפה היית? מה ראית? מה שמעת? נשארים שם עד שהתחושה חוזרת לגוף.' },
+        { t: 'breath', title: 'נושמים לתוך התחושה', count: 3 },
+        { t: 'hold', title: function (a) { return a.feel; }, body: 'כשהתחושה בשיאה, לוחצים ומחזיקים. אפשר גם להצמיד אגודל לאצבע, באותה צורה בכל פעם.' },
+        { t: 'input', key: 'use', sum: 'מתי אשתמש', title: 'מתי תרצה לקרוא לתחושה הזו?', label: 'הרגע הבא', ph: 'למשל: לפני הפגישה ביום שלישי' }
+      ],
+      close: function (a) { return a.feel + ' בלחיצה אחת. ' + a.use + '.'; } },
+
+    { id: 'reframe', fam: 'nlp', name: 'מסגור מחדש', min: 3,
+      blurb: 'מסתכלים על אותו מצב מזווית שנותנת לך יותר מקום לזוז.',
+      steps: [
+        { t: 'input', key: 'sit', sum: 'המצב', title: 'מה המצב שמציק לך?', label: 'המצב', ph: 'למשל: לא קיבלתי את התפקיד' },
+        { t: 'input', key: 'other', sum: 'פירוש אחר', title: 'מה עוד זה יכול לומר?', body: 'פירוש אחר, שגם הוא אפשרי.', label: 'פירוש אחר', ph: 'למשל: חיפשו ניסיון מסוג אחר, לא משהו נגדי' },
+        { t: 'input', key: 'gain', sum: 'מה יש לי מזה', title: 'מה זה מאפשר לך, או מלמד אותך?', label: 'ההזדמנות', ph: 'למשל: עכשיו אני יודע על מה לשאול בראיון הבא' },
+        { t: 'input', key: 'line', sum: 'המשפט החדש', title: 'המשפט שאתה לוקח איתך', label: 'המשפט החדש', ph: 'למשל: זה היה תרגול טוב לקראת התפקיד הבא' }
+      ],
+      close: function (a) { return a.line; } },
+
+    { id: 'future', fam: 'nlp', name: 'צעד אל העתיד', min: 4,
+      blurb: 'רואים את המטרה כאילו כבר קרתה, וחוזרים עם סימן ראשון וצעד.',
+      steps: [
+        { t: 'input', key: 'goal', sum: 'המטרה', title: 'מה אתה רוצה שיקרה?', body: 'בלשון חיובית: מה כן, ולא מה לא.', label: 'המטרה', ph: 'למשל: לדבר רגוע מול כל הצוות' },
+        { t: 'info', title: 'זה כבר קרה', body: 'עוצמים עיניים. זה היום שאחרי, והמטרה הושגה. איפה אתה עומד? מי לידך? מה אתה אומר לעצמך? נשארים שם חצי דקה.' },
+        { t: 'breath', title: 'נושמים עם התמונה', count: 3 },
+        { t: 'input', key: 'sign', sum: 'הסימן הראשון', title: 'מה הסימן הראשון שזה מתחיל לקרות?', label: 'הסימן הראשון', ph: 'למשל: אני מרים יד ושואל שאלה אחת בישיבה' },
+        { t: 'input', key: 'step', sum: 'הצעד שלי השבוע', title: 'ומה הצעד שלך השבוע?', body: 'הדמיון נותן כיוון. הצעד הוא מה שמזיז.', label: 'הצעד שלי', ph: 'למשל: להכין שאלה אחת לישיבה של יום ראשון' }
+      ],
+      close: function (a) { return a.step; } },
+
+    { id: 'voice', fam: 'nlp', name: 'הקול הפנימי', min: 3,
+      blurb: 'מחליפים את המשפט הביקורתי במשפט שהיית אומר לחבר.',
+      steps: [
+        { t: 'input', key: 'crit', sum: 'הקול הביקורתי', title: 'מה הקול הביקורתי אומר לך?', label: 'המשפט שלו', ph: 'למשל: שוב פישלת, אי אפשר לסמוך עליך' },
+        { t: 'input', key: 'friend', sum: 'מה הייתי אומר לחבר', title: 'מה היית אומר לחבר טוב באותו מצב?', label: 'לחבר הייתי אומר', ph: 'למשל: טעית, זה קורה. מה אפשר לתקן?' },
+        { t: 'input', key: 'line', sum: 'המשפט החדש', title: 'ועכשיו אותו דבר, לעצמך', body: 'בגוף ראשון, בטון שבו מדברים עם מישהו שאוהבים.', label: 'המשפט החדש שלי', ph: 'למשל: טעיתי, ואני יודע מה לתקן' }
+      ],
+      close: function (a) { return a.line; } }
+  ];
+  var byId = {};
+  TOOLS.forEach(function (t) { byId[t.id] = t; });
+
+  /* ---------- עזרים ---------- */
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function button(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function val(v) { return typeof v === 'function' ? v(state.a) : v; }
+  function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
+  function wait(ms) { return new Promise(function (r) { later(r, ms); }); }
+  function stopAll() {
+    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); runToken++;
+    if (aborter) { try { aborter.abort(); } catch (e) {} aborter = null; }
+    if (cap.tts) { try { cap.tts.stop(); } catch (e) {} }
+    if (speech) { try { speech.cancel(); } catch (e) {} }
+    if (cap.dict && dictTarget) { try { Promise.resolve(cap.dict.stop()).catch(function () {}); } catch (e) {} }
+    dictTarget = null;
+  }
+  function setWarm(n) { root.style.setProperty('--w', Math.max(0, Math.min(100, Math.round(n)))); }
+  function chime(freqs) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var now = audio.currentTime;
+      freqs.forEach(function (f, i) {
+        var o = audio.createOscillator(), g = audio.createGain(), at = now + i * 0.12;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.09, at + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 2.6);
+        o.connect(g); g.connect(audio.destination);
+        o.start(at); o.stop(at + 2.8);
+      });
+    } catch (e) {}
+  }
+  /* הקראה בקול: רק כשהמצב הקולי פעיל והקול לא הושתק */
+  var speech = window.speechSynthesis || null, speechUnlocked = false, ttsOff = false, voiceErr = '';
+  /* באייפון הדפדפן מרשה דיבור רק אחרי נגיעה, ולכן "פותחים" את הקול בלחיצה הראשונה */
+  function unlockSpeech() {
+    if (!speech || speechUnlocked) return;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speech.speak(u); speechUnlocked = true; } catch (e) {}
+  }
+  document.addEventListener('click', unlockSpeech, true);
+  function localSpeak(text, rate) {
+    return new Promise(function (res) {
+      if (!speech || typeof SpeechSynthesisUtterance === 'undefined') { res(false); return; }
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'he-IL'; u.rate = rate || 0.9;
+        var v = speech.getVoices().filter(function (x) { return /^he/i.test(x.lang); })[0];
+        if (v) u.voice = v;
+        u.onend = function () { res(true); };
+        u.onerror = function (e) { voiceErr = (e && e.error) || 'device_voice'; res(false); };
+        speech.speak(u);
+      } catch (e) { voiceErr = 'device_voice'; res(false); }
+    });
+  }
+  /* קודם הקול של Claude; אם הוא לא זמין במכשיר הזה, הקול העברי של המכשיר */
+  function speak(text, rate, opts) {
+    var mine = runToken;
+    if (cap.tts && !ttsOff) {
+      return cap.tts.speak(text, opts || { rate: rate }).then(function () { return true; }, function (err) {
+        var code = (err && err.code) || 'unknown';
+        if (mine !== runToken || code === 'viewer_stopped') return false;
+        voiceErr = code;
+        if (code !== 'busy' && code !== 'rate_limited') ttsOff = true;
+        return localSpeak(text, rate);
+      });
+    }
+    if (!cap.tts) voiceErr = voiceErr || 'no_claude_voice';
+    return localSpeak(text, rate);
+  }
+  function canSpeak() { return !!(cap.tts || speech); }
+  function say(text, opts) {
+    if (!state.voiceDemo || !state.voiceOn || !text) return Promise.resolve(false);
+    return speak(String(text).slice(0, 2000), (opts && opts.rate) || 0.9, opts);
+  }
+  var CARE = /(להתאבד|התאבדות|לא רוצה לחיות|רוצה למות|לפגוע בעצמי|לסיים את החיים|אין טעם לחיות)/;
+  function checkCare(text) { if (CARE.test(text)) $('care').hidden = false; }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify({ anchor: state.anchor, voiceDemo: state.voiceDemo })); } catch (e) {}
+  }
+
+  /* ---------- בית ---------- */
+  function buildHome() {
+    var h = new Date().getHours();
+    $('greet').textContent = (h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב') + '.';
+    var ICONS = { record: 'i-bubble', distort: 'i-search', activate: 'i-sprout', solve: 'i-fork', ifthen: 'i-arrow', tiny: 'i-stairs', worry: 'i-cloud', resource: 'mark', reframe: 'i-frame', future: 'i-sunrise', voice: 'i-wave' };
+    var NS = 'http://www.w3.org/2000/svg';
+    TOOLS.forEach(function (t) {
+      if (t.fam === 'top') return;
+      var b = el('button', 'tool ' + t.fam); b.type = 'button'; b.dataset.tool = t.id;
+      var ico = el('span', 'ico'), svg = document.createElementNS(NS, 'svg'), use = document.createElementNS(NS, 'use');
+      svg.setAttribute('viewBox', ICONS[t.id] === 'mark' ? '0 0 64 64' : '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      use.setAttribute('href', '#' + ICONS[t.id]); svg.appendChild(use); ico.appendChild(svg); b.appendChild(ico);
+      b.appendChild(el('span', 'tool-name', t.name));
+      b.appendChild(el('span', 'tool-min', t.min + ' דק׳'));
+      b.appendChild(el('span', 'tool-blurb', t.blurb));
+      $(t.fam === 'cbt' ? 'g-cbt' : 'g-nlp').appendChild(b);
+    });
+    $('s-home').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tool],[data-screen]');
+      if (!b) return;
+      if (b.dataset.tool) openTool(b.dataset.tool); else openScreen(b.dataset.screen);
+    });
+    $('anchor').addEventListener('change', saveAnchor);
+    $('bar-close').addEventListener('click', function () { goHome(); });
+  }
+  function saveAnchor() { state.anchor = $('anchor').value.trim() || DEFAULT_ANCHOR; persist(); }
+  function goHome(note) {
+    stopAll();
+    state.tool = null; state.step = -1; state.a = {};
+    stage.hidden = true; $('gauge').hidden = true; $('bar').hidden = true; $('care').hidden = true;
+    $('s-home').hidden = false;
+    $('voice-tag').textContent = state.voiceDemo ? 'פעיל, בהדגמה ללא חיוב' : 'הדגמה, ללא חיוב';
+    if (note) $('home-note').textContent = note;
+    setWarm(0);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- מנוע הכלים ---------- */
+  function openTool(id) { saveAnchor(); state.tool = id; state.step = -1; state.a = {}; render(); }
+  function frame(mid, gauge) {
+    stopAll();
+    $('s-home').hidden = true; stage.hidden = false; $('gauge').hidden = !gauge; $('bar').hidden = false;
+    stage.className = 'screen' + (mid ? ' mid' : '');
+    stage.textContent = '';
+    stage.style.animation = 'none'; void stage.offsetWidth; stage.style.animation = '';
+    window.scrollTo(0, 0);
+  }
+  function next() { state.step++; render(); }
+  function back() { state.step--; render(); }
+
+  function render() {
+    var tool = byId[state.tool];
+    if (!tool) { goHome(); return; }
+    var n = tool.steps.length;
+    frame(true, true);
+    $('g-from').textContent = tool.from || 'עכשיו';
+    $('g-to').textContent = tool.to || 'אחרי';
+    setWarm(state.step < 0 ? 4 : (state.step + 1) / (n + 1) * 100);
+    if (state.step < 0) return renderIntro(tool);
+    if (state.step >= n) return renderDone(tool);
+    var s = tool.steps[state.step];
+    stage.appendChild(el('p', 'eyebrow', tool.name + ' · שלב ' + (state.step + 1) + ' מתוך ' + n));
+    ({ input: stepInput, chips: stepChips, rate: stepRate, info: stepInfo, breath: stepBreath, hold: stepHold })[s.t](s, tool);
+    var h = stage.querySelector('h2,.quote');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (s.t !== 'hold') say(val(s.title) + '. ' + (s.body ? val(s.body) : ''), { rate: 0.9, language: 'he' });
+  }
+
+  function nav(primary, label) {
+    var row = el('div', 'row-btns');
+    if (primary) { primary.textContent = label || 'המשך'; row.appendChild(primary); }
+    row.appendChild(button('btn ghost', state.step <= 0 ? 'חזרה לרשימה' : 'שלב קודם', function () { if (state.step <= 0) goHome(); else back(); }));
+    stage.appendChild(row);
+  }
+  function primaryBtn() { return button('btn', '', next); }
+
+  function renderIntro(tool) {
+    stage.appendChild(el('p', 'eyebrow', 'כ־' + tool.min + ' דקות · ' + tool.steps.length + ' שלבים'));
+    stage.appendChild(el('h2', null, tool.name));
+    stage.appendChild(el('p', 'lead', tool.blurb));
+    stage.appendChild(el('p', 'soft', tool.note || (tool.fam === 'cbt' ? CBT_NOTE : NLP_NOTE)));
+    var row = el('div', 'row-btns');
+    row.appendChild(button('btn', 'מתחילים', function () { chime([392]); next(); }));
+    row.appendChild(button('btn ghost', 'חזרה לרשימה', function () { goHome(); }));
+    stage.appendChild(row);
+  }
+
+  function head(s) {
+    stage.appendChild(el('h2', null, val(s.title)));
+    if (s.body) stage.appendChild(el('p', 'soft', val(s.body)));
+  }
+
+  function stepInput(s) {
+    head(s);
+    var f = el('div', 'field'), id = 'f-' + state.tool + '-' + state.step;
+    var l = el('label', null, s.label + (s.optional ? ' (לא חובה)' : '')); l.htmlFor = id;
+    var t = el('textarea'); t.id = id; t.dir = 'auto'; t.rows = 3; t.maxLength = 240; t.placeholder = s.ph || '';
+    t.value = (s.key && state.a[s.key]) || '';
+    f.appendChild(l); f.appendChild(t); stage.appendChild(f);
+    var go = primaryBtn();
+    function sync() {
+      var v = t.value.trim();
+      if (s.key) state.a[s.key] = v;
+      go.disabled = !s.optional && !v;
+      checkCare(v);
+    }
+    t.addEventListener('input', sync); sync();
+    nav(go);
+  }
+
+  function stepChips(s) {
+    head(s);
+    var wrap = el('div', 'chips'), go = primaryBtn(), own = null;
+    var opts = val(s.opts).filter(Boolean);
+    function pick(v, btn) {
+      state.a[s.key] = v;
+      Array.prototype.forEach.call(wrap.children, function (c) { c.setAttribute('aria-pressed', String(c === btn)); });
+      go.disabled = !v;
+    }
+    opts.forEach(function (o) {
+      var c = button('chip', o, function () { if (own) own.value = ''; pick(o, c); });
+      c.setAttribute('aria-pressed', String(state.a[s.key] === o));
+      wrap.appendChild(c);
+    });
+    stage.appendChild(wrap);
+    if (s.own) {
+      var f = el('div', 'field'), id = 'f-' + state.tool + '-' + state.step;
+      var l = el('label', null, s.own); l.htmlFor = id;
+      own = el('input'); own.type = 'text'; own.id = id; own.dir = 'auto'; own.maxLength = 80;
+      if (state.a[s.key] && opts.indexOf(state.a[s.key]) < 0) own.value = state.a[s.key];
+      own.addEventListener('input', function () { pick(own.value.trim(), null); checkCare(own.value); });
+      f.appendChild(l); f.appendChild(own); stage.appendChild(f);
+    }
+    go.disabled = !state.a[s.key];
+    nav(go);
+  }
+
+  function stepRate(s) {
+    head(s);
+    var row = el('div', 'rate'), id = 'f-' + state.tool + '-' + state.step;
+    var r = el('input'); r.type = 'range'; r.min = 0; r.max = 10; r.step = 1; r.id = id;
+    r.setAttribute('aria-label', val(s.title));
+    r.value = state.a[s.key] != null ? state.a[s.key] : 5;
+    var o = el('output', null, r.value); o.htmlFor = id;
+    r.addEventListener('input', function () { o.textContent = r.value; state.a[s.key] = r.value; });
+    state.a[s.key] = r.value;
+    row.appendChild(r); row.appendChild(o); stage.appendChild(row);
+    nav(primaryBtn());
+  }
+
+  function stepInfo(s) {
+    stage.appendChild(el('h2', null, val(s.title)));
+    stage.appendChild(el('p', 'lead', val(s.body)));
+    nav(primaryBtn(), 'הייתי שם, ממשיכים');
+  }
+
+  function stepBreath(s) {
+    stage.appendChild(el('h2', null, val(s.title)));
+    var ch = el('div', 'chamber'); ch.setAttribute('aria-hidden', 'true');
+    var lung = el('div', 'lung out'), word = el('span', 'breath-word', 'שאיפה');
+    ch.appendChild(el('div', 'ring')); ch.appendChild(lung); ch.appendChild(word);
+    stage.appendChild(ch);
+    var left = el('p', 'soft'); left.setAttribute('aria-live', 'polite'); stage.appendChild(left);
+    stage.appendChild(el('p', 'soft', 'שואפים לאט כשהעיגול גדל, נושפים לאט כשהוא קטן.'));
+    var n = 0;
+    (function cycle() {
+      if (n >= s.count) { next(); return; }
+      left.textContent = 'נשארו ' + (s.count - n) + ' נשימות';
+      later(function () {
+        lung.className = 'lung in'; word.textContent = 'שאיפה';
+        later(function () {
+          lung.className = 'lung out'; word.textContent = 'נשיפה';
+          later(function () { n++; cycle(); }, 6000);
+        }, 4000);
+      }, 400);
+    })();
+    nav(primaryBtn(), 'דלג');
+  }
+
+  function stepHold(s) {
+    stage.appendChild(el('p', 'quote', val(s.title)));
+    var b = el('button', 'hold'); b.type = 'button';
+    var label = el('span', null, 'לחץ והחזק חמש שניות'); b.appendChild(label);
+    stage.appendChild(b);
+    if (s.body) stage.appendChild(el('p', 'soft', val(s.body)));
+    var start = 0, done = false;
+    function tick() {
+      var p = Math.min(100, (performance.now() - start) / 50);
+      b.style.setProperty('--p', p);
+      if (p >= 100) { done = true; label.textContent = 'העוגן נקבע'; chime([392, 494, 587]); later(next, 1500); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    function down(e) {
+      if (done || start) return;
+      if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); }
+      start = performance.now(); label.textContent = 'ממשיכים להחזיק…'; chime([392]);
+      raf = requestAnimationFrame(tick);
+    }
+    function up() {
+      if (!start) return;
+      cancelAnimationFrame(raf); start = 0;
+      if (!done) { b.style.setProperty('--p', 0); label.textContent = 'שחררת מוקדם. לחץ והחזק שוב'; }
+    }
+    b.addEventListener('pointerdown', down); b.addEventListener('keydown', down);
+    ['pointerup', 'pointerleave', 'pointercancel', 'keyup'].forEach(function (ev) { b.addEventListener(ev, up); });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    nav(null);
+  }
+
+  function renderDone(tool) {
+    setWarm(100);
+    stage.appendChild(el('p', 'eyebrow', tool.name + ' · סיום'));
+    stage.appendChild(el('h2', null, tool.done || 'זה מה שאתה לוקח איתך'));
+    var line = tool.close(state.a);
+    stage.appendChild(el('p', 'quote', line));
+    say(line, { rate: 0.85 });
+    var lines = [line];
+    if (tool.id !== 'airlock') {
+      var sum = el('div', 'sum');
+      tool.steps.forEach(function (s) {
+        if (!s.key || !s.sum || !state.a[s.key]) return;
+        var d = el('div');
+        d.appendChild(el('span', 'k', s.sum)); d.appendChild(el('span', 'v', state.a[s.key]));
+        sum.appendChild(d);
+        lines.push(s.sum + ': ' + state.a[s.key]);
+      });
+      stage.appendChild(sum);
+    }
+    var note = el('p', 'soft', 'הסיכום לא נשמר. אם הוא חשוב לך, העתק אותו לפני הסגירה.');
+    note.setAttribute('aria-live', 'polite');
+    var copy = button('btn ghost', 'העתק סיכום', function () {
+      var text = tool.name + '\n' + lines.join('\n');
+      var fail = function () { note.textContent = 'ההעתקה לא הצליחה. אפשר לסמן את הטקסט ולהעתיק ידנית.'; };
+      try { navigator.clipboard.writeText(text).then(function () { note.textContent = 'הסיכום הועתק.'; }, fail); } catch (e) { fail(); }
+    });
+    var row = el('div', 'row-btns');
+    row.appendChild(button('btn', 'סיימתי, סגור', function () { goHome('הכלי נסגר. נתראה בפעם הבאה שתצטרך אותו.'); }));
+    row.appendChild(copy);
+    stage.appendChild(row); stage.appendChild(note);
+    if (tool.id === 'airlock') {
+      var left = 15;
+      note.textContent = 'התא נסגר מעצמו בעוד ' + left + ' שניות. אין כאן מה לגלול.';
+      (function tick() {
+        later(function () {
+          left--;
+          if (left <= 0) { goHome('התא נסגר. נתראה במעבר הבא.'); return; }
+          note.textContent = 'התא נסגר מעצמו בעוד ' + left + ' שניות. אין כאן מה לגלול.';
+          tick();
+        }, 1000);
+      })();
+    }
+  }
+
+  /* ---------- העוגן הקולי ---------- */
+  function openScreen(name) {
+    saveAnchor();
+    state.tool = name; state.step = -1; state.a = {};
+    ({ voice: renderVoice, talk: renderTalk, med: renderMedSetup })[name]();
+  }
+  function list(items) {
+    var ul = el('ul', 'plain');
+    items.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+    return ul;
+  }
+
+  function renderVoice() {
+    frame(false, false); setWarm(state.voiceDemo ? 40 : 10);
+    stage.appendChild(el('p', 'eyebrow', state.voiceDemo ? 'המצב הקולי פעיל · הדגמה ללא חיוב' : 'הדגמה · אין חיוב ואין צורך בכרטיס'));
+    stage.appendChild(el('h2', null, 'העוגן הקולי'));
+    if (!state.voiceDemo) {
+      stage.appendChild(el('p', 'lead', 'העוגן מדבר איתך בקול רגוע, מקשיב למה שעובר עליך ובונה לך מדיטציה אישית.'));
+      stage.appendChild(list([
+        'שיחה פתוחה עם מאמן אישי, בכתב ובקול',
+        'מדיטציה שנכתבת במיוחד בשבילך ומוקראת לאט',
+        'הקראה בקול של כל הכלים בספרייה'
+      ]));
+      var terms = el('div', 'sum');
+      [['מחיר חודשי', 'ייקבע לפני ההשקה ויוצג כאן, לפני ההצטרפות'],
+       ['איך מפסיקים', 'בלחיצה אחת, מהמסך הזה, בכל רגע'],
+       ['מה קורה אחרי הפסקה', 'החיוב נעצר, והכלים החינמיים נשארים פתוחים']].forEach(function (r) {
+        var d = el('div'); d.appendChild(el('span', 'k', r[0])); d.appendChild(el('span', 'v', r[1])); terms.appendChild(d);
+      });
+      stage.appendChild(terms);
+      var row = el('div', 'row-btns');
+      row.appendChild(button('btn', 'הפעל בהדגמה, ללא חיוב', function () { state.voiceDemo = true; persist(); chime([392, 494]); renderVoice(); }));
+      row.appendChild(button('btn ghost', 'חזרה', function () { goHome(); }));
+      stage.appendChild(row);
+      stage.appendChild(el('p', 'soft', 'זו הדגמה של מסך ההצטרפות. תשלום אמיתי עדיין לא מחובר, ולכן אין כאן שדה לכרטיס אשראי.'));
+      return;
+    }
+    var talk = button('card', '', function () { openScreen('talk'); });
+    talk.appendChild(el('b', null, 'שיחה עם העוגן'));
+    talk.appendChild(el('span', 'soft', 'מספרים מה עובר עליך, והעוגן מקשיב, שואל ומציע תרגיל קצר.'));
+    var med = button('card', '', function () { openScreen('med'); });
+    med.appendChild(el('b', null, 'מדיטציה אישית'));
+    med.appendChild(el('span', 'soft', 'בוחרים נושא ואורך, והעוגן כותב ומקריא מדיטציה רק בשבילך.'));
+    stage.appendChild(talk); stage.appendChild(med);
+    var status = el('p', 'soft'); status.setAttribute('aria-live', 'polite');
+    status.textContent = !cap.ready ? 'בודק אם הקול זמין במכשיר הזה…'
+      : !cap.sample ? 'השיחה והמדיטציה פועלות כשפותחים את העוגן מתוך Claude. כאן הן לא זמינות כרגע.'
+      : cap.tts ? 'הקול זמין. הוא מתחיל לדבר אחרי הלחיצה הראשונה שלך.'
+      : speech ? 'הקול של Claude לא זמין במכשיר הזה, ולכן העוגן ידבר בקול העברי של המכשיר.'
+      : 'הקראה בקול לא זמינה כאן, ולכן התשובות יופיעו בכתב.';
+    stage.appendChild(status);
+    var row2 = el('div', 'row-btns');
+    row2.appendChild(button('btn ghost', 'חזרה לרשימה', function () { goHome(); }));
+    row2.appendChild(button('btn ghost', 'הפסק את המצב הקולי', function () {
+      state.voiceDemo = false; state.chat = []; persist();
+      goHome('המצב הקולי הופסק. אפשר להפעיל אותו שוב בכל רגע.');
+    }));
+    stage.appendChild(row2);
+  }
+
+  var COACH = 'אתה "העוגן", מאמן אישי לתרגול עצמי. אתה תוכנה, לא אדם ולא מטפל, ואם שואלים אותך אתה אומר זאת בפשטות. ' +
+    'דבר עברית פשוטה, חמה ורגועה. ענה בקצרה: עד ארבעה משפטים, בלי רשימות, בלי כותרות ובלי סימני עיצוב, כי התשובה מוקראת בקול. ' +
+    'הקשב, שקף בקצרה את מה ששמעת, ואז שאל שאלה אחת או הצע תרגיל קצר אחד: נשימה איטית, בדיקת מחשבה מול העובדות, צעד קטן, או תוכנית "אם־אז". ' +
+    'היה כן: אל תסכים אוטומטית, ומותר לך לאתגר בעדינות. אל תאבחן, אל תבטיח ריפוי ואל תיתן עצות רפואיות. ' +
+    'עודד קשר עם אנשים אמיתיים בחייו של המשתמש, ואל תציג את עצמך כתחליף להם. ' +
+    'אם המשתמש מתאר מצוקה קשה, מחשבות על פגיעה עצמית או סכנה, אמור בחום שזה גדול מכלי תרגול, והפנה אותו לער"ן בטלפון 1201, למוקד 101 במצב חירום, ולאדם קרוב.';
+
+  function renderTalk() {
+    frame(false, false); setWarm(30);
+    stage.appendChild(el('p', 'eyebrow', 'העוגן הקולי · שיחה'));
+    stage.appendChild(el('h2', null, 'מה עובר עליך עכשיו?'));
+    var msgs = el('div', 'msgs'); msgs.setAttribute('aria-live', 'polite'); stage.appendChild(msgs);
+    function bubble(role, text) { var m = el('p', 'msg ' + (role === 'user' ? 'me' : 'coach'), text); msgs.appendChild(m); return m; }
+    if (!state.chat.length) bubble('assistant', 'אני כאן ומקשיב. אפשר לכתוב כמה מילים על מה שיושב עליך, ונתחיל משם.');
+    state.chat.forEach(function (m) { bubble(m.role, m.content); });
+
+    var f = el('div', 'field');
+    var l = el('label', null, 'ההודעה שלי'); l.htmlFor = 'talk-input';
+    var t = el('textarea'); t.id = 'talk-input'; t.dir = 'auto'; t.rows = 3; t.maxLength = 600; t.placeholder = 'כותבים כאן, בחופשיות';
+    f.appendChild(l); f.appendChild(t); stage.appendChild(f);
+    var note = el('p', 'soft', 'השיחה לא נשמרת אחרי שסוגרים. העוגן הוא תוכנה, ולפעמים הוא טועה.');
+    note.setAttribute('aria-live', 'polite');
+    var send = button('btn', 'שלח', submit); send.disabled = true;
+    var voiceBtn = button('btn ghost', '', function () {
+      state.voiceOn = !state.voiceOn;
+      if (!state.voiceOn) { if (cap.tts) { try { cap.tts.stop(); } catch (e) {} } if (speech) { try { speech.cancel(); } catch (e) {} } }
+      voiceBtn.textContent = state.voiceOn ? 'השתק קול' : 'הפעל קול';
+    });
+    voiceBtn.textContent = state.voiceOn ? 'השתק קול' : 'הפעל קול';
+    var row = el('div', 'row-btns'); row.appendChild(send);
+    if (cap.dict) {
+      var mic = button('btn ghost', 'דבר במקום לכתוב', function () {
+        if (dictTarget) { cap.dict.stop().catch(function () {}); return; }
+        dictTarget = t; mic.textContent = 'מקשיב… לחץ לסיום';
+        cap.dict.start().catch(function () { dictTarget = null; mic.textContent = 'דבר במקום לכתוב'; note.textContent = 'המיקרופון לא זמין כרגע. אפשר להמשיך בכתיבה.'; });
+      });
+      mic.id = 'mic-btn';
+      row.appendChild(mic);
+    }
+    if (canSpeak()) row.appendChild(voiceBtn);
+    row.appendChild(button('btn ghost', 'סיום שיחה', function () { state.chat = []; openScreen('voice'); }));
+    stage.appendChild(row); stage.appendChild(note);
+    t.addEventListener('input', function () { send.disabled = !t.value.trim(); });
+
+    function submit() {
+      var text = t.value.trim();
+      if (!text) return;
+      if (!cap.sample) { note.textContent = 'השיחה פועלת כשפותחים את העוגן מתוך Claude. כאן היא לא זמינה כרגע.'; return; }
+      checkCare(text);
+      bubble('user', text); state.chat.push({ role: 'user', content: text });
+      t.value = ''; send.disabled = true; t.disabled = true;
+      var out = bubble('assistant', 'העוגן חושב…');
+      var input = state.chat.slice(-12).map(function (m, i) { return i === 0 ? { role: m.role, content: COACH + '\n\nהמשתמש כותב: ' + m.content } : m; });
+      if (input[0].role !== 'user') input.shift(), input[0] = { role: 'user', content: COACH + '\n\nהמשתמש כותב: ' + input[0].content };
+      aborter = new AbortController();
+      var mine = runToken;
+      cap.sample(input, { cache: false, signal: aborter.signal, onText: function (p) { if (mine === runToken) out.textContent = p.text; } })
+        .then(function (res) {
+          if (mine !== runToken) return;
+          out.textContent = res.text; state.chat.push({ role: 'assistant', content: res.text });
+          if (state.voiceOn) say(res.text, { rate: 0.9 }).then(function (spoke) {
+            if (mine === runToken && !spoke) note.textContent = 'הקול לא פעל במכשיר הזה' + (voiceErr ? ' (' + voiceErr + ')' : '') + ', ולכן התשובה מופיעה רק בכתב.';
+          });
+        }, function (err) {
+          if (mine !== runToken) return;
+          state.chat.pop(); msgs.removeChild(out); t.value = text;
+          note.textContent = err && err.code === 'rate_limited' ? 'צריך לחכות רגע לפני ההודעה הבאה. ההודעה שלך נשארה בתיבה.' : 'התשובה לא הגיעה. ההודעה שלך נשארה בתיבה, ואפשר לשלוח שוב.';
+        })
+        .then(function () { if (mine === runToken) { t.disabled = false; send.disabled = !t.value.trim(); out.scrollIntoView({ block: 'nearest' }); } });
+    }
+  }
+
+  function renderMedSetup() {
+    frame(true, false); setWarm(20);
+    var pick = { theme: 'הרגעה', min: 3 }, about = '';
+    stage.appendChild(el('p', 'eyebrow', 'העוגן הקולי · מדיטציה אישית'));
+    stage.appendChild(el('h2', null, 'איזו מדיטציה מתאימה לך עכשיו?'));
+    function chipRow(label, opts, key, fmt) {
+      var wrap = el('div', 'chips'); wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', label);
+      opts.forEach(function (o) {
+        var c = button('chip', fmt ? fmt(o) : o, function () {
+          pick[key] = o;
+          Array.prototype.forEach.call(wrap.children, function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+        });
+        c.setAttribute('aria-pressed', String(pick[key] === o));
+        wrap.appendChild(c);
+      });
+      stage.appendChild(el('p', 'soft', label)); stage.appendChild(wrap);
+    }
+    chipRow('נושא', ['הרגעה', 'שינה', 'מיקוד', 'הכרת תודה', 'כוח לקראת משהו'], 'theme');
+    chipRow('אורך', [3, 5, 8], 'min', function (n) { return n + ' דקות'; });
+    var f = el('div', 'field');
+    var l = el('label', null, 'משהו שכדאי שהעוגן יידע (לא חובה)'); l.htmlFor = 'med-about';
+    var t = el('textarea'); t.id = 'med-about'; t.dir = 'auto'; t.rows = 2; t.maxLength = 240; t.placeholder = 'למשל: מחר יש לי ראיון ואני מתוח';
+    t.addEventListener('input', function () { about = t.value.trim(); checkCare(about); });
+    f.appendChild(l); f.appendChild(t); stage.appendChild(f);
+    var note = el('p', 'soft', 'העוגן כותב את המדיטציה במקום, ולכן ההכנה לוקחת כמה שניות.'); note.setAttribute('aria-live', 'polite');
+    var go = button('btn', 'הכן לי מדיטציה', function () {
+      if (!cap.sample) { note.textContent = 'המדיטציה האישית פועלת כשפותחים את העוגן מתוך Claude. כאן היא לא זמינה כרגע.'; return; }
+      go.disabled = true; note.textContent = 'העוגן כותב לך מדיטציה…';
+      var n = pick.min * 4;
+      var prompt = 'כתוב מדיטציה מודרכת בעברית, בגוף שני, בלשון פשוטה, איטית ורגועה. הנושא: ' + pick.theme + '. ' +
+        (about ? 'מה שהאדם סיפר: ' + about + '. ' : '') +
+        'כתוב בדיוק ' + n + ' שורות. בכל שורה משפט אחד או שניים קצרים. שורה אחת בכל שורה, בלי מספור, בלי כותרות ובלי סימני עיצוב. ' +
+        'התחל בנשימה ובהרפיית הגוף, המשך בדמיון מודרך עדין, וסיים בחזרה איטית לחדר. אל תאבחן ואל תבטיח ריפוי.';
+      aborter = new AbortController();
+      var mine = runToken;
+      cap.sample(prompt, { cache: false, signal: aborter.signal }).then(function (res) {
+        if (mine !== runToken) return;
+        var lines = res.text.split('\n').map(function (x) { return x.replace(/^[\s\d.\-*•]+/, '').trim(); }).filter(Boolean);
+        if (lines.length < 3) throw new Error('short');
+        runMed(lines, pick);
+      }).catch(function () {
+        if (mine !== runToken) return;
+        go.disabled = false; note.textContent = 'ההכנה לא הצליחה הפעם. אפשר לנסות שוב בעוד רגע.';
+      });
+    });
+    var row = el('div', 'row-btns'); row.appendChild(go);
+    row.appendChild(button('btn ghost', 'חזרה', function () { openScreen('voice'); }));
+    stage.appendChild(row); stage.appendChild(note);
+  }
+
+  function runMed(lines, pick) {
+    frame(true, true);
+    stage.className = 'screen mid center';
+    $('g-from').textContent = 'התחלה'; $('g-to').textContent = 'חזרה לחדר';
+    stage.appendChild(el('p', 'eyebrow', 'מדיטציה · ' + pick.theme + ' · ' + pick.min + ' דקות'));
+    var sun = el('div', 'sun'); sun.setAttribute('aria-hidden', 'true'); stage.appendChild(sun);
+    var line = el('p', 'quote'); line.setAttribute('aria-live', 'polite'); stage.appendChild(line);
+    var paused = false, useTts = canSpeak() && state.voiceOn;
+    var pauseBtn = button('btn ghost', 'השהה', function () {
+      paused = !paused; pauseBtn.textContent = paused ? 'המשך' : 'השהה';
+      if (!useTts) return;
+      try { if (cap.tts && !ttsOff) { paused ? cap.tts.pause() : cap.tts.resume(); } else if (speech) { paused ? speech.pause() : speech.resume(); } } catch (e) {}
+    });
+    var row = el('div', 'row-btns'); row.appendChild(pauseBtn);
+    row.appendChild(button('btn ghost', 'סיים עכשיו', function () { openScreen('voice'); }));
+    stage.appendChild(row);
+    var mine = runToken;
+    (async function () {
+      for (var i = 0; i < lines.length; i++) {
+        if (mine !== runToken) return;
+        while (paused) { await wait(400); if (mine !== runToken) return; }
+        line.textContent = lines[i];
+        setWarm((i + 1) / (lines.length + 1) * 100);
+        if (useTts) {
+          var ok = await speak(lines[i], 0.8, { rate: 0.8 });
+          if (mine !== runToken) return;
+          if (!ok) useTts = false;
+        }
+        await wait(useTts ? 5000 : 9000);
+      }
+      if (mine !== runToken) return;
+      setWarm(100); chime([392, 494, 587]);
+      line.textContent = 'המדיטציה הסתיימה. קח איתך נשימה אחת איטית להמשך היום.';
+      row.textContent = '';
+      row.appendChild(button('btn', 'סיימתי, סגור', function () { goHome('המדיטציה נסגרה. נתראה בפעם הבאה שתצטרך אותה.'); }));
+    })();
+  }
+
+  /* ---------- יכולות: קול, שיחה והכתבה ---------- */
+  function loadCaps() {
+    var c = window.claude;
+    if (!c || !c.use) { cap.ready = true; return; }
+    Promise.all(['tts', 'sample', 'dictation'].map(function (n) { return c.use(n).catch(function () { return null; }); })).then(function (r) {
+      cap.tts = r[0]; cap.sample = r[1]; cap.dict = r[2]; cap.ready = true;
+      if (cap.dict) {
+        cap.dict.onFinal(function (p) {
+          if (!dictTarget) return;
+          dictTarget.value = (dictTarget.value ? dictTarget.value + ' ' : '') + p.text;
+          dictTarget.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        cap.dict.onState(function (s) {
+          if (s.state !== 'idle') return;
+          dictTarget = null;
+          var m = $('mic-btn'); if (m) m.textContent = 'דבר במקום לכתוב';
+        });
+      }
+      if (state.tool === 'voice') renderVoice();
+    });
+  }
+
+  /* ---------- אתחול ---------- */
+  function start(data) {
+    buildHome();
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved && typeof saved.anchor === 'string') state.anchor = saved.anchor;
+      if (saved && saved.voiceDemo === true) state.voiceDemo = true;
+    } catch (e) {}
+    data = data || {};
+    if (typeof data.anchor === 'string' && data.anchor) state.anchor = data.anchor;
+    if (data.voiceDemo === true) state.voiceDemo = true;
+    if (Array.isArray(data.chat)) state.chat = data.chat.filter(function (m) { return m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant'); });
+    if (state.anchor && state.anchor !== DEFAULT_ANCHOR) {
+      $('anchor').value = state.anchor;
+      $('home-note').textContent = 'משפט העוגן שלך שמור רק במכשיר הזה.';
+    }
+    state.anchor = state.anchor || DEFAULT_ANCHOR;
+    $('voice-tag').textContent = state.voiceDemo ? 'פעיל, בהדגמה ללא חיוב' : 'הדגמה, ללא חיוב';
+    loadCaps();
+    if (data.tool && byId[data.tool]) {
+      state.tool = data.tool; state.a = data.a || {};
+      state.step = Math.min(data.step | 0, byId[data.tool].steps.length);
+      render();
+    } else if (data.tool === 'talk' && state.voiceDemo) {
+      state.tool = 'talk'; renderTalk();
+    }
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () {
+    return { anchor: $('anchor').value, tool: state.tool, step: state.step, a: state.a, voiceDemo: state.voiceDemo, chat: state.chat.slice(-12) };
+  });
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
