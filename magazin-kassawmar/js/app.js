@@ -38,6 +38,17 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    seahorse: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M150 96 C196 96 214 150 196 190 C182 222 150 236 150 258 C150 282 192 284 192 262 C192 250 176 248 174 258" ' + S + ' stroke-width="22"/>' +
+        '<circle cx="146" cy="82" r="28" ' + W + '/>' +
+        '<path d="M124 78 L72 94 L76 108 L128 100 Z" ' + W + '/>' +
+        '<path d="M140 56 L148 36 L160 58 Z" ' + W + '/>' +
+        '<path d="M206 138 L236 126 L232 162 Z" ' + W + ' opacity=".8"/>' +
+        '<circle cx="138" cy="78" r="5" fill="#000" fill-opacity=".4"/>';
+      return h + '<path d="M270 150 H292 V128 M310 128 V150 H332 M332 168 H310 V190 M292 190 V168 H270" ' + S + ' stroke-width="9" stroke-linejoin="round"/>' +
+        '<circle cx="301" cy="159" r="7" ' + W + ' opacity=".85"/>';
+    },
     glide: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<rect x="0" y="0" width="40" height="300" ' + W + ' opacity=".85"/>' +
