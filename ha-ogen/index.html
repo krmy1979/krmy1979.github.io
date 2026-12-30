@@ -87,7 +87,7 @@ h2{font-size:29px;line-height:1.25}
 .row-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:14px;color:var(--mist)}
-.field input[type=text],.field textarea{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:48px;width:100%;resize:none}
+.field input[type=text],.field input[type=password],.field textarea{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:48px;width:100%;resize:none}
 .field input::placeholder,.field textarea::placeholder{color:var(--mist);opacity:.75}
 </style>
 <main class="col">
@@ -228,7 +228,7 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
   var $ = function (id) { return document.getElementById(id); };
   var stage = $('s-stage');
   var state = { anchor: '', tool: null, step: -1, a: {}, voiceDemo: false, voiceOn: true, chat: [] };
-  var cap = { tts: null, sample: null, dict: null, ready: false };
+  var cap = { tts: null, sample: null, dict: null, ready: false, claude: false, engine: null };
   var timers = [], raf = 0, audio = null, runToken = 0, aborter = null, dictTarget = null;
 
   /* ---------- הכלים ---------- */
@@ -705,6 +705,104 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     }
   }
 
+  /* ---------- מנוע חיצוני (Gemini) ----------
+     מחוץ ל-Claude אין לעוגן "מוח". כאן אפשר לחבר מנוע עם מפתח אישי: המפתח נשמר רק במכשיר הזה,
+     וההודעות נשלחות ישירות ל-Google כדי לקבל תשובה. בתוך Claude המנוע הזה לא בשימוש. */
+  var ENG_KEY = 'haogen.engine.v1';
+  var GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  var GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  function engineKey() {
+    try { var d = JSON.parse(localStorage.getItem(ENG_KEY) || 'null'); return (d && typeof d.key === 'string' && d.key) || ''; } catch (e) { return ''; }
+  }
+  function engineSave(key) {
+    try { if (key) localStorage.setItem(ENG_KEY, JSON.stringify({ key: key })); else localStorage.removeItem(ENG_KEY); } catch (e) {}
+    applyEngine();
+  }
+  function applyEngine() {
+    if (cap.claude) return;
+    var key = engineKey();
+    cap.sample = key ? geminiSample : null;
+    cap.engine = key ? 'gemini' : null;
+  }
+  function engineErr(code) { var e = new Error(code); e.code = code; return e; }
+  function geminiSample(input, opts) {
+    var key = engineKey();
+    if (!key) return Promise.reject(engineErr('bad_key'));
+    var contents = typeof input === 'string'
+      ? [{ role: 'user', parts: [{ text: input }] }]
+      : input.map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text: String(m.content) }] }; });
+    var body = JSON.stringify({ contents: contents, generationConfig: { temperature: 0.7 } });
+    function attempt(i) {
+      return fetch(GEMINI + encodeURIComponent(GEMINI_MODELS[i]) + ':generateContent', {
+        method: 'POST', headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        body: body, signal: opts && opts.signal
+      }).then(function (res) {
+        if (res.status === 404 && i + 1 < GEMINI_MODELS.length) return attempt(i + 1);
+        if (res.status === 429) throw engineErr('rate_limited');
+        if (res.status === 400 || res.status === 401 || res.status === 403) throw engineErr('bad_key');
+        if (!res.ok) throw engineErr('server');
+        return res.json().then(function (data) {
+          var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          var text = parts.map(function (x) { return x.text || ''; }).join('').trim();
+          if (!text) throw engineErr('empty');
+          if (opts && opts.onText) opts.onText({ text: text });
+          return { text: text };
+        });
+      }, function (err) {
+        if (err && err.name === 'AbortError') throw err;
+        throw engineErr('network');
+      });
+    }
+    return attempt(0);
+  }
+  function engineNote(err, fallback) {
+    var code = err && err.code;
+    if (code === 'rate_limited') return cap.engine ? 'המכסה החינמית של המנוע נגמרה לרגע זה. אפשר לנסות שוב בעוד דקה.' : 'צריך לחכות רגע לפני ההודעה הבאה.';
+    if (code === 'bad_key') return 'המנוע דחה את המפתח. אפשר לבדוק או להחליף אותו במסך "העוגן הקולי".';
+    if (code === 'network') return 'אין חיבור לאינטרנט כרגע, ולכן העוגן לא הצליח לענות.';
+    return fallback;
+  }
+  function engineCard() {
+    var box = el('div', 'sum'), connected = !!engineKey();
+    var head = el('div');
+    head.appendChild(el('span', 'k', 'מנוע השיחה'));
+    head.appendChild(el('span', 'v', connected ? 'מחובר ל-Gemini עם המפתח שלך' : 'לא מחובר'));
+    box.appendChild(head);
+    var note = el('p', 'soft'); note.setAttribute('aria-live', 'polite');
+    if (connected) {
+      box.appendChild(el('p', 'soft', 'מה שכותבים בשיחה ובמדיטציה נשלח ל-Google כדי לקבל תשובה. המפתח נשמר רק במכשיר הזה.'));
+      var off = el('div', 'row-btns');
+      off.appendChild(button('btn ghost', 'נתק את המנוע ומחק את המפתח', function () { engineSave(''); state.chat = []; renderVoice(); }));
+      box.appendChild(off);
+      return box;
+    }
+    box.appendChild(el('p', 'soft', 'כאן, מחוץ ל-Claude, השיחה והמדיטציה צריכות מנוע. אפשר לחבר מפתח אישי וחינמי של Gemini: יוצרים מפתח באתר Google AI Studio ומדביקים אותו כאן.'));
+    var link = el('a', 'soft', 'פתיחת Google AI Studio ליצירת מפתח');
+    link.href = 'https://aistudio.google.com/apikey'; link.target = '_blank'; link.rel = 'noopener'; link.style.textDecoration = 'underline';
+    box.appendChild(link);
+    box.appendChild(el('p', 'soft', 'חשוב לדעת: מה שכותבים בשיחה יישלח ל-Google. במסלול החינמי Google משתמשת בתוכן לשיפור המוצרים שלה, ובודקים אנושיים שלה עשויים לקרוא אותו. לכן לא כותבים כאן פרטים מזהים או דברים אישיים שלא נוח שיצאו מהמכשיר. המפתח נשמר רק במכשיר הזה.'));
+    var f = el('div', 'field');
+    var l = el('label', null, 'מפתח Gemini'); l.htmlFor = 'eng-key';
+    var t = el('input'); t.type = 'password'; t.id = 'eng-key'; t.dir = 'ltr'; t.autocomplete = 'off'; t.spellcheck = false; t.maxLength = 120;
+    f.appendChild(l); f.appendChild(t); box.appendChild(f);
+    var row = el('div', 'row-btns');
+    var go = button('btn', 'חבר ובדוק', function () {
+      var key = t.value.trim();
+      if (key.length < 20) { note.textContent = 'זה לא נראה כמו מפתח. מדביקים את המפתח המלא מ-Google AI Studio.'; return; }
+      go.disabled = true; note.textContent = 'בודק את המפתח…';
+      try { localStorage.setItem(ENG_KEY, JSON.stringify({ key: key })); } catch (e) {}
+      geminiSample('ענה במילה אחת: שלום', {}).then(function () {
+        applyEngine(); chime([392, 494]); renderVoice();
+      }, function (err) {
+        try { localStorage.removeItem(ENG_KEY); } catch (e) {}
+        applyEngine(); go.disabled = false;
+        note.textContent = engineNote(err, 'הבדיקה לא הצליחה. אפשר לנסות שוב בעוד רגע.');
+      });
+    });
+    row.appendChild(go); box.appendChild(row); box.appendChild(note);
+    return box;
+  }
+
   /* ---------- העוגן הקולי ---------- */
   function openScreen(name) {
     saveAnchor();
@@ -751,11 +849,13 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     stage.appendChild(talk); stage.appendChild(med);
     var status = el('p', 'soft'); status.setAttribute('aria-live', 'polite');
     status.textContent = !cap.ready ? 'בודק אם הקול זמין במכשיר הזה…'
-      : !cap.sample ? 'השיחה והמדיטציה פועלות כשפותחים את העוגן מתוך Claude. כאן הן לא זמינות כרגע.'
+      : !cap.sample ? 'השיחה והמדיטציה פועלות בתוך Claude, או כאן אחרי שמחברים מנוע (למטה).'
+      : cap.engine ? (speech ? 'העוגן מחובר למנוע שלך, ומדבר בקול העברי של המכשיר.' : 'העוגן מחובר למנוע שלך. הקראה בקול לא זמינה כאן, ולכן התשובות יופיעו בכתב.')
       : cap.tts ? 'הקול זמין. הוא מתחיל לדבר אחרי הלחיצה הראשונה שלך.'
       : speech ? 'הקול של Claude לא זמין במכשיר הזה, ולכן העוגן ידבר בקול העברי של המכשיר.'
       : 'הקראה בקול לא זמינה כאן, ולכן התשובות יופיעו בכתב.';
     stage.appendChild(status);
+    if (cap.ready && !cap.claude) stage.appendChild(engineCard());
     var row2 = el('div', 'row-btns');
     row2.appendChild(button('btn ghost', 'חזרה לרשימה', function () { goHome(); }));
     row2.appendChild(button('btn ghost', 'הפסק את המצב הקולי', function () {
@@ -812,7 +912,7 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     function submit() {
       var text = t.value.trim();
       if (!text) return;
-      if (!cap.sample) { note.textContent = 'השיחה פועלת כשפותחים את העוגן מתוך Claude. כאן היא לא זמינה כרגע.'; return; }
+      if (!cap.sample) { note.textContent = 'השיחה פועלת בתוך Claude, או כאן אחרי שמחברים מנוע במסך "העוגן הקולי".'; return; }
       checkCare(text);
       bubble('user', text); state.chat.push({ role: 'user', content: text });
       t.value = ''; send.disabled = true; t.disabled = true;
@@ -831,7 +931,7 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
         }, function (err) {
           if (mine !== runToken) return;
           state.chat.pop(); msgs.removeChild(out); t.value = text;
-          note.textContent = err && err.code === 'rate_limited' ? 'צריך לחכות רגע לפני ההודעה הבאה. ההודעה שלך נשארה בתיבה.' : 'התשובה לא הגיעה. ההודעה שלך נשארה בתיבה, ואפשר לשלוח שוב.';
+          note.textContent = engineNote(err, 'התשובה לא הגיעה. אפשר לשלוח שוב.') + ' ההודעה שלך נשארה בתיבה.';
         })
         .then(function () { if (mine === runToken) { t.disabled = false; send.disabled = !t.value.trim(); out.scrollIntoView({ block: 'nearest' }); } });
     }
@@ -863,7 +963,7 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     f.appendChild(l); f.appendChild(t); stage.appendChild(f);
     var note = el('p', 'soft', 'העוגן כותב את המדיטציה במקום, ולכן ההכנה לוקחת כמה שניות.'); note.setAttribute('aria-live', 'polite');
     var go = button('btn', 'הכן לי מדיטציה', function () {
-      if (!cap.sample) { note.textContent = 'המדיטציה האישית פועלת כשפותחים את העוגן מתוך Claude. כאן היא לא זמינה כרגע.'; return; }
+      if (!cap.sample) { note.textContent = 'המדיטציה האישית פועלת בתוך Claude, או כאן אחרי שמחברים מנוע במסך "העוגן הקולי".'; return; }
       go.disabled = true; note.textContent = 'העוגן כותב לך מדיטציה…';
       var n = pick.min * 4;
       var prompt = 'כתוב מדיטציה מודרכת בעברית, בגוף שני, בלשון פשוטה, איטית ורגועה. הנושא: ' + pick.theme + '. ' +
@@ -877,9 +977,9 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
         var lines = res.text.split('\n').map(function (x) { return x.replace(/^[\s\d.\-*•]+/, '').trim(); }).filter(Boolean);
         if (lines.length < 3) throw new Error('short');
         runMed(lines, pick);
-      }).catch(function () {
+      }).catch(function (err) {
         if (mine !== runToken) return;
-        go.disabled = false; note.textContent = 'ההכנה לא הצליחה הפעם. אפשר לנסות שוב בעוד רגע.';
+        go.disabled = false; note.textContent = engineNote(err, 'ההכנה לא הצליחה הפעם. אפשר לנסות שוב בעוד רגע.');
       });
     });
     var row = el('div', 'row-btns'); row.appendChild(go);
@@ -928,9 +1028,10 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
   /* ---------- יכולות: קול, שיחה והכתבה ---------- */
   function loadCaps() {
     var c = window.claude;
-    if (!c || !c.use) { cap.ready = true; return; }
+    if (!c || !c.use) { cap.ready = true; applyEngine(); return; }
     Promise.all(['tts', 'sample', 'dictation'].map(function (n) { return c.use(n).catch(function () { return null; }); })).then(function (r) {
       cap.tts = r[0]; cap.sample = r[1]; cap.dict = r[2]; cap.ready = true;
+      cap.claude = !!r[1]; applyEngine();
       if (cap.dict) {
         cap.dict.onFinal(function (p) {
           if (!dictTarget) return;
