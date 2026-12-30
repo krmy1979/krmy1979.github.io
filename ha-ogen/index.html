@@ -724,10 +724,13 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     cap.sample = key ? geminiSample : null;
     cap.engine = key ? 'gemini' : null;
   }
-  function engineErr(code) { var e = new Error(code); e.code = code; return e; }
+  function engineErr(code, detail) { var e = new Error(code); e.code = code; e.detail = detail || ''; return e; }
+  /* בהדבקה בדף עברי נכנסים לפעמים רווחים או סימני כיוון נסתרים. מפתח תקין הוא אותיות לטיניות, ספרות וסימנים בלבד. */
+  function cleanKey(raw) { return String(raw || '').replace(/[\s\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, ''); }
+  function keyLooksValid(key) { return /^[\x21-\x7E]{20,}$/.test(key); }
   function geminiSample(input, opts) {
-    var key = engineKey();
-    if (!key) return Promise.reject(engineErr('bad_key'));
+    var key = cleanKey(engineKey());
+    if (!keyLooksValid(key)) return Promise.reject(engineErr('bad_key'));
     var contents = typeof input === 'string'
       ? [{ role: 'user', parts: [{ text: input }] }]
       : input.map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text: String(m.content) }] }; });
@@ -739,8 +742,8 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
       }).then(function (res) {
         if (res.status === 404 && i + 1 < GEMINI_MODELS.length) return attempt(i + 1);
         if (res.status === 429) throw engineErr('rate_limited');
-        if (res.status === 400 || res.status === 401 || res.status === 403) throw engineErr('bad_key');
-        if (!res.ok) throw engineErr('server');
+        if (res.status === 400 || res.status === 401 || res.status === 403) throw engineErr('bad_key', String(res.status));
+        if (!res.ok) throw engineErr('server', String(res.status));
         return res.json().then(function (data) {
           var parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
           var text = parts.map(function (x) { return x.text || ''; }).join('').trim();
@@ -750,7 +753,9 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
         });
       }, function (err) {
         if (err && err.name === 'AbortError') throw err;
-        throw engineErr('network');
+        if (err && err.code) throw err;
+        var why = String((err && err.message) || err || '').slice(0, 120);
+        throw engineErr(navigator.onLine === false ? 'network' : 'blocked', why);
       });
     }
     return attempt(0);
@@ -758,8 +763,10 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
   function engineNote(err, fallback) {
     var code = err && err.code;
     if (code === 'rate_limited') return cap.engine ? 'המכסה החינמית של המנוע נגמרה לרגע זה. אפשר לנסות שוב בעוד דקה.' : 'צריך לחכות רגע לפני ההודעה הבאה.';
-    if (code === 'bad_key') return 'המנוע דחה את המפתח. אפשר לבדוק או להחליף אותו במסך "העוגן הקולי".';
+    if (code === 'bad_key') return 'המנוע דחה את המפתח' + (err.detail ? ' (' + err.detail + ')' : '') + '. אפשר לבדוק או להחליף אותו במסך "העוגן הקולי".';
     if (code === 'network') return 'אין חיבור לאינטרנט כרגע, ולכן העוגן לא הצליח לענות.';
+    if (code === 'blocked') return 'הבקשה לא הגיעה ל-Google.' + (err.detail ? ' (' + err.detail + ')' : '') + ' אפשר לנסות שוב, ואם זה חוזר, לבדוק שהמפתח הועתק במלואו.';
+    if (code === 'server') return 'השרת של Google לא ענה כרגע' + (err.detail ? ' (' + err.detail + ')' : '') + '. אפשר לנסות שוב בעוד רגע.';
     return fallback;
   }
   function engineCard() {
@@ -787,8 +794,8 @@ footer{padding-bottom:18px;font-size:13px;line-height:1.5;color:var(--mist)}
     f.appendChild(l); f.appendChild(t); box.appendChild(f);
     var row = el('div', 'row-btns');
     var go = button('btn', 'חבר ובדוק', function () {
-      var key = t.value.trim();
-      if (key.length < 20) { note.textContent = 'זה לא נראה כמו מפתח. מדביקים את המפתח המלא מ-Google AI Studio.'; return; }
+      var key = cleanKey(t.value);
+      if (!keyLooksValid(key)) { note.textContent = 'זה לא נראה כמו מפתח. מדביקים רק את המפתח עצמו מ-Google AI Studio, בלי מילים נוספות.'; return; }
       go.disabled = true; note.textContent = 'בודק את המפתח…';
       try { localStorage.setItem(ENG_KEY, JSON.stringify({ key: key })); } catch (e) {}
       geminiSample('ענה במילה אחת: שלום', {}).then(function () {
