@@ -501,6 +501,16 @@
         '<path d="M290 112 C276 94 304 82 290 62" ' + S + ' stroke-width="6" opacity=".5"/>' +
         '<circle cx="110" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="285" cy="235" r="13" ' + W + ' opacity=".6"/>';
     },
+    chair: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M130 60 V170 H250" ' + S + ' stroke-width="16" stroke-linejoin="round"/>' +
+        '<path d="M140 170 L116 256 M240 170 L264 256" ' + S + ' stroke-width="12"/>' +
+        '<rect x="122" y="160" width="136" height="20" rx="10" ' + W + '/>' +
+        '<path d="M282 256 H384" ' + S + ' stroke-width="6" stroke-dasharray="2 16"/>' +
+        '<path d="M40 262 H370" ' + S + ' stroke-width="5" opacity=".45"/>' +
+        '<circle cx="320" cy="78" r="26" ' + W + ' opacity=".9"/>' +
+        '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/>';
+    },
     window: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<rect x="112" y="48" width="176" height="204" rx="10" ' + S + ' stroke-width="10"/>' +
