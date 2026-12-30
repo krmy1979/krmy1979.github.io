@@ -578,6 +578,16 @@
       }
       return h + '<path d="' + b + '" ' + S + ' stroke-width="11" opacity=".7"/><path d="' + a + '" ' + S + ' stroke-width="11"/>';
     },
+    battery: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<rect x="70" y="95" width="240" height="120" rx="18" fill="none" stroke="#fff" stroke-width="12"/>' +
+        '<rect x="316" y="128" width="22" height="54" rx="7" ' + W + '/>' +
+        '<rect x="92" y="117" width="44" height="76" rx="6" ' + W + '/>' +
+        '<rect x="146" y="117" width="44" height="76" rx="6" ' + W + ' opacity=".35"/>' +
+        '<rect x="200" y="117" width="44" height="76" rx="6" ' + W + ' opacity=".18"/>' +
+        '<path d="M205 28 L180 62 H200 L190 84 L222 48 H202 Z" ' + W + ' opacity=".85"/>' +
+        '<path d="M120 250 H280 M262 236 L280 250 L262 264" ' + S + ' stroke-width="8" opacity=".7"/>';
+    },
     molecule: function () {
       var n = [[105,205,30],[185,125,40],[285,165,26],[300,70,18],[215,235,16],[70,110,14],[345,225,14]];
       var l = [[0,1],[1,2],[2,3],[1,4],[0,5],[2,6],[0,4]];
