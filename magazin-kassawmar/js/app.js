@@ -455,6 +455,16 @@
       [[165.4,110],[234.6,110],[200,130],[165.4,190],[234.6,190],[200,170]].forEach(function (c) { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" ' + W + '/>'; });
       return h;
     },
+    meteor: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M0 248 Q100 236 200 246 T400 240 V300 H0 Z" ' + W + ' opacity=".3"/>' +
+        '<path d="M0 262 Q100 250 200 260 T400 254" ' + S + ' stroke-width="5" opacity=".85"/>' +
+        '<line x1="345" y1="28" x2="238" y2="135" ' + S + ' stroke-width="20" stroke-linecap="round" opacity=".3"/>' +
+        '<line x1="318" y1="22" x2="232" y2="108" ' + S + ' stroke-width="7" stroke-linecap="round" opacity=".5"/>' +
+        '<line x1="352" y1="58" x2="266" y2="144" ' + S + ' stroke-width="7" stroke-linecap="round" opacity=".5"/>' +
+        '<path d="M178 150 L196 126 L226 122 L246 142 L242 172 L218 188 L190 180 Z" ' + W + '/>' +
+        '<circle cx="70" cy="60" r="5" ' + W + ' opacity=".7"/><circle cx="120" cy="110" r="3.5" ' + W + ' opacity=".7"/><circle cx="60" cy="170" r="4" ' + W + ' opacity=".6"/>';
+    },
     hat: function () {
       var d = "M143 166.5 L86 199.4 L105 232.3 L181 232.3 L200 199.4 L257 232.3 L314 199.4 L295 166.5 L257 166.5 L257 100.6 L200 67.7 L181 100.6 L143 100.6 Z";
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
