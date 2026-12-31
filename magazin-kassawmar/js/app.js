@@ -373,6 +373,15 @@
         '<circle cx="95" cy="225" r="26" ' + W + ' opacity=".85"/><line x1="77" y1="225" x2="113" y2="225" stroke="#000" stroke-opacity=".2" stroke-width="4"/>' +
         '<circle cx="320" cy="70" r="18" ' + W + ' opacity=".6"/>';
     },
+    wineglass: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M140 50 h120 c0 70 -20 110 -60 110 c-40 0 -60 -40 -60 -110 Z" ' + W + '/>' +
+        '<path d="M144 96 h112 c-6 40 -24 60 -56 60 c-32 0 -50 -20 -56 -60 Z" fill="#000" fill-opacity=".16"/>' +
+        '<rect x="194" y="158" width="12" height="78" ' + W + '/>' +
+        '<rect x="150" y="234" width="100" height="12" rx="6" ' + W + '/>' +
+        '<path d="M290 150 l14 -18 l12 30 l14 -44 l12 32 h22" ' + S + ' stroke-width="6" opacity=".75"/>' +
+        '<path d="M48 150 h22 l12 -30 l14 44 l12 -14" ' + S + ' stroke-width="6" opacity=".75"/>';
+    },
     cup: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M110 130 h160 v50 a80 80 0 0 1 -160 0 Z" ' + W + '/>' +
