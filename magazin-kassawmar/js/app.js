@@ -38,6 +38,21 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    beetle: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M20 236 H380" ' + S + ' stroke-width="8" opacity=".6"/>' +
+        '<path d="M250 196 L266 232 M214 200 L214 232 M178 196 L162 232" ' + S + ' stroke-width="9"/>' +
+        '<path d="M318 150 C338 128 350 122 362 124 M318 162 C340 156 354 158 364 166" ' + S + ' stroke-width="6"/>' +
+        '<ellipse cx="208" cy="162" rx="66" ry="40" ' + W + '/>' +
+        '<ellipse cx="284" cy="162" rx="22" ry="24" ' + W + '/>' +
+        '<circle cx="312" cy="160" r="15" ' + W + '/>' +
+        '<path d="M146 150 H262" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="4"/>' +
+        '<circle cx="316" cy="156" r="4" fill="#000" fill-opacity=".4"/>';
+      return h + '<circle cx="124" cy="160" r="9" ' + W + '/>' +
+        '<circle cx="98" cy="154" r="11" ' + W + ' opacity=".85"/>' +
+        '<circle cx="68" cy="148" r="13" ' + W + ' opacity=".65"/>' +
+        '<circle cx="34" cy="140" r="15" ' + W + ' opacity=".45"/>';
+    },
     seahorse: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<path d="M150 96 C196 96 214 150 196 190 C182 222 150 236 150 258 C150 282 192 284 192 262 C192 250 176 248 174 258" ' + S + ' stroke-width="22"/>' +
