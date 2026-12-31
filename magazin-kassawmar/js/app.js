@@ -335,6 +335,13 @@
         '<rect x="52" y="60" width="8" height="180" rx="4" ' + W + ' opacity=".85"/><path d="M40 60v50a16 16 0 0 0 32 0V60" ' + S + ' stroke-width="7" opacity=".85"/>' +
         '<rect x="340" y="120" width="8" height="120" rx="4" ' + W + ' opacity=".85"/><path d="M344 60c-20 10-22 50 0 66Z" ' + W + ' opacity=".85"/>';
     },
+    smile: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<circle cx="200" cy="150" r="100" ' + S + ' stroke-width="12"/>' +
+        '<circle cx="165" cy="122" r="12" ' + W + '/><circle cx="235" cy="122" r="12" ' + W + '/>' +
+        '<path d="M150 172 Q200 228 250 172" ' + S + ' stroke-width="12"/>' +
+        '<rect x="118" y="178" width="164" height="10" rx="5" ' + W + ' opacity=".6" transform="rotate(-8 200 183)"/>';
+    },
     bond: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<circle cx="155" cy="150" r="78" ' + S + ' stroke-width="16"/><circle cx="245" cy="150" r="78" ' + S + ' stroke-width="16" opacity=".75"/>' +
