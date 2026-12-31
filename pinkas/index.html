@@ -185,6 +185,7 @@ textarea.f.auto{resize:none;overflow:hidden}
 .one.ot1,.one.ot2,.one.ot3{font-size:22px;line-height:1.7}
 .ot1::placeholder,.ot2::placeholder,.ot3::placeholder{font-family:var(--body);letter-spacing:0}
 .scripts{display:flex;gap:8px;flex-wrap:wrap}
+b.ot1,b.ot2,b.ot3,span.ot1,span.ot2,span.ot3{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -348,9 +349,10 @@ function forgotCode(){closeCode();
   const s=h('div',{class:'sheet',role:'dialog','aria-modal':'true'}), n=lockedCount();
   const del=h('button',{class:'btn danger',type:'button',onclick:()=>{
     if(!del.dataset.sure){del.dataset.sure='1';del.textContent='בטוח? לחץ שוב — אין דרך חזרה';return;}
-    for(const [id,v] of [...S.items]){if(v.locked){S.items.delete(id);if(col)queue(id,()=>col.doc(id).delete());}}
+    for(const [id,v] of [...S.items]){if(v.locked){S.items.delete(id);if(col)queue(id,()=>col.doc(id).delete());}
+      else if(v.script&&!v.sealed){const nv=Object.assign({},v,{sealed:true});S.items.set(id,nv);if(col)queue(id,()=>col.doc(id).set(nv));}}
     S.lock=null;S.key=null;S.open.clear();saveLock();persistLocalIfLocal();closeCode();render();toast('הפתקים הנעולים נמחקו והקוד אופס');}},(n===1?'מחק פתק נעול אחד':'מחק '+n+' פתקים נעולים')+' ואפס קוד');
-  s.append(h('h3',null,'שכחת את הקוד?'),h('div',null,'הפתקים הנעולים מוצפנים עם הקוד, ולכן בלי הקוד אי אפשר לפתוח או לשחזר אותם. נסה להיזכר בקוד. אם אין ברירה, אפשר למחוק את הפתקים הנעולים ולבחור קוד חדש. שאר הפנקס לא ייפגע.'),
+  s.append(h('h3',null,'שכחת את הקוד?'),h('div',null,'הפתקים הנעולים מוצפנים עם הקוד, ולכן בלי הקוד אי אפשר לפתוח או לשחזר אותם. נסה להיזכר בקוד. אם אין ברירה, אפשר למחוק את הפתקים הנעולים ולבחור קוד חדש. שאר הפנקס לא ייפגע. פתקים בכתב סודי לא יימחקו, אבל יישארו בכתב הסודי לתמיד.'),
     h('div',{class:'actions'},h('button',{class:'btn',type:'button',onclick:()=>codePrompt('ask')},'לנסות שוב'),h('span',{class:'sp'}),del));
   const v=h('div',{class:'veil veil2',onclick:e=>{if(e.target===v)closeCode();}},s);$('layer').append(v);}
 function persistLocalIfLocal(){if(!col)persistLocal();}
@@ -558,7 +560,17 @@ function openEdit(id){const it=S.items.get(id);if(!it)return;
       const pinB=h('button',{type:'button',class:'chip','aria-pressed':String(pin),onclick:()=>{pin=!pin;dirty=true;pinB.setAttribute('aria-pressed',String(pin));}},'נעץ בדף "היום"');
       opts.append(h('label',null,'צבע'),sw,h('div',{style:'margin-top:14px'},pinB));}
     const scr=h('div',{class:'scripts',role:'group','aria-label':'כתב'});
-    const drawScr=()=>{scr.textContent='';['רגיל','סודי 1','סודי 2','סודי 3'].forEach((nm,i)=>scr.append(h('button',{type:'button',class:'chip','aria-pressed':String(script===i),onclick:()=>{script=i;dirty=true;ta.classList.remove('ot1','ot2','ot3');if(i)ta.classList.add('ot'+i);drawScr();}},nm)));};drawScr();
+    const drawScr=()=>{scr.textContent='';['רגיל','סודי 1','סודי 2','סודי 3'].forEach((nm,i)=>scr.append(h('button',{type:'button',class:'chip','aria-pressed':String(script===i),onclick:()=>pickScr(i)},nm)));};
+    const setScr=i=>{script=i;dirty=true;ta.classList.remove('ot1','ot2','ot3');if(i)ta.classList.add('ot'+i);drawScr();};
+    const pickScr=i=>{if(i===script)return;
+      if(i===0&&it.script){
+        if(it.sealed){toast('הקוד אופס, ולכן הפתק הזה נשאר בכתב הסודי.');return;}
+        if(!canLock()||!S.lock){toast('אין קוד שמור, ולכן הפתק נשאר בכתב הסודי.');return;}
+        codePrompt('ask',()=>setScr(0));return;}
+      if(i>0&&!S.lock){if(!canLock()){toast('הדפדפן הזה לא תומך בקוד, ולכן אי אפשר להפעיל כתב סודי.');return;}codePrompt('set',()=>setScr(i));return;}
+      setScr(i);};
+    drawScr();
+    ['copy','cut'].forEach(ev=>ta.addEventListener(ev,e=>{if(it.script&&script){e.preventDefault();toast('אי אפשר להעתיק מפתק בכתב סודי. כדי להעתיק, החזר אותו לכתב רגיל עם הקוד.');}}));
     opts.append(h('label',{style:'margin-top:14px'},'כתב'),scr);
     const del=h('button',{class:'btn danger',type:'button',onclick:()=>{if(del.dataset.sure){closeSheet();remove(id);}else{del.dataset.sure='1';del.textContent='בטוח? לחץ שוב למחיקה';}}},'מחק');
     opts.append(h('div',{class:'actions'},isNote&&h('button',{class:'btn ghost',type:'button',onclick:()=>doSave(!it.locked)},it.locked?'הסר נעילה ושמור':'נעל בקוד ושמור'),h('span',{class:'sp'}),del));
