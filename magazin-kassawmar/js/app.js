@@ -38,6 +38,17 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    slingshot: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="M168 150 L344 44 M168 150 L356 114 M168 150 L356 186 M168 150 L344 256" ' + S + ' stroke-width="4"/>' +
+        '<path d="M222 118 Q232 150 222 182 M262 94 Q278 150 262 206 M302 70 Q324 150 302 230 M344 44 Q372 150 344 256" ' + S + ' stroke-width="3" opacity=".8"/>' +
+        '<path d="M168 150 H132 M96 150 H30" ' + S + ' stroke-width="4"/>' +
+        '<path d="M30 120 V180" ' + S + ' stroke-width="10" opacity=".6"/>' +
+        '<path d="M124 144 L138 128 L152 138 M122 156 L138 172 L152 162 M104 144 L90 128 L76 140 M106 156 L90 172 L76 160" ' + S + ' stroke-width="4" stroke-linejoin="round"/>' +
+        '<ellipse cx="108" cy="150" rx="15" ry="11" ' + W + '/>' +
+        '<circle cx="127" cy="150" r="8" ' + W + '/>' +
+        '<path d="M60 96 H104 M52 210 H100" ' + S + ' stroke-width="4" opacity=".5"/>';
+    },
     beetle: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<path d="M20 236 H380" ' + S + ' stroke-width="8" opacity=".6"/>' +
