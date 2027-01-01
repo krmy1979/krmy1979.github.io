@@ -580,6 +580,14 @@
         '<circle cx="166" cy="152" r="26" ' + W + ' opacity=".8"/><circle cx="234" cy="152" r="26" ' + W + ' opacity=".8"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="335" cy="225" r="13" ' + W + ' opacity=".6"/>';
     },
+    sprout: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M200 262 V128" ' + S + ' stroke-width="12"/>' +
+        '<path d="M200 170 Q128 168 112 104 Q184 100 200 170 Z" ' + W + '/>' +
+        '<path d="M200 132 Q266 124 288 62 Q216 62 200 132 Z" ' + W + ' opacity=".85"/>' +
+        '<path d="M96 262 H304" ' + S + ' stroke-width="12"/>' +
+        '<path d="M136 284 H264" ' + S + ' stroke-width="8" opacity=".5"/>';
+    },
     eye: function () {
       return '<circle cx="200" cy="330" r="190" ' + W + ' opacity=".12"/>' +
         '<path d="M56 150 Q200 36 344 150 Q200 264 56 150 Z" ' + W + '/>' +
