@@ -580,6 +580,16 @@
         '<circle cx="166" cy="152" r="26" ' + W + ' opacity=".8"/><circle cx="234" cy="152" r="26" ' + W + ' opacity=".8"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="335" cy="225" r="13" ' + W + ' opacity=".6"/>';
     },
+    swarm: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>', n = 0;
+      ["1...1", "1..1.", "1.1..", "11...", "1.1..", "1..1.", "1...1"].forEach(function (row, y) {
+        row.split("").forEach(function (c, x) {
+          if (c === "1") h += '<circle cx="' + (140 + x * 30) + '" cy="' + (60 + y * 30) + '" r="12" ' + W + ' opacity="' + (n++ % 3 ? 1 : .8) + '"/>';
+        });
+      });
+      [[62, 236], [88, 262], [330, 240], [352, 208], [318, 270]].forEach(function (c) { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="12" ' + S + ' stroke-width="4" opacity=".6"/>'; });
+      return h;
+    },
     sprout: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M200 262 V128" ' + S + ' stroke-width="12"/>' +
