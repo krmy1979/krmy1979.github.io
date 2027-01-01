@@ -677,6 +677,79 @@
     return card;
   }
 
+  function messageCard(child) {
+    var moods = [
+      { k: 'love', label: 'אהבה ❤️' },
+      { k: 'proud', label: 'כל הכבוד ⭐' },
+      { k: 'funny', label: 'מצחיק 😄' },
+      { k: 'reminder', label: 'תזכורת ⏰' },
+      { k: 'goodnight', label: 'לילה טוב 🌙' }
+    ];
+    var presets = [
+      'אבא אוהב אותך ❤️',
+      'כל הכבוד, אני גאה בך!',
+      'עוד 10 דקות וסוגרים',
+      'בוא/י לאכול 🍽️',
+      'לילה טוב, מתוק שלי 🌙'
+    ];
+    if (!state.msgMood) state.msgMood = 'love';
+    var name = child.name || 'הילד';
+
+    var card = h('section', { class: 'card' },
+      h('h2', { text: 'מסר לילד' }),
+      h('p', { class: 'muted', text: 'ההודעה קופצת על כל המסך של ' + name + ' ומושמעת בקול. גם כשהמסך נעול.' }));
+
+    var input = h('input', { type: 'text', dir: 'auto', maxlength: '120', 'aria-label': 'תוכן ההודעה', placeholder: 'כתוב הודעה...' });
+
+    var moodRow = h('div', { class: 'row-actions' });
+    var moodBtns = [];
+    moods.forEach(function (m) {
+      var b = h('button', { class: 'btn' + (state.msgMood === m.k ? ' btn-primary' : ''), type: 'button',
+        onclick: function () {
+          state.msgMood = m.k;
+          moodBtns.forEach(function (x) { x.el.classList.toggle('btn-primary', x.k === m.k); });
+        } }, m.label);
+      moodBtns.push({ k: m.k, el: b });
+      moodRow.appendChild(b);
+    });
+
+    var presetRow = h('div', { class: 'row-actions' });
+    presets.forEach(function (p) {
+      presetRow.appendChild(h('button', { class: 'btn btn-quiet', type: 'button',
+        onclick: function () { input.value = p; input.focus(); } }, p));
+    });
+
+    var send = h('button', { class: 'btn btn-primary btn-block', type: 'button',
+      onclick: function () {
+        var t = input.value.trim();
+        if (!t) { input.focus(); return; }
+        var id = backend.newKey();
+        var u = {};
+        u[childPath('message')] = { id: id, text: t, mood: state.msgMood, title: child.name || '', ts: Date.now() };
+        input.value = '';
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        write(u).then(function () { toast('ההודעה נשלחה למסך של ' + name); });
+      } }, 'שלח למסך של ' + name);
+
+    card.appendChild(h('label', { class: 'small', text: 'ההודעה' }));
+    card.appendChild(input);
+    card.appendChild(h('label', { class: 'small gap-top', text: 'אווירה' }));
+    card.appendChild(moodRow);
+    card.appendChild(h('label', { class: 'small gap-top', text: 'הודעות מהירות' }));
+    card.appendChild(presetRow);
+    card.appendChild(send);
+
+    var msg = child.message;
+    if (msg && msg.text) {
+      var seen = !!(child.device && child.device.messageSeen && child.device.messageSeen.id === msg.id);
+      card.appendChild(h('p', { class: 'muted small gap-top' },
+        'נשלח אחרון: ', h('strong', { dir: 'auto', text: msg.text }),
+        msg.ts ? ' · ' + ago(msg.ts) : '',
+        seen ? ' · נצפה ✓' : ' · ממתין'));
+    }
+    return card;
+  }
+
   function messagesCard(child) {
     var msgs = (child.policy && child.policy.messages) || {};
     var extra = msgs.extra || {};
@@ -851,6 +924,7 @@
     quick.appendChild(switchRow('נעילת ההגדרות', 'מונע מהילד לבטל הרשאות או להסיר את האפליקציה. להפעיל אחרי שסיימת את ההתקנה.', !!policy.lockSettings,
       function (v) { setPolicy('lockSettings', v); }));
     frag.appendChild(quick);
+    frag.appendChild(messageCard(child));
     frag.appendChild(messagesCard(child));
     frag.appendChild(downtimeCard(child));
 
