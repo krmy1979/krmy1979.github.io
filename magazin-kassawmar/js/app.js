@@ -38,6 +38,24 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    sucker: function () {
+      var d = "M20 262 C130 262 236 236 270 166 C296 110 262 62 220 70 C188 76 182 112 208 120";
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="' + d + '" ' + S + ' stroke-width="40"/>' +
+        '<path d="' + d + '" fill="none" stroke="#000" stroke-opacity=".3" stroke-linecap="round" stroke-width="15" stroke-dasharray="0 36"/>' +
+        '<circle cx="120" cy="120" r="7" ' + W + ' opacity=".7"/><circle cx="92" cy="150" r="5" ' + W + ' opacity=".55"/>' +
+        '<circle cx="146" cy="160" r="4" ' + W + ' opacity=".55"/><path d="M60 100 H84 M330 210 H366" ' + S + ' stroke-width="4" opacity=".5"/>';
+    },
+    tube: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M160 40 H240 M168 40 V222 A32 32 0 0 0 232 222 V40" ' + S + ' stroke-width="9" stroke-linejoin="round"/>' +
+        '<rect x="176" y="70" width="48" height="176" rx="20" ' + W + ' opacity=".18"/>' +
+        '<rect x="176" y="112" width="48" height="13" rx="4" ' + W + ' opacity=".55"/>' +
+        '<rect x="176" y="148" width="48" height="15" rx="4" ' + W + '/>' +
+        '<rect x="176" y="186" width="48" height="13" rx="4" ' + W + ' opacity=".55"/>' +
+        '<path d="M92 118 H140 M92 155 H140 M92 192 H140" ' + S + ' stroke-width="5" opacity=".6"/>' +
+        '<path d="M300 100 A60 60 0 1 1 300 200 M300 200 l-4 -20 M300 200 l20 -2" ' + S + ' stroke-width="6" opacity=".6"/>';
+    },
     slingshot: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
         '<path d="M168 150 L344 44 M168 150 L356 114 M168 150 L356 186 M168 150 L344 256" ' + S + ' stroke-width="4"/>' +
@@ -571,6 +589,17 @@
         '<path d="M290 112 C276 94 304 82 290 62" ' + S + ' stroke-width="6" opacity=".5"/>' +
         '<circle cx="110" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="285" cy="235" r="13" ' + W + ' opacity=".6"/>';
     },
+    peg: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M30 84 Q200 112 370 84" ' + S + ' stroke-width="6"/>' +
+        '<rect x="112" y="70" width="18" height="70" rx="6" ' + W + ' opacity=".6"/>' +
+        '<rect x="270" y="70" width="18" height="70" rx="6" ' + W + ' opacity=".6"/>' +
+        '<path d="M200 118 V168" ' + S + ' stroke-width="5" stroke-dasharray="2 12" opacity=".7"/>' +
+        '<g transform="rotate(62 200 222)"><rect x="176" y="170" width="20" height="104" rx="7" ' + W + '/>' +
+        '<rect x="204" y="170" width="20" height="104" rx="7" ' + W + '/>' +
+        '<circle cx="200" cy="214" r="11" ' + S + ' stroke-width="6"/></g>' +
+        '<path d="M60 262 H340" ' + S + ' stroke-width="5" opacity=".45"/>';
+    },
     chair: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M130 60 V170 H250" ' + S + ' stroke-width="16" stroke-linejoin="round"/>' +
@@ -590,6 +619,18 @@
         '<circle cx="200" cy="128" r="44" ' + W + ' opacity=".9"/>' +
         '<circle cx="166" cy="152" r="26" ' + W + ' opacity=".8"/><circle cx="234" cy="152" r="26" ' + W + ' opacity=".8"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="335" cy="225" r="13" ' + W + ' opacity=".6"/>';
+    },
+    table: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<circle cx="200" cy="150" r="78" ' + W + '/>';
+      [[200, 38], [312, 150], [200, 262], [88, 150]].forEach(function (c, i) {
+        h += '<rect x="' + (c[0] - (i % 2 ? 11 : 30)) + '" y="' + (c[1] - (i % 2 ? 30 : 11)) + '" width="' + (i % 2 ? 22 : 60) + '" height="' + (i % 2 ? 60 : 22) + '" rx="11" ' + W + ' opacity=".85"/>';
+      });
+      [[200, 104], [246, 150], [200, 196], [154, 150]].forEach(function (c) {
+        h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="19" fill="#000" fill-opacity=".12"/>';
+      });
+      return h + '<circle cx="200" cy="150" r="9" fill="#000" fill-opacity=".12"/>' +
+        '<circle cx="62" cy="62" r="10" ' + W + ' opacity=".6"/><circle cx="340" cy="246" r="13" ' + W + ' opacity=".6"/>';
     },
     swarm: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>', n = 0;
