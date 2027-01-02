@@ -591,6 +591,18 @@
         '<circle cx="166" cy="152" r="26" ' + W + ' opacity=".8"/><circle cx="234" cy="152" r="26" ' + W + ' opacity=".8"/>' +
         '<circle cx="70" cy="80" r="10" ' + W + ' opacity=".6"/><circle cx="335" cy="225" r="13" ' + W + ' opacity=".6"/>';
     },
+    table: function () {
+      var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<circle cx="200" cy="150" r="78" ' + W + '/>';
+      [[200, 38], [312, 150], [200, 262], [88, 150]].forEach(function (c, i) {
+        h += '<rect x="' + (c[0] - (i % 2 ? 11 : 30)) + '" y="' + (c[1] - (i % 2 ? 30 : 11)) + '" width="' + (i % 2 ? 22 : 60) + '" height="' + (i % 2 ? 60 : 22) + '" rx="11" ' + W + ' opacity=".85"/>';
+      });
+      [[200, 104], [246, 150], [200, 196], [154, 150]].forEach(function (c) {
+        h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="19" fill="#000" fill-opacity=".12"/>';
+      });
+      return h + '<circle cx="200" cy="150" r="9" fill="#000" fill-opacity=".12"/>' +
+        '<circle cx="62" cy="62" r="10" ' + W + ' opacity=".6"/><circle cx="340" cy="246" r="13" ' + W + ' opacity=".6"/>';
+    },
     swarm: function () {
       var h = '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>', n = 0;
       ["1...1", "1..1.", "1.1..", "11...", "1.1..", "1..1.", "1...1"].forEach(function (row, y) {
