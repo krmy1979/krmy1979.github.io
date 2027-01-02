@@ -571,6 +571,17 @@
         '<path d="M290 112 C276 94 304 82 290 62" ' + S + ' stroke-width="6" opacity=".5"/>' +
         '<circle cx="110" cy="85" r="10" ' + W + ' opacity=".6"/><circle cx="285" cy="235" r="13" ' + W + ' opacity=".6"/>';
     },
+    peg: function () {
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
+        '<path d="M30 84 Q200 112 370 84" ' + S + ' stroke-width="6"/>' +
+        '<rect x="112" y="70" width="18" height="70" rx="6" ' + W + ' opacity=".6"/>' +
+        '<rect x="270" y="70" width="18" height="70" rx="6" ' + W + ' opacity=".6"/>' +
+        '<path d="M200 118 V168" ' + S + ' stroke-width="5" stroke-dasharray="2 12" opacity=".7"/>' +
+        '<g transform="rotate(62 200 222)"><rect x="176" y="170" width="20" height="104" rx="7" ' + W + '/>' +
+        '<rect x="204" y="170" width="20" height="104" rx="7" ' + W + '/>' +
+        '<circle cx="200" cy="214" r="11" ' + S + ' stroke-width="6"/></g>' +
+        '<path d="M60 262 H340" ' + S + ' stroke-width="5" opacity=".45"/>';
+    },
     chair: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M130 60 V170 H250" ' + S + ' stroke-width="16" stroke-linejoin="round"/>' +
