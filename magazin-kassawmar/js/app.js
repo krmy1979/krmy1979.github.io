@@ -38,6 +38,14 @@
   /* איורים: צורות פשוטות בלבן על צבע התחום */
   var W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-linecap="round"';
   var ART = {
+    sucker: function () {
+      var d = "M20 262 C130 262 236 236 270 166 C296 110 262 62 220 70 C188 76 182 112 208 120";
+      return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".12"/>' +
+        '<path d="' + d + '" ' + S + ' stroke-width="40"/>' +
+        '<path d="' + d + '" fill="none" stroke="#000" stroke-opacity=".3" stroke-linecap="round" stroke-width="15" stroke-dasharray="0 36"/>' +
+        '<circle cx="120" cy="120" r="7" ' + W + ' opacity=".7"/><circle cx="92" cy="150" r="5" ' + W + ' opacity=".55"/>' +
+        '<circle cx="146" cy="160" r="4" ' + W + ' opacity=".55"/><path d="M60 100 H84 M330 210 H366" ' + S + ' stroke-width="4" opacity=".5"/>';
+    },
     tube: function () {
       return '<circle cx="200" cy="150" r="140" ' + W + ' opacity=".1"/>' +
         '<path d="M160 40 H240 M168 40 V222 A32 32 0 0 0 232 222 V40" ' + S + ' stroke-width="9" stroke-linejoin="round"/>' +
